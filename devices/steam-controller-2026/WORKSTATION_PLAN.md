@@ -32,7 +32,7 @@ helper is possible later.
 3. `spatial.py`: (x, y) position → 4 gains (energy-preserving bilinear), path
    curves over time (sweeps, moving phantoms). Pads band-limited ≤2 kHz.
 4. `effects/`: generators (grains, noise textures, harmonic engine, swells,
-   pulse trains, sweeps) + JSON presets seeded from `HAPTIC_DESIGN.md` §3.
+   pulse trains, sweeps) + JSON presets seeded from `/research/HAPTIC_DESIGN.md` §3.
 5. `gui.py`: your 4-point layout (L/R grip, L/R pad) with live meters, a
    draggable position puck, sliders, preset load/save, trigger-pull binding
    (bow draw / charge) from controller input.

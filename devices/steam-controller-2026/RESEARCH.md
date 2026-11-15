@@ -1,6 +1,6 @@
 # Research notes — Steam Controller (2026) haptics
 
-Researched 2026-11-15. Sources: see `SOURCES.md` (numbers in [brackets]).
+Researched 2026-11-15. Sources: see `/research/SOURCES.md` (numbers in [brackets]).
 Confidence markers: **(verified)** = read on primary page; **(single tester)** = one
 person's hardware measurements; **(summary)** = from search/AI summary, re-check.
 
@@ -204,7 +204,7 @@ no license. Write our own from the idea.
   (attack/release, gamma contrast, noise gate) → FF_RUMBLE; per-app capture; presets.
 - **DSX** (Paliverse): GitHub version abandoned. The Steam version does virtual DualSense +
   BT audio/haptics (paid add-on). Trigger mods talk to it via UDP/text file.
-- **Nexus "site/2570"** and the 6 game mods: blocked (403) → `TODO.md`.
+- **Nexus "site/2570"** and the 6 game mods: blocked (403) → `/TO_DOWNLOAD.md`.
 
 ### Fancy Haptics (Steam app 5086120, closed source, overview only, no code used)
 "His Fanciness", free, released 2026-09-04, Linux native + Windows; Python/Qt

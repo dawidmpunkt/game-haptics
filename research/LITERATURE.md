@@ -3,7 +3,9 @@
 Reference list, not a reading list. Reading list = `TO_READ.md`.
 
 ## Envelope on carrier: where it comes from
-- Old idea: **channel vocoder** (Dudley, 1939) → **tactile vocoder** for deaf people (1970s/80s aids).
+- Old idea: **channel vocoder** (Dudley, 1939) → **tactile vocoder** for deaf people (1970s/80s aids). (lineage from memory, verify)
+- Overview: [Kappers 2021, tactile speech devices review](https://consensus.app/papers/details/w:c6e55ddf-ea6b-47d2-8445-2d0908f534a1/?utm_source=claude_code): dynamic patterns > static, more vibrators ≠ better
+- [Fletcher 2023, multi-band](https://consensus.app/papers/details/w:5173304a-ed13-43f0-9d5e-2f245a3c0a4e/?utm_source=claude_code): 1 → 8 bands +8.4 % phonemes
   Band envelopes modulate fixed vibration tones the skin feels well.
 - Current version: Fletcher et al. (haptic hearing aids). 8 bands → 8 low tones, 1 wrist site.
   - [formant focusing, 2024](https://consensus.app/papers/details/w:efe3c76e-62af-437e-a528-14faea201133/?utm_source=claude_code)

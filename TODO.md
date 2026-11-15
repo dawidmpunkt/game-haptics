@@ -9,6 +9,11 @@ For each: research first (waveform shape, state of research, other implementatio
 - [ ] **Direction of vibration**: normal vs tangential sensitivity (see `research/LITERATURE.md`). LRA axis per actuator?
 - [ ] **Latency**: parametric vs PCM, `0x44` pacing
 
+## 1b. Objective measurement (proposal, not built)
+- [ ] controller's own IMU as sensor: send → accel onset = latency, actuator mapping, **vibration axis per LRA** (normal vs tangential)
+  - check: accel without Steam? ~500 Hz report rate → only < ~250 Hz usable
+  - replaces most y/n prompts in `measure`
+
 ## 2. Signal design
 - [ ] envelope-on-carrier (vocoder style): carrier freq vs actuator resonance (90 / 160 / 250 Hz)
 - [ ] click shapes: overdrive + brake vs fw click

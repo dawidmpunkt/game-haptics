@@ -38,4 +38,5 @@ toolbox run -c haptics python3 -m pytest -q
 - links: usb grips 8k/pads 4k µ-law · puck 4k/2k · bt 4k/no pad PCM.
 
 ## Not yet verified on hardware
-pad PCM path, 0x89 target enum, latency, Steam coexistence.
+pad PCM path, 0x89 target enum, latency, Steam coexistence, trigger binding, BT rate (default 1 kHz).
+Flags if first run fails: `--grip-rate`, `--pad-rate`, `--pad64`, `--dev`.

@@ -132,6 +132,12 @@ class Main(QMainWindow):
             cb.toggled.connect(lambda v, a=a: s.mask.__setitem__(a, v))
             mrow.addWidget(cb)
         form.addRow("Actuators", mrow)
+        self.trig = QComboBox()
+        self.trig.addItems(["off", "R trigger", "L trigger"])
+        form.addRow("Drive ← trigger (untested)", self.trig)
+        self.trig_release = QCheckBox("Trigger release → play bow_release")
+        form.addRow(self.trig_release)
+        self._trig_prev = 0.0
         pr = QComboBox()
         pr.addItems(["0x89", "0x87"])
         pr.currentTextChanged.connect(lambda v: setattr(s, "pad_report", v))
@@ -195,6 +201,13 @@ class Main(QMainWindow):
 
     def tick(self):
         self.field.update()
+        mode = self.trig.currentIndex()
+        if mode:
+            v = self.e.sink.trigger["r" if mode == 1 else "l"]
+            self.e.s.drive = v
+            if self.trig_release.isChecked() and self._trig_prev > 0.6 and v < 0.2 and "bow_release" in self.presets:
+                self.e.play(self.presets["bow_release"])
+            self._trig_prev = v
         sk = self.e.sink
         st = " ".join(f"{k}={v}" for k, v in sorted(sk.status_counts.items())[:8])
         self.status.setText(
@@ -212,9 +225,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--dev", help="/dev/hidrawN (default: auto)")
     ap.add_argument("--dry", action="store_true", help="no controller, log only")
+    ap.add_argument("--grip-rate", type=int, choices=[8000, 4000, 2000, 1000])
+    ap.add_argument("--pad-rate", type=int, choices=[0, 4000, 2000, 1000])
+    ap.add_argument("--pad64", action="store_true", help="pad all reports to 64 bytes")
     a = ap.parse_args(argv)
-    sink = sc.open_sink(a.dev, a.dry)
-    eng = HapticEngine(sink, Settings())
+    sink = sc.open_sink(a.dev, a.dry, a.pad64)
+    eng = HapticEngine(sink, Settings(), grip_rate=a.grip_rate, pad_rate=a.pad_rate)
     eng.start()
     app = QApplication(sys.argv[:1])
     w = Main(eng, getattr(sink, "path", "dry run"))

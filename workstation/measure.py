@@ -140,10 +140,12 @@ def cmd_latency(sink, trials=12):
     for _ in range(trials):
         off = random.choice([0, 20, 40, 60, 80, 100, 120])
         # keep stream fed with silence, insert click on right grip, pulse on left later
+        # prime ≥ 250 ms silence so the device buffer is in steady state (not startup)
+        prime = int(0.25 * rate / 31) + 1
         frames = [sil] * 40
         clk = click + bytes([0xFF]) * (31 - len(click) % 31)
-        seq = frames[:10] + [clk[i:i + 31] for i in range(0, len(clk), 31)] + frames
-        t_click = 10 * 31 / rate
+        seq = [sil] * prime + [clk[i:i + 31] for i in range(0, len(clk), 31)] + frames
+        t_click = prime * 31 / rate
         nxt, t0, sent_pulse = time.perf_counter(), time.perf_counter(), False
         for chunk in seq:
             while time.perf_counter() < nxt:
@@ -163,10 +165,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["list", "map", "sweep", "grippcm", "padpcm", "layer", "latency", "stop"])
     ap.add_argument("--dev")
+    ap.add_argument("--pad64", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "list":
         return cmd_list(a)
-    sink = sc.open_sink(a.dev)
+    sink = sc.open_sink(a.dev, pad64=a.pad64)
     print(f"using {sink.path} ({sink.link})")
     try:
         if a.cmd != "stop":

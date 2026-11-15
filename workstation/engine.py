@@ -22,7 +22,8 @@ from .sc2026 import ACTUATORS, GL, GR, PL, PR
 BLOCK = 80  # 10 ms @ 8 kHz
 
 # per-link defaults: (grip rate, pad rate or 0 = no pad PCM)
-LINK_RATES = {"usb": (8000, 4000), "puck": (4000, 2000), "bt": (4000, 0), "dry": (8000, 4000)}
+# BT: LiveHaptics needed 1 kHz on Linux; PadForge says no PCM on BT at all → test.
+LINK_RATES = {"usb": (8000, 4000), "puck": (4000, 2000), "bt": (1000, 0), "dry": (8000, 4000)}
 
 
 @dataclass
@@ -63,15 +64,15 @@ class Stream:
 
 
 class HapticEngine:
-    def __init__(self, sink: sc.Sink, settings: Settings | None = None, record: bool = False):
+    def __init__(self, sink: sc.Sink, settings: Settings | None = None, record: bool = False,
+                 grip_rate: int | None = None, pad_rate: int | None = None):
         self.sink = sink
         self.s = settings or Settings()
         link = getattr(sink, "link", "usb")
         self.grip_rate, self.pad_rate = LINK_RATES.get(link, (8000, 4000))
-        if self.grip_rate == 8000 and link == "usb":
-            self.grip_fmt = sc.fmt(sc.ENC_ULAW, 8000)
-        else:
-            self.grip_fmt = sc.fmt(sc.ENC_ULAW, self.grip_rate)
+        self.grip_rate = grip_rate or self.grip_rate
+        self.pad_rate = self.pad_rate if pad_rate is None else pad_rate
+        self.grip_fmt = sc.fmt(sc.ENC_ULAW, self.grip_rate)
         self.pad_fmt = sc.fmt(sc.ENC_ULAW, self.pad_rate) if self.pad_rate else None
         self.grips = Stream((GL, GR), self.grip_rate, 31)
         self.pads = Stream((PL, PR), self.pad_rate or 1, 61 if self.s.pad_report == "0x89" else 62)

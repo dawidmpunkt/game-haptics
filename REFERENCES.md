@@ -34,6 +34,14 @@ License column: what we may do. `ideas` = no/unclear license, no code reuse.
 | [Fancy Haptics](https://store.steampowered.com/app/5086120/) | audio → haptics app, per-app, "feel" sliders | closed, ideas |
 | own fw RE | `~/Documents/Projects/Steam Controller/analysis/HAPTICS_ENGINE.md` | own |
 
+## Other devices
+| What | Notes |
+|---|---|
+| Switch HD Rumble (Joy-Con LRAs) | dual-band freq + amp encoding. closest commercial analog to SC grips. RE: dekuNukem/Nintendo_Switch_Reverse_Engineering (verify). Steamless translates it |
+| [Quest OpenXR haptics](https://developers.meta.com/horizon/documentation/native/android/mobile-openxr-haptic/) | `XR_FB_haptic_pcm` ([spec](https://registry.khronos.org/OpenXR/specs/1.1/man/html/XrHapticPcmVibrationFB.html), ≤4000 samples/buffer), `XR_FB_haptic_amplitude_envelope` ([spec](https://registry.khronos.org/OpenXR/specs/1.1/man/html/XrHapticAmplitudeEnvelopeVibrationFB.html)). Touch Plus (Quest 3) = VCM, PCM drives motor directly, hand-level only. Touch Pro: hand/thumb/index |
+| [Monado haptics](https://monado.pages.freedesktop.org/monado/oxr__haptic_8c.html) | open OpenXR runtime, haptic path |
+| Microsoft GameInput v2.2 | haptics API on PC |
+
 ## Trigger haptics
 | What | Notes |
 |---|---|

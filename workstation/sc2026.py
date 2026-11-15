@@ -104,6 +104,10 @@ def rpt_push_full(target: str, data: bytes) -> bytes:
     return bytes([0x87, TARGET[target]]) + data
 
 
+# input state reports (0x42 full, 0x45 BLE, 0x47 timestamp). Triggers int16 @ 0x06/0x08
+# (SDL TritonMTUFull_t, verified in sc2-research HID_REPORT_FORMAT.md)
+STATE_IDS = (0x42, 0x45, 0x47)
+
 STATUS_BITS = ("overrun", "stopped", "need_data", "enough", "cfg_invalid", "cfg_ok", "cfg_busy")
 
 
@@ -191,6 +195,7 @@ class HidrawSink(Sink):
         self.status: dict[str, set[str]] = {}
         self.status_counts: dict[str, int] = {}
         self.errors = 0
+        self.trigger = {"l": 0.0, "r": 0.0}  # 0..1, from state reports (untested)
         self._run = True
         self._rt = threading.Thread(target=self._reader, daemon=True)
         self._rt.start()
@@ -210,6 +215,10 @@ class HidrawSink(Sink):
                 rep = os.read(self.fd, 64)  # read whole report, never 1 byte
             except OSError:
                 time.sleep(0.05)
+                continue
+            if rep and rep[0] in STATE_IDS and len(rep) >= 10:
+                tl, tr = struct.unpack_from("<hh", rep, 6)
+                self.trigger = {"l": max(0, tl) / 32767, "r": max(0, tr) / 32767}
                 continue
             st = parse_status(rep)
             if st:
@@ -239,19 +248,20 @@ class LogSink(Sink):
         self.status: dict = {}
         self.status_counts: dict = {}
         self.errors = 0
+        self.trigger = {"l": 0.0, "r": 0.0}
 
     def write(self, rep: bytes) -> None:
         self.reports.append((time.perf_counter(), rep))
 
 
-def open_sink(dev: str | None = None, dry: bool = False) -> Sink:
+def open_sink(dev: str | None = None, dry: bool = False, pad64: bool = False) -> Sink:
     if dry:
         return LogSink()
     devs = find_devices()
     if dev:
         info = next((d for d in devs if d.path == dev), None)
-        return HidrawSink(dev, info.link if info else "usb")
+        return HidrawSink(dev, info.link if info else "usb", pad64)
     if not devs:
         raise RuntimeError("no Steam Controller (28de:1302/1303/1304) hidraw node found")
     d = devs[0]
-    return HidrawSink(d.path, d.link)
+    return HidrawSink(d.path, d.link, pad64)
