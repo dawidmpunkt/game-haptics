@@ -1,0 +1,38 @@
+{
+ "name": "machinery",
+ "desc": "periodic stamping",
+ "layers": [
+  {
+   "gen": "pulses",
+   "p": {
+    "on_ms": 60,
+    "off_ms": [
+     "drive",
+     600,
+     200
+    ],
+    "jitter": 0.05,
+    "freq": 70
+   },
+   "pos": {
+    "x": 0.4,
+    "y": 0.2
+   },
+   "dur": null
+  },
+  {
+   "gen": "tone",
+   "p": {
+    "freq": 120,
+    "am_hz": 3,
+    "am_depth": 0.6
+   },
+   "pos": {
+    "x": 0.4,
+    "y": 0
+   },
+   "gain_db": -18,
+   "dur": null
+  }
+ ]
+}

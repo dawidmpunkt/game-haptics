@@ -1,0 +1,25 @@
+{
+ "name": "step_gravel",
+ "desc": "irregular micro clicks",
+ "layers": [
+  {
+   "gen": "grains",
+   "p": {
+    "rate": 70,
+    "freq": 300,
+    "cycles": 1,
+    "gain_min": -14,
+    "gain_max": -2,
+    "x": [
+     -0.9,
+     -0.3
+    ],
+    "y": [
+     0.0,
+     0.9
+    ]
+   },
+   "dur": 0.09
+  }
+ ]
+}

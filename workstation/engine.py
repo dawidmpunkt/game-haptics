@@ -1,0 +1,257 @@
+"""Realtime engine: mixes effects, streams PCM, dispatches firmware voices.
+
+One loop thread:
+  render 10 ms blocks ahead (queue_ms) → per-actuator FIFOs
+  send paced packets: grips 0x88 (both), pads 0x89 per pad
+  dispatch voice layers as parametric reports (0x82/0x81/0x83/0x84)
+  re-arm streams every 3 s
+"""
+from __future__ import annotations
+
+import threading
+import time
+import wave
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from . import dsp, sc2026 as sc
+from .effects import SR, EffectInst, decimate_pad
+from .sc2026 import ACTUATORS, GL, GR, PL, PR
+
+BLOCK = 80  # 10 ms @ 8 kHz
+
+# per-link defaults: (grip rate, pad rate or 0 = no pad PCM)
+LINK_RATES = {"usb": (8000, 4000), "puck": (4000, 2000), "bt": (4000, 0), "dry": (8000, 4000)}
+
+
+@dataclass
+class Settings:
+    master_db: float = 0.0
+    drive: float = 0.5           # live game-state slider
+    queue_ms: float = 30.0       # render-ahead (host latency)
+    voice_delay_ms: float = 0.0  # align voices with PCM (from latency tests)
+    pads_pcm: bool = True        # A/B: pad waveforms
+    grips_pcm: bool = True
+    voices: bool = True          # A/B: firmware layering
+    spatial: bool = True         # A/B: 4-actuator distribution vs equal
+    mask: dict = field(default_factory=lambda: {a: True for a in ACTUATORS})
+    pad_report: str = "0x89"     # or "0x87" (to test)
+    pos_override: tuple | None = None  # GUI puck (x, y)
+    limiter_drive: float = 1.5
+
+
+class Stream:
+    def __init__(self, targets, rate, chunk):
+        self.targets, self.rate, self.chunk = targets, rate, chunk
+        self.fifo = {t: np.zeros(0) for t in targets}
+        self.next_send = 0.0
+        self.sent = 0
+        self.underruns = 0
+
+    def push(self, act, x):
+        self.fifo[act] = np.concatenate([self.fifo[act], x])
+
+    def ready(self):
+        return all(len(self.fifo[t]) >= self.chunk for t in self.targets)
+
+    def pop(self):
+        out = {}
+        for t in self.targets:
+            out[t], self.fifo[t] = self.fifo[t][:self.chunk], self.fifo[t][self.chunk:]
+        return out
+
+
+class HapticEngine:
+    def __init__(self, sink: sc.Sink, settings: Settings | None = None, record: bool = False):
+        self.sink = sink
+        self.s = settings or Settings()
+        link = getattr(sink, "link", "usb")
+        self.grip_rate, self.pad_rate = LINK_RATES.get(link, (8000, 4000))
+        if self.grip_rate == 8000 and link == "usb":
+            self.grip_fmt = sc.fmt(sc.ENC_ULAW, 8000)
+        else:
+            self.grip_fmt = sc.fmt(sc.ENC_ULAW, self.grip_rate)
+        self.pad_fmt = sc.fmt(sc.ENC_ULAW, self.pad_rate) if self.pad_rate else None
+        self.grips = Stream((GL, GR), self.grip_rate, 31)
+        self.pads = Stream((PL, PR), self.pad_rate or 1, 61 if self.s.pad_report == "0x89" else 62)
+        self.effects: list[EffectInst] = []
+        self.lock = threading.Lock()
+        self.levels = {a: 0.0 for a in ACTUATORS}
+        self.voice_log: list = []
+        self.pending_voices: list = []  # (due_time, report)
+        self.record = record
+        self.rec = {a: [] for a in ACTUATORS}
+        self._run = False
+        self._t = None
+        self.t_render = 0.0
+        self.t0 = 0.0
+        self.last_arm = 0.0
+
+    # --- control ----------------------------------------------------------------
+    def play(self, preset: dict, seed=None) -> EffectInst:
+        e = EffectInst(preset, seed, self.s.pos_override)
+        with self.lock:
+            self.effects.append(e)
+        return e
+
+    def release_all(self):
+        with self.lock:
+            for e in self.effects:
+                e.release()
+
+    def stop_all(self):
+        with self.lock:
+            self.effects.clear()
+        for r in [sc.rpt_command("pads", sc.CMD_STOP), sc.rpt_tone_stop("grips"), sc.rpt_tone_stop("pads")]:
+            self.sink.write(r)
+
+    def arm(self):
+        w = self.sink.write
+        w(sc.rpt_stream_cfg("grips", False))
+        w(sc.rpt_stream_cfg("pads", False))
+        time.sleep(0.01)
+        if self.s.grips_pcm:
+            w(sc.rpt_stream_cfg("grips", True, self.grip_fmt))
+        if self.s.pads_pcm and self.pad_fmt is not None:
+            w(sc.rpt_stream_cfg(PL, True, self.pad_fmt))
+            w(sc.rpt_stream_cfg(PR, True, self.pad_fmt))
+        self.last_arm = time.perf_counter()
+
+    def start(self):
+        self.arm()
+        self._run = True
+        self.t0 = time.perf_counter()
+        self.t_render = self.t0
+        self.grips.next_send = self.pads.next_send = self.t0
+        self._t = threading.Thread(target=self._loop, daemon=True)
+        self._t.start()
+
+    def stop(self):
+        self._run = False
+        if self._t:
+            self._t.join(timeout=1)
+        self.stop_all()
+        self.sink.write(sc.rpt_stream_cfg("grips", False))
+        self.sink.write(sc.rpt_stream_cfg("pads", False))
+
+    # --- rendering ----------------------------------------------------------------
+    def render_block(self, now_render: float):
+        s = self.s
+        mix = {a: np.zeros(BLOCK) for a in ACTUATORS}
+        with self.lock:
+            effs = list(self.effects)
+        for e in effs:
+            if s.pos_override is not None:
+                e.pos_override = s.pos_override
+            out, voices = e.render(BLOCK, s.drive, s.spatial)
+            for a in ACTUATORS:
+                mix[a] += out[a]
+            if s.voices:
+                for off, kind, g, gdb, spec in voices:
+                    due = now_render + off + s.voice_delay_ms / 1000
+                    for rep in self.voice_reports(kind, g, gdb + s.master_db, spec):
+                        self.pending_voices.append((due, rep))
+                        self.voice_log.append((due - self.t0, kind, rep.hex()))
+        with self.lock:
+            self.effects = [e for e in self.effects if not e.finished]
+        m = dsp.db(s.master_db)
+        for a in ACTUATORS:
+            x = dsp.soft_clip(mix[a] * m, s.limiter_drive) if s.mask[a] else np.zeros(BLOCK)
+            self.levels[a] = 0.8 * self.levels[a] + 0.2 * float(np.sqrt(np.mean(x * x)))
+            if self.record:
+                self.rec[a].append(x)
+            if a in (GL, GR):
+                if self.grip_rate != SR:
+                    x = decimate_pad(x, SR // self.grip_rate)
+                self.grips.push(a, x)
+            elif self.pad_rate:
+                self.pads.push(a, decimate_pad(x, SR // self.pad_rate))
+
+    def voice_reports(self, kind, g, gdb, spec) -> list[bytes]:
+        """Map a voice + spatial gains to parametric reports. Actuators with
+        gain > 0.35 get it; level scales with gain."""
+        act = [a for a in ACTUATORS if g[a] > 0.35 and self.s.mask[a]]
+        reps = []
+        for a in act:
+            lvl = gdb + 20 * np.log10(max(g[a], 1e-3) / 0.7071)
+            if kind in ("click", "strong"):
+                if a in (PL, PR):
+                    reps.append(sc.rpt_command(a, sc.CMD_STRONG if kind == "strong" else sc.CMD_CLICK, lvl))
+                else:  # grips have no click → short pulse
+                    reps.append(sc.rpt_pulse(a, spec.get("on_us", 4000)))
+            elif kind == "pulse":
+                reps.append(sc.rpt_pulse(a, spec.get("on_us", 4000), spec.get("off_us", 0), spec.get("repeat", 1)))
+            elif kind == "tone":
+                reps.append(sc.rpt_tone(a, spec.get("freq", 170), spec.get("dur_ms", 60), lvl,
+                                        spec.get("lfo_hz", 0), spec.get("lfo_depth", 0)))
+            elif kind == "sweep":
+                reps.append(sc.rpt_sweep(a, spec.get("dur_ms", 200), spec.get("f0", 400), spec.get("f1", 120), lvl))
+        return reps
+
+    # --- loop -------------------------------------------------------------------------
+    def _send_stream(self, st: Stream, now: float, grips: bool):
+        if st.rate <= 1:
+            return
+        period = st.chunk / st.rate
+        if now - st.next_send > 0.2:  # fell behind badly → resync
+            st.next_send = now
+        while st.next_send <= now:
+            if not st.ready():
+                st.underruns += 1
+                st.next_send += period
+                continue
+            data = st.pop()
+            if grips:
+                if self.s.grips_pcm:
+                    self.sink.write(sc.rpt_push_grips(dsp.ulaw_encode(data[GL]), dsp.ulaw_encode(data[GR])))
+            elif self.s.pads_pcm:
+                for a in (PL, PR):
+                    b = dsp.ulaw_encode(data[a])
+                    rep = sc.rpt_push_partial(a, b) if self.s.pad_report == "0x89" else sc.rpt_push_full(a, b)
+                    self.sink.write(rep)
+            st.sent += 1
+            st.next_send += period
+
+    def _loop(self):
+        while self._run:
+            now = time.perf_counter()
+            while self.t_render < now + self.s.queue_ms / 1000:
+                self.render_block(self.t_render)
+                self.t_render += BLOCK / SR
+            # voices due
+            if self.pending_voices:
+                due = [v for v in self.pending_voices if v[0] <= now]
+                if due:
+                    self.pending_voices = [v for v in self.pending_voices if v[0] > now]
+                    for _, rep in due:
+                        self.sink.write(rep)
+            # streams: the PCM for time T was rendered queue_ms early; send at real rate
+            self._send_stream(self.grips, now, True)
+            self._send_stream(self.pads, now, False)
+            if now - self.last_arm > 3.0:
+                fmt_g = self.grip_fmt
+                if self.s.grips_pcm:
+                    self.sink.write(sc.rpt_stream_cfg("grips", True, fmt_g))
+                if self.s.pads_pcm and self.pad_fmt is not None:
+                    self.sink.write(sc.rpt_stream_cfg(PL, True, self.pad_fmt))
+                    self.sink.write(sc.rpt_stream_cfg(PR, True, self.pad_fmt))
+                self.last_arm = now
+            time.sleep(0.0007)
+
+    # --- offline (dry run / tests) -------------------------------------------------
+    def render_offline(self, seconds: float):
+        t = 0.0
+        while t < seconds:
+            self.render_block(t)
+            t += BLOCK / SR
+
+    def write_wav(self, path: str):
+        """4 ch @ 8 kHz: grip_l, grip_r, pad_l, pad_r."""
+        data = np.stack([np.concatenate(self.rec[a]) if self.rec[a] else np.zeros(1) for a in ACTUATORS], axis=1)
+        pcm = np.clip(data * 32767, -32768, 32767).astype("<i2")
+        with wave.open(path, "wb") as w:
+            w.setnchannels(4)
+            w.setsampwidth(2)
+            w.setframerate(SR)
+            w.writeframes(pcm.tobytes())

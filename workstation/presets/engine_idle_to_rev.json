@@ -1,0 +1,54 @@
+{
+ "name": "engine_idle_to_rev",
+ "desc": "drive = RPM",
+ "layers": [
+  {
+   "gen": "engine",
+   "p": {
+    "rpm": [
+     "drive",
+     800,
+     7000
+    ],
+    "cylinders": 4,
+    "harmonics": 4,
+    "rough": [
+     "drive",
+     0.1,
+     0.4
+    ]
+   },
+   "pos": {
+    "x": 0,
+    "y": 0
+   },
+   "spread": 0.2,
+   "gain_db": -4,
+   "dur": null,
+   "env": {
+    "a": 0.3,
+    "r": 0.4
+   }
+  },
+  {
+   "gen": "tone",
+   "p": {
+    "freq": [
+     "drive",
+     300,
+     900
+    ]
+   },
+   "pos": {
+    "x": 0,
+    "y": 1
+   },
+   "gain_db": -24,
+   "dur": null,
+   "env": {
+    "a": 0.5,
+    "r": 0.3
+   }
+  }
+ ]
+}

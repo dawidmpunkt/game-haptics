@@ -1,0 +1,23 @@
+{
+ "name": "ambience_room",
+ "desc": "very quiet bed",
+ "layers": [
+  {
+   "gen": "noise",
+   "p": {
+    "lp": 70
+   },
+   "pos": {
+    "x": 0,
+    "y": 0
+   },
+   "spread": 0.8,
+   "gain_db": -26,
+   "dur": null,
+   "env": {
+    "a": 1.0,
+    "r": 1.0
+   }
+  }
+ ]
+}

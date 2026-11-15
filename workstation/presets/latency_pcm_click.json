@@ -1,0 +1,23 @@
+{
+ "name": "latency_pcm_click",
+ "desc": "test: PCM click on grips",
+ "layers": [
+  {
+   "gen": "tone",
+   "p": {
+    "freq": 165
+   },
+   "pos": {
+    "x": 0,
+    "y": 0
+   },
+   "dur": 0.012,
+   "env": {
+    "a": 0.0005,
+    "d": 0.01,
+    "s": 0,
+    "r": 0.01
+   }
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "name": "explosion",
+ "desc": "click everywhere, body sweeps pads \u2192 palms",
+ "layers": [
+  {
+   "voice": "strong",
+   "at": [
+    0.0
+   ],
+   "pos": {
+    "x": 0,
+    "y": 1
+   },
+   "gain_db": 0
+  },
+  {
+   "gen": "swell",
+   "p": {
+    "freq": 55,
+    "noise": 0.6,
+    "lp": 160
+   },
+   "pos": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0.35,
+     0,
+     0
+    ]
+   ],
+   "dur": 1.2,
+   "env": {
+    "a": 0.01,
+    "d": 0.4,
+    "s": 0.1,
+    "r": 0.4
+   }
+  },
+  {
+   "gen": "noise",
+   "p": {
+    "lp": 400
+   },
+   "pos": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0.2,
+     0,
+     0.3
+    ]
+   ],
+   "gain_db": -8,
+   "dur": 0.4,
+   "env": {
+    "a": 0.002,
+    "d": 0.12,
+    "s": 0,
+    "r": 0.1
+   }
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "name": "rain_light_fw",
+ "desc": "A/B: same rain via firmware ticks on pads",
+ "layers": [
+  {
+   "voice": "click",
+   "rate": [
+    "drive",
+    3,
+    25
+   ],
+   "x": [
+    -1,
+    1
+   ],
+   "y": [
+    0.8,
+    1.0
+   ],
+   "gain_db": -10,
+   "gain_jitter": [
+    -8,
+    0
+   ],
+   "dur": null
+  }
+ ]
+}

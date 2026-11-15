@@ -1,0 +1,25 @@
+{
+ "name": "electric_shock",
+ "desc": "short sharp irregular pulses everywhere",
+ "layers": [
+  {
+   "gen": "pulses",
+   "p": {
+    "on_ms": 3,
+    "off_ms": 22,
+    "jitter": 0.6,
+    "freq": 320
+   },
+   "pos": {
+    "x": 0,
+    "y": 0.5
+   },
+   "spread": 0.7,
+   "dur": 0.9,
+   "env": {
+    "a": 0.005,
+    "r": 0.1
+   }
+  }
+ ]
+}

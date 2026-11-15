@@ -1,0 +1,46 @@
+{
+ "name": "rain_heavy",
+ "desc": "dense grains + low noise bed",
+ "layers": [
+  {
+   "gen": "grains",
+   "p": {
+    "rate": [
+     "drive",
+     40,
+     120
+    ],
+    "freq": 230,
+    "cycles": 2,
+    "gain_min": -22,
+    "gain_max": -8,
+    "x": [
+     -1,
+     1
+    ],
+    "y": [
+     0.0,
+     1.0
+    ]
+   },
+   "dur": null
+  },
+  {
+   "gen": "noise",
+   "p": {
+    "lp": 140
+   },
+   "pos": {
+    "x": 0,
+    "y": 0.1
+   },
+   "gain_db": -20,
+   "spread": 0.6,
+   "dur": null,
+   "env": {
+    "a": 0.8,
+    "r": 0.8
+   }
+  }
+ ]
+}

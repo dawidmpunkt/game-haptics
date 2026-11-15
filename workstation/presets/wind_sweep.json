@@ -1,0 +1,38 @@
+{
+ "name": "wind_sweep",
+ "desc": "gust from pads into palms, left \u2192 right",
+ "layers": [
+  {
+   "gen": "noise",
+   "p": {
+    "lp": [
+     "drive",
+     80,
+     260
+    ]
+   },
+   "pos": [
+    [
+     0,
+     -1,
+     1
+    ],
+    [
+     0.8,
+     0,
+     0.5
+    ],
+    [
+     1.6,
+     1,
+     0
+    ]
+   ],
+   "dur": 1.6,
+   "env": {
+    "a": 0.4,
+    "r": 0.5
+   }
+  }
+ ]
+}

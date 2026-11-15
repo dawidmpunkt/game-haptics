@@ -1,0 +1,26 @@
+{
+ "name": "thunder",
+ "desc": "slow powerful bilateral swell",
+ "layers": [
+  {
+   "gen": "swell",
+   "p": {
+    "freq": 38,
+    "noise": 0.5,
+    "lp": 90
+   },
+   "pos": {
+    "x": 0,
+    "y": 0
+   },
+   "spread": 0.3,
+   "dur": 2.8,
+   "env": {
+    "a": 0.35,
+    "d": 1.2,
+    "s": 0.2,
+    "r": 0.8
+   }
+  }
+ ]
+}

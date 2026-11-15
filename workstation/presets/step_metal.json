@@ -1,0 +1,35 @@
+{
+ "name": "step_metal",
+ "desc": "ring + click",
+ "layers": [
+  {
+   "voice": "click",
+   "at": [
+    0.0
+   ],
+   "pos": {
+    "x": -0.6,
+    "y": 1
+   },
+   "gain_db": -4
+  },
+  {
+   "gen": "tone",
+   "p": {
+    "freq": 520
+   },
+   "pos": {
+    "x": -0.6,
+    "y": 0.6
+   },
+   "gain_db": -6,
+   "dur": 0.02,
+   "env": {
+    "a": 0.001,
+    "d": 0.08,
+    "s": 0,
+    "r": 0.15
+   }
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "name": "step_grass",
+ "desc": "soft burst. alternate L/R via pos",
+ "layers": [
+  {
+   "gen": "noise",
+   "p": {
+    "lp": 110
+   },
+   "pos": {
+    "x": -0.6,
+    "y": 0.1
+   },
+   "gain_db": -6,
+   "dur": 0.09,
+   "env": {
+    "a": 0.03,
+    "r": 0.06
+   }
+  }
+ ]
+}

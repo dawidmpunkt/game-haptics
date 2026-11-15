@@ -1,4 +1,4 @@
-# Haptics Workstation: plan (PROPOSED, not approved)
+# Haptics Workstation: plan (approved 2026-11-15, prototype built → `workstation/`)
 
 Goal: a local tool to design, layer, position and *feel* effects on all 4 actuators
 live, measure the hardware, and save effects as presets that later mods/daemon reuse.

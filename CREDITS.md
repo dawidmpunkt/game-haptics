@@ -1,5 +1,12 @@
-# Credits / third-party code
+# Credits
 
-No third-party code reused yet. When code is reused, add: project, URL,
-file/function, commit, license, copyright holder, and keep a source comment at
-the reused code (plus license text where required, e.g. MIT).
+## Code
+No third-party code. µ-law = own implementation of ITU-T G.711.
+
+## Protocol knowledge / ideas
+- iczero/steam-controller-stuff, mwdmwd/sc26re: haptic report RE
+- RenHDrum issue #5 (iafx): measurements
+- LiveHaptics (FamBoy32-dev, MIT): arm sequence, re-arm, pacing idea
+- PadForge docs: report 0x83 layout, tone stop (gain 0x80)
+- SDL (zlib): report IDs 0x80–0x85
+- own firmware RE (`~/Documents/Projects/Steam Controller/analysis`)

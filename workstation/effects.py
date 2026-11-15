@@ -1,0 +1,331 @@
+"""Effect generators + presets.
+
+Preset JSON:
+{
+  "name": "...", "desc": "...",
+  "layers": [
+    {"gen": "grains", "p": {...}, "pos": {"x": 0, "y": 0.8} | [[t,x,y],...],
+     "loop": false, "gain_db": -6, "start": 0, "dur": null, "env": {"a":..,"r":..}, "spread": 0},
+    {"voice": "click", "at": [0.0] | "rate": 8, "pos": {...}, "gain_db": 0}
+  ]
+}
+Param values: number or ["drive", lo, hi] (live "drive" slider 0..1 = game state:
+rain intensity, RPM, charge, ...).
+"""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path as FsPath
+
+import numpy as np
+
+from . import dsp
+from .sc2026 import ACTUATORS, GRIPS, PADS
+from .spatial import Path, gains
+
+SR = 8000  # internal render rate (grips native). Pads = decimated ×2.
+PRESET_DIR = FsPath(__file__).parent / "presets"
+
+
+def val(v, drive: float):
+    if isinstance(v, list) and len(v) == 3 and v[0] == "drive":
+        return v[1] + (v[2] - v[1]) * drive
+    return v
+
+
+# --- generators (mono @ 8 kHz, stateful, block based) ---------------------------
+class Gen:
+    per_grain_position = False
+
+    def __init__(self, p: dict, rng: np.random.Generator):
+        self.p, self.rng = p, rng
+
+    def P(self, k, drive, default=None):
+        return val(self.p.get(k, default), drive)
+
+    def render(self, t0: float, n: int, drive: float) -> np.ndarray:
+        raise NotImplementedError
+
+
+class Tone(Gen):
+    """Sine (or saw) with optional AM. p: freq, am_hz, am_depth, wave."""
+
+    def __init__(self, p, rng):
+        super().__init__(p, rng)
+        self.ph = 0.0
+        self.amph = 0.0
+
+    def render(self, t0, n, drive):
+        f = self.P("freq", drive, 170)
+        ph = self.ph + 2 * np.pi * f / SR * np.arange(1, n + 1)
+        self.ph = float(ph[-1] % (2 * np.pi))
+        if self.p.get("wave") == "saw":
+            y = 2 * ((ph / (2 * np.pi)) % 1.0) - 1
+        else:
+            y = np.sin(ph)
+        am, depth = self.P("am_hz", drive, 0), self.P("am_depth", drive, 0)
+        if am and depth:
+            aph = self.amph + 2 * np.pi * am / SR * np.arange(1, n + 1)
+            self.amph = float(aph[-1] % (2 * np.pi))
+            y *= 1 - depth * 0.5 * (1 + np.sin(aph))
+        return y
+
+
+class Noise(Gen):
+    """Band-limited noise. p: lp, hp (Hz)."""
+
+    def __init__(self, p, rng):
+        super().__init__(p, rng)
+        self.lp = dsp.OnePole(val(p.get("lp", 300), 0.0), SR)
+        self.hp = dsp.OnePole(val(p.get("hp", 20), 0.0), SR)
+
+    def render(self, t0, n, drive):
+        lp = self.P("lp", drive, 300)
+        self.lp.a = math.exp(-2 * math.pi * lp / SR)
+        x = self.lp(self.rng.standard_normal(n))
+        x = x - self.hp(x)
+        return x * 3.0  # rough normalisation after LP
+
+
+class Grains(Gen):
+    """Poisson grains: short bursts at freq, random gain + position (rain, gravel).
+    p: rate (/s), freq, cycles, gain_min, gain_max (dB), x [lo,hi], y [lo,hi], decay."""
+
+    per_grain_position = True
+
+    def __init__(self, p, rng):
+        super().__init__(p, rng)
+        self.active: list = []  # [wave, idx, gains]
+
+    def _grain(self, drive):
+        f = self.P("freq", drive, 250) * self.rng.uniform(0.85, 1.15)
+        cyc = self.P("cycles", drive, 2)
+        m = max(2, int(SR * cyc / f))
+        t = np.arange(m) / SR
+        w = np.sin(2 * np.pi * f * t) * np.exp(-t * f / max(cyc, 0.5) * self.P("decay", drive, 1.5))
+        g = dsp.db(self.rng.uniform(self.P("gain_min", drive, -18), self.P("gain_max", drive, -4)))
+        xr, yr = self.p.get("x", [-1, 1]), self.p.get("y", [0.6, 1.0])
+        pos = gains(self.rng.uniform(*xr), self.rng.uniform(*yr))
+        return [w * g, 0, pos]
+
+    def render_multi(self, t0, n, drive) -> dict[str, np.ndarray]:
+        out = {a: np.zeros(n) for a in ACTUATORS}
+        rate = self.P("rate", drive, 10)
+        k = self.rng.poisson(rate * n / SR)
+        for _ in range(k):
+            w, _, pos = self._grain(drive)
+            self.active.append([w, 0, int(self.rng.integers(0, n)), pos])  # wave, idx, delay, gains
+        keep = []
+        for g in self.active:
+            w, idx, delay, pos = g
+            m = min(n - delay, len(w) - idx)
+            if m > 0:
+                seg = w[idx:idx + m]
+                for a in ACTUATORS:
+                    out[a][delay:delay + m] += seg * pos[a]
+                g[1] = idx + m
+            g[2] = 0
+            if g[1] < len(w):
+                keep.append(g)
+        self.active = keep
+        return out
+
+
+class Swell(Gen):
+    """Low body that rises + decays (thunder, explosion body). Shaped by layer env.
+    p: freq, noise (0..1 mix), rough (AM depth)."""
+
+    def __init__(self, p, rng):
+        super().__init__(p, rng)
+        self.tone = Tone({"freq": p.get("freq", 45)}, rng)
+        self.noise = Noise({"lp": p.get("lp", 120)}, rng)
+
+    def render(self, t0, n, drive):
+        mix = self.P("noise", drive, 0.4)
+        return (1 - mix) * self.tone.render(t0, n, drive) + mix * self.noise.render(t0, n, drive)
+
+
+class Engine(Gen):
+    """Harmonic stack at firing freq + load roughness. p: rpm, cylinders, harmonics, rough."""
+
+    def __init__(self, p, rng):
+        super().__init__(p, rng)
+        self.ph = 0.0
+        self.noise = Noise({"lp": 200}, rng)
+
+    def render(self, t0, n, drive):
+        rpm, cyl = self.P("rpm", drive, 2000), self.P("cylinders", drive, 4)
+        f0 = rpm / 60 * cyl / 2
+        ph = self.ph + 2 * np.pi * f0 / SR * np.arange(1, n + 1)
+        self.ph = float(ph[-1] % (2 * np.pi))
+        y = np.zeros(n)
+        for h in range(1, int(self.P("harmonics", drive, 4)) + 1):
+            y += np.sin(h * ph) / h
+        return 0.6 * y + self.P("rough", drive, 0.2) * self.noise.render(t0, n, drive)
+
+
+class Pulses(Gen):
+    """Pulse train on a carrier (shock, machinery). p: on_ms, off_ms, jitter, freq."""
+
+    def __init__(self, p, rng):
+        super().__init__(p, rng)
+        self.tone = Tone({"freq": p.get("freq", 250)}, rng)
+        self.phase_ms = 0.0
+        self.cur_off = None
+
+    def render(self, t0, n, drive):
+        on, off = self.P("on_ms", drive, 4), self.P("off_ms", drive, 25)
+        jit = self.P("jitter", drive, 0.3)
+        gate = np.zeros(n)
+        dt = 1000 / SR
+        for i in range(n):
+            if self.cur_off is None:
+                self.cur_off = off * (1 + self.rng.uniform(-jit, jit))
+            if self.phase_ms < on:
+                gate[i] = 1
+            self.phase_ms += dt
+            if self.phase_ms >= on + self.cur_off:
+                self.phase_ms, self.cur_off = 0.0, None
+        return gate * self.tone.render(t0, n, drive)
+
+
+class Sweep(Gen):
+    """Exponential sweep f0 → f1 over dur s (charge-up, whoosh)."""
+
+    def __init__(self, p, rng):
+        super().__init__(p, rng)
+        self.ph = 0.0
+
+    def render(self, t0, n, drive):
+        f0, f1, d = self.P("f0", drive, 60), self.P("f1", drive, 300), self.P("dur", drive, 1.0)
+        t = t0 + np.arange(n) / SR
+        f = f0 * (f1 / f0) ** np.clip(t / d, 0, 1)
+        ph = self.ph + np.cumsum(2 * np.pi * f / SR)
+        self.ph = float(ph[-1] % (2 * np.pi))
+        return np.sin(ph)
+
+
+GENS = {"tone": Tone, "noise": Noise, "grains": Grains, "swell": Swell,
+        "engine": Engine, "pulses": Pulses, "sweep": Sweep}
+VOICES = ("click", "strong", "pulse", "tone", "sweep")
+
+
+# --- layer / effect instances ---------------------------------------------------
+def env_gain(t: np.ndarray, env: dict, dur, released_at) -> np.ndarray:
+    a, d, s, r = env.get("a", 0.005), env.get("d", 0.0), env.get("s", 1.0), env.get("r", 0.05)
+    g = np.where(t < a, t / max(a, 1e-6), 1.0)
+    if d > 0:
+        g = np.where(t >= a, s + (1 - s) * np.exp(-(t - a) / d), g)
+    end = dur if dur is not None else released_at
+    if end is not None:
+        g = g * np.clip(1 - (t - end) / max(r, 1e-6), 0, 1)
+    return np.clip(g, 0, None)
+
+
+class LayerInst:
+    def __init__(self, spec: dict, rng):
+        self.spec = spec
+        self.start = spec.get("start", 0.0)
+        self.dur = spec.get("dur")
+        self.env = spec.get("env", {})
+        self.gain = dsp.db(spec.get("gain_db", 0))
+        self.spread = spec.get("spread", 0.0)
+        self.path = Path(spec.get("pos", {"x": 0, "y": 0.5}), spec.get("loop", False))
+        self.voice = spec.get("voice")
+        self.gen = None if self.voice else GENS[spec["gen"]](spec.get("p", {}), rng)
+        self.voice_times = list(spec.get("at", [])) if self.voice else []
+        self.rng = rng
+
+    def done(self, t, released_at) -> bool:
+        r = self.env.get("r", 0.05)
+        end = self.start + self.dur if self.dur is not None else (released_at)
+        return end is not None and t > end + r + 0.05
+
+
+class EffectInst:
+    """A playing effect. render() → per-actuator blocks + due voice commands."""
+
+    def __init__(self, preset: dict, seed=None, pos_override=None):
+        self.preset = preset
+        self.rng = np.random.default_rng(seed)
+        self.layers = [LayerInst(l, self.rng) for l in preset["layers"]]
+        self.t = 0.0
+        self.released_at = None
+        self.pos_override = pos_override  # (x, y) from GUI puck
+
+    def release(self):
+        if self.released_at is None:
+            self.released_at = self.t
+
+    @property
+    def finished(self):
+        return all(l.done(self.t, self.released_at) for l in self.layers)
+
+    def render(self, n: int, drive: float, spatial: bool = True):
+        out = {a: np.zeros(n) for a in ACTUATORS}
+        voices = []  # (time_offset_s, kind, gains, gain_db, spec)
+        t0 = self.t
+        tt = t0 + np.arange(n) / SR
+        for L in self.layers:
+            lt = tt - L.start
+            if lt[-1] < 0:
+                continue
+            rel = None if self.released_at is None else self.released_at - L.start
+            if L.done(lt[0], rel):
+                continue
+            x, y = self.pos_override or L.path.at(max(lt[0], 0))
+            g = gains(x, y, L.spread) if spatial else {a: 0.5 for a in ACTUATORS}
+            if L.voice:
+                voices += self._due_voices(L, lt, n, drive, g)
+                continue
+            e = env_gain(np.maximum(lt, 0), L.env, L.dur, rel) * (lt >= 0)
+            if L.gen.per_grain_position:
+                multi = L.gen.render_multi(max(lt[0], 0), n, drive)
+                if not spatial:  # collapse to equal distribution
+                    s = sum(multi.values()) * 0.5
+                    multi = {a: s for a in ACTUATORS}
+                for a in ACTUATORS:
+                    out[a] += multi[a] * e * L.gain
+            else:
+                mono = L.gen.render(max(lt[0], 0), n, drive) * e * L.gain
+                for a in ACTUATORS:
+                    out[a] += mono * g[a]
+        self.t += n / SR
+        return out, voices
+
+    def _due_voices(self, L, lt, n, drive, g):
+        res = []
+        t_a, t_b = lt[0], lt[0] + n / SR
+        for vt in L.voice_times:
+            if t_a <= vt < t_b:
+                res.append((vt - t_a, L.voice, g, L.spec.get("gain_db", 0), L.spec))
+        rate = val(L.spec.get("rate", 0), drive)
+        stop = L.dur if L.dur is not None else (None if self.released_at is None else self.released_at - L.start)
+        if rate and t_a >= 0 and (stop is None or t_a < stop):
+            for _ in range(self.rng.poisson(rate * n / SR)):
+                gg = g
+                if "x" in L.spec or "y" in L.spec:
+                    xr, yr = L.spec.get("x", [-1, 1]), L.spec.get("y", [0.6, 1])
+                    gg = gains(self.rng.uniform(*xr), self.rng.uniform(*yr))
+                db_ = L.spec.get("gain_db", 0) + self.rng.uniform(*L.spec.get("gain_jitter", [0, 0]))
+                res.append((self.rng.uniform(0, n / SR), L.voice, gg, db_, L.spec))
+        return res
+
+
+def load_presets(d: FsPath = PRESET_DIR) -> dict[str, dict]:
+    out = {}
+    for f in sorted(d.glob("*.json")):
+        p = json.loads(f.read_text())
+        p.setdefault("name", f.stem)
+        out[f.stem] = p
+    return out
+
+
+def decimate_pad(x: np.ndarray, factor: int) -> np.ndarray:
+    """8 kHz → 8k/factor with box average (pads ≤ 4 kHz)."""
+    m = len(x) // factor * factor
+    return x[:m].reshape(-1, factor).mean(axis=1)
+
+
+__all__ = ["EffectInst", "load_presets", "GENS", "VOICES", "SR", "GRIPS", "PADS", "decimate_pad"]
