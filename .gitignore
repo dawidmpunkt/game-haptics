@@ -1,0 +1,6 @@
+third_party/inspect/
+__pycache__/
+*.pyc
+.venv/
+*.wav
+!workstation/presets/**/*.wav

@@ -1,0 +1,31 @@
+# TODO (long term)
+
+## 1. Does it matter? (test each, with workstation)
+For each: research first (waveform shape, state of research, other implementations), then test.
+- [ ] **Pad waveforms**: pad PCM vs pad parametric (click/tone) vs grips only
+- [ ] **Layering**: PCM bed + firmware click/tone on same actuator (8 voice slots)
+- [ ] **4-actuator distribution**: 2 vs 4 actuators, panning, phantom/funneling, sweeps pad → palm
+- [ ] **Game events**: event-driven vs audio-driven, same scene, A/B
+- [ ] **Direction of vibration**: normal vs tangential sensitivity (see `research/LITERATURE.md`). LRA axis per actuator?
+- [ ] **Latency**: parametric vs PCM, `0x44` pacing
+
+## 2. Signal design
+- [ ] envelope-on-carrier (vocoder style): carrier freq vs actuator resonance (90 / 160 / 250 Hz)
+- [ ] click shapes: overdrive + brake vs fw click
+- [ ] textures: noise + spectral model (Romano 2011 style)
+- [ ] pulling illusion: asymmetric vibration → pseudo-force (bow draw, trigger tension)
+- [ ] **speech vocoder**: speech → felt, not heard (headphone play). Fletcher tactile vocoder as base
+
+## 3. Platforms
+- [ ] Steam Controller 2026 (first)
+- [ ] **Quest 3**: standalone runtime, SC via BT/Puck → e.g. Zelda Wind Waker with haptics
+- [ ] Steam Deck
+- [ ] DualSense (reference / comparison)
+
+## 4. Game integration
+- [ ] Wind Waker (decomp) → event hooks. **Separate chat.**
+- [ ] bridge: virtual DualSense → SC (sc2ds idea, own impl.)
+- [ ] trigger haptics (bow, charge) via decomp/mod hooks
+
+## 5. Repo
+- [ ] license choice
