@@ -14,8 +14,8 @@ Why raw/filtered audio feels wrong:
   dominates. Pitch discrimination is poor. **Envelope (attack, decay, rhythm) and
   roughness matter far more than spectrum.** *(Textbook psychophysics; cite
   properly when writing up.)*
-- An LRA is a resonator (grip resonance bands measured at 160–170, 260–270,
-  500–540 Hz). Off-resonance energy is mostly lost, and a sharp click needs
+- An LRA is a resonator (LDV: grip peak 38–71 Hz, trackpad 263 Hz;
+  `measurements/ldv/LDV_EQ.md`). Off-resonance energy is mostly lost, and a sharp click needs
   *overdrive + active braking*, not the audio transient. A "haptic click" is a
   1–3 cycle burst at resonance with a hard stop.
 
@@ -48,7 +48,7 @@ transient/emphasis → click/tick/pulse voice, layered by firmware summing.
    1/2 play. Gives "everything else" some body.
 Audio-to-haptic shaping rules for layer 3 (combined from DS5Dongle, LiveHaptics,
 literature): envelope-follow per band → **re-synthesize on a carrier at actuator
-resonance** (DS5Dongle: 90 Hz carrier; we'd test 160–170 Hz), transient detector →
+resonance** (DS5Dongle: 90 Hz carrier; grip LDV peak 38–71 Hz → test 50–90 Hz), transient detector →
 firmware click voice, LP ≤ 250–500 Hz on grips, noise gate, compressor.
 
 ## 2. Spatial model (4 actuators)

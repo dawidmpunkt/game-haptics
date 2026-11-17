@@ -6,13 +6,20 @@ For each: research first (waveform shape, state of research, other implementatio
 - [ ] **Layering**: PCM bed + firmware click/tone on same actuator (8 voice slots)
 - [ ] **4-actuator distribution**: 2 vs 4 actuators, panning, phantom/funneling, sweeps pad → palm
 - [ ] **Game events**: event-driven vs audio-driven, same scene, A/B
-- [ ] **Direction of vibration**: normal vs tangential sensitivity (see `research/LITERATURE.md`). LRA axis per actuator?
+- [ ] **Direction of vibration**: normal vs tangential sensitivity (see `research/LITERATURE.md`). LDV: SC grip + pad mainly **up/down = tangential**
 - [ ] **Latency**: parametric vs PCM, `0x44` pacing
 
 ## 1b. Objective measurement (proposal, not built)
 - [ ] controller's own IMU as sensor: send → accel onset = latency, actuator mapping, **vibration axis per LRA** (normal vs tangential)
   - check: accel without Steam? ~500 Hz report rate → only < ~250 Hz usable
   - replaces most y/n prompts in `measure`
+
+## 1c. LDV follow-ups (`measurements/ldv/LDV_EQ.md`)
+- [ ] perceptual EQ target (threshold curve: Morioka & Griffin handles, Verrillo). source it
+- [ ] fw gain > 0 dB (up to +24): distortion
+- [ ] ring-down per actuator (raw `.pvd`) → click design
+- [ ] pad PCM at 3906 Hz pacing → overruns gone?
+- [ ] right-side actuators
 
 ## 2. Signal design
 - [ ] envelope-on-carrier (vocoder style): carrier freq vs actuator resonance (90 / 160 / 250 Hz)

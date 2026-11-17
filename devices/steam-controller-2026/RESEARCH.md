@@ -14,6 +14,7 @@ person's hardware measurements; **(summary)** = from search/AI summary, re-check
   (`1303`), "Puck" wireless dongle (`1304`) [6].
 - Since a May 2026 Steam Beta, triggers and Grip Sense activators pulse the
   *rumble* (grip) haptics instead of the touchpad haptics [16] (summary).
+- **LDV-measured (§10):** grip LRA peak 38–71 Hz, trackpad 263 Hz, both vibrate mainly **up/down (tangential)**.
 
 ## 2. Low-level protocol (HID output reports)
 
@@ -25,7 +26,7 @@ LiveHaptics source/README (MIT) [5]:
 | `0x80` | Rumble (left speed→left grip, right→right). SDL/kernel re-send every ~40 ms | grips |
 | `0x81` | Pulse. **Sides 0/1 swapped** (0 = right pad) | pads + grips |
 | `0x82` | cmd 1 = tick, 2 = click (3,4,5,7 no effect) | pads only |
-| `0x83` | Tone (≈+6 dB). Resonance bands **160–170, 260–270, 500–540 Hz** | pads + grips |
+| `0x83` | Tone (≈+6 dB). Mic bands 160–170, 260–270, 500–540 Hz (superseded by LDV, §10) | pads + grips |
 | `0x84` | Log sweep (gain, duration_ms, start_hz, end_hz) | pads + grips |
 | `0x85` | Built-in scripts (IDs 1,2 confirmed) | ? |
 | `0x86` | **PCM mode** `[op, channel, format]`, op 1 = off / 2 = on | grips |
@@ -228,3 +229,14 @@ vs audible playback); preserving the native pad click.
 - No **semantic/event-driven** content for the SC. Everything is "pipe the audio
   through". Only bHaptics-style mods (vests) do event-driven work.
 - No use of `0x44` flow control for low latency.
+
+# Round 3 (2026-11-17)
+
+## 10. LDV measurements
+Details, EQ curves, THD: `measurements/ldv/LDV_EQ.md`. Raw data: `~/Documents/Projects/Haptictest/`.
+- Grip LRA: peak 38 Hz (−18) → 71 Hz (0 dB). Main axis Y (up/down). Clean ~32–280 Hz up to 0 dBFS.
+- Trackpad: resonance 263 Hz, usable ~140–420 Hz, axis Y (up/down), < 1 % THD at resonance at 0 dB.
+  Below ~140 Hz output is mostly harmonics → don't drive pads there.
+- **Pad clock ≈ 3906 Hz** (×0.9766, PCM and fw tones). Grips exact. → pace pad PCM at 3906/s; likely cause of overruns.
+- PCM dBFS = fw tone dB (≤ 0.1 dB).
+- Untested: fw gain > 0 dB (up to +24), right side, ring-down.
