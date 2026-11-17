@@ -1,42 +1,47 @@
 # Wind Waker HD – game-event tap (plan)
 
 Scope: get events + their data out of the game. Effects, voice slots, output to the controller → other chat.
-Status 2026-11-17: **S1 done** (`catalog/`): 897 SE ids, 589 SE call sites (63 % id resolved), 45 vib call sites, 76 vib patterns (CS/MS/CQ/MQ). 
-**S2 phase A done** (2026-11-17): `wwhd-recomp-mods` branch `haptics-events` (local, not pushed), `WWHD_HAPTIC_LOG=<path>` → TSV; `catalog/import_log.py <tsv> <run>` → `event`, view `v_se`. Smoke run (title screen, 100 s): 4262 events, 0 duplicates, 96 % named. Loops (seStartLevel) arrive every step via wrapper `025E1A40` → core: no extra hook needed. Build: toolbox `fedora-toolbox-42`, GEN_DIR = main `build/gen`. 
-**S2 phase B done** (2026-11-17): `tools/recomp/hooks_haptics.txt` (StartShock, StartQuake, StartQuakeCustom, StopQuake, mDoAud_seDeleteObject), views `v_vib`, `v_se_stop`. Needs recomp → worktree `build/gen`. Smoke (title, 150 s): stable; seDeleteObject = bursts at scene change (~400/step), not per frame. Rumble not triggered on title screen → verify in S3. 
-**S3 done statically** (2026-11-17, no play-through needed): `catalog/EVENTS.md`, `event_table.tsv` (897 ids → 34 classes, 275 yes / 200 maybe / 422 no, body/world), `vib_table.tsv` (45 rumble sites). 
-**Direction + live output done** (2026-11-17): `rel` = position relative to the camera (x right, y up, z ahead) from `mDoAud_getCameraInfo`; `WWHD_HAPTIC_UDP=127.0.0.1:47800` → one JSON line per event; receiver/example `catalog/haptic_listen.py` (joins class from `event_table.tsv`). Smoke: 1797 live = file log, directions smooth; only the first 2 title steps have no valid camera yet. Windows: UDP off (todo Winsock). Open: which host talks to the SC (PC vs Quest BLE) → other chat/user.
+**Read first:** `EVENT_CHAIN.md` (event model: Link / Enemy / Environment, sources, hook order).
 
-## Prior work (searched 2026-11-15, don't redo)
-- No haptics mod for WW or any Wii U/Wii/GC/N64/Switch game. Nexus/GameBanana/bHaptics: nothing.
-- Upstream `ZeldaWWHDRecomp/ZeldaWWHDRecomp` (MPL-2.0): rumble passthrough only. Issue #286: HD haptics "not planned".
-- Others: Dusklight, Zelda64Recomp, SoH = plain SDL rumble. Dolphin: buggy rumble. yuzu: HD Rumble → DualSense.
+## Status 2026-11-17
+| Step | State | Where / result |
+|---|---|---|
+| S1 static catalog | done | `catalog/build_catalog.py` → `catalog.sqlite`: 897 SE ids, 589 SE call sites, 45 rumble sites, 76 rumble patterns |
+| S2 runtime tap (sounds, rumble, sound stop) | done | `WWHD_HAPTIC_LOG=<tsv>`; hooks in `interp.cpp` + `tools/recomp/hooks_haptics.txt`; title smoke runs stable, 0 duplicates |
+| Direction + live output | done | `rel` = camera-relative (x right, y up, z ahead); `WWHD_HAPTIC_UDP=127.0.0.1:47800` JSON lines; receiver `catalog/haptic_listen.py` |
+| S3 event table (static, no play-through) | done | `catalog/EVENTS.md`, `event_table.tsv` (34 classes), `vib_table.tsv`, `actors.py` (actor names from decomp headers) |
+| Event model | done | `EVENT_CHAIN.md` |
+| **Next: hook L (Link actions)** | plan to present, then go | `commonProcInit(procId)` EU `023DFDD8` → canonical via `builds.py`; `mCurProc` +0x65F0; 167 named actions |
+| Then | todo | collision hook (C) → animation sounds + actor/size (A) → damage reaction (D), boat (B), environment (K) |
+| Later | todo | `EVENTS.md` v2 (per event: hook address + data field), enemy `CV_` roars → yes, stairs (derived), rumble verified in real play, Windows UDP (Winsock), Quest |
+
+**Open decisions (user):** push `haptics-events` to `asadsi/wwhd-recomp-mods`? Which host drives the SC (PC vs Quest BLE; asked by sc-quest3 session) → effects chat.
+
+## Code / build
+| What | Where |
+|---|---|
+| runtime hooks | `wwhd-recomp-mods` worktree `.claude/worktrees/haptics-events`, branch `haptics-events` (local, **not pushed**): `runtime/src/mods/haptic_tap.{h,cpp}`, `runtime/src/interp.cpp`, `tools/recomp/hooks_haptics.txt`, test `runtime/tools/haptic_tap_test.cpp` |
+| catalog / analysis | `game-haptics` worktree `~/Documents/Projects/game-haptics-wwhd-event-tap`, branch `wwhd-event-tap` (pushed): `mods/wind-waker-hd/catalog/` |
+| build | `toolbox run -c fedora-toolbox-42`; new hooks → `python3 tools/recomp/recomp.py <dump>/code/cking.rpx build/gen` (worktree's own gen), then `ninja -C build/linux wwhd haptic_tap_test` |
+| run | `build/linux`: `game` symlink to dump, `save` = copy of main saves; stop test runs with `timeout` / exact PID |
+| known | `mod_manager_test` link error is pre-existing on `mods` |
 
 ## Facts (decomp, local)
-**Addresses: decomp_eu comments = EU build. Hooks need canonical (USA): map with `tools/recomp/builds.py` (`by_name('EU').canon_code(a)`).**
+**Addresses: decomp_eu comments = EU build. Hooks need canonical (USA): `tools/recomp/builds.py` (`by_name('EU').canon_code(a)`).**
 Decomp: `Games-flat-to-Stereo/research/wwhd-recomp-mods/.claude/worktrees/wwhd-stereo-phase1/android/build-decomp-eu/game/decomp/decomp_eu` (CC0)
 | What | Where |
 |---|---|
-| every sound goes through `JAIZelBasic::seStart(id,pos,info,reverb,pitch,volume,pan,dolby,flag)` (decomp order) | `0201EBA0`, already hooked (`tools/recomp/hooks.txt`, true60 de-dup) |
-| `mDoAud_seStart` variants | canonical hooks: `025E1988` `19CC` `1A04` `1A40` (loops) `1A7C` `1AA4` |
-| variants | seStart (one-shot), seStartLevel (loop, every frame), seStartMapInfo (ground), seStartSwordCut, seStartSystem (UI), seDeleteObject (stop) |
-| 897 named `JA_SE_*` ids | group by prefix (ATM_, LK_, OBJ_…), speech separately |
-| own rumble: `dVibration_c::StartShock/StartQuake` | canonical `025CB374` / `025CB408` (custom `4E0`, stop `610`); 46 caller files |
-| `MS_patt[26]`/`MQ_patt[12]` = on/off 32-bit masks + length | info = pattern no. + caller only |
-| `coord` arg | camera shake only, not a source position |
-| recomp rumble | `runtime/src/rumble.{h,cpp}`: `host_level()` squashes to one float |
-
-## Steps
-| Step | What | Output |
-|---|---|---|
-| S1 static catalog | SE ids/names/groups · call sites (actor → SE, variant) · vib call sites → pattern | SQLite: se, se_callsite, vib_callsite, vib_pattern |
-| S2 runtime tap | hook seStart, seStartLevel, seDeleteObject, StartShock/Quake · ring buffer + writer thread · `WWHD_HAPTIC_LOG=<path>` | event log |
-| S3 record + analyze | sailing, Forsaken Fortress, dungeon, rain, combat → import into DB → user sorts groups (haptics yes/no) | DB + sort table |
-| S4 deep, no sound (todo) | dCcS hits (arrows), damage, ground material (dBgS), weather (d_kankyo), boat speed | more event kinds |
-| todo | Quest port (when other chat's software exists) · PR upstream | |
+| every sound: `JAIZelBasic::seStart(id,pos,info,reverb,pitch,volume,pan,dolby,flag)` | `0201EBA0` (same in EU/USA), hooked; loops re-sent every step via `025E1A40` |
+| `mDoAud_*` wrappers | canonical `025E1988` `19CC` `1A04` `1A40` `1A7C` `1AA4` |
+| rumble `dVibrationState_c` | canonical StartShock `025CB374`, StartQuake `408`, custom `4E0`, StopQuake `610` |
+| sound stop `mDoAud_seDeleteObject` | canonical `025E1B34` |
+| camera / listener `mDoAud_getCameraInfo(eye, viewMtx)` | canonical `025E1B44` (hooked, pointers read at event time) |
+| actor base `fopAc_ac_c` | `current` +0x314 (pos), `scale` +0x330, `speed` +0x33C, `eyePos` +0x37C; `mProcName` +0x08 |
+| sound pos pointer → actor | most callers pass `&eyePos` / `&current.pos` → actor = ptr − 0x37C / −0x314 (own idea, to verify) |
+| shared systems | collision `d_cc_uty` (hit SE `mSe` +0x1C), `c_damagereaction.cpp`, `JAIZelAnime::startAnimSound` |
 
 ## S4 input: sword hits (from VR session, 2026-11-15)
-Source: VR-WakerHD `runtime/src/vr/vr_game.cpp` header. GPL-3.0+ → **info only, no code**. Layouts come from the CC0 decomp. Addresses are USA; for EU, map via `tools/recomp/builds/eu.json`. Struct offsets are the same in every build.
+Source: VR-WakerHD `runtime/src/vr/vr_game.cpp` header. GPL-3.0+ → **info only, no code**. Addresses USA (canonical). Offsets build-independent.
 | What | Where (`daPy_lk_c`) |
 |---|---|
 | sword attack capsules `dCcD_Cps mAtCps[3]` | `+0x7B1C`, 0x138 each |
@@ -47,18 +52,15 @@ Source: VR-WakerHD `runtime/src/vr/vr_game.cpp` header. GPL-3.0+ → **info only
 | hook candidate | `daPy_lk_c::jointCB1` `02403150` (USA) |
 | still to read | VR-WakerHD `vr_bow.h`, `vr_sword.h`, `vr_swing.h`, `vr_baton.h` |
 
-## Event format (interface to other chat)
-`t, frame, kind, id, name, group, pos, listener, volume, pitch, pan, info, actor, extra`
+## Live event format (UDP JSON, one line per event)
+`t, step, kind (0 sound, 10 shock, 11 quake, 12 quake custom, 13 stop quake, 20 sound stop), id, pitch, vol, pan, info, flag | pattern, flags, pos, rel, link, caller` — class/name joined on the receiver from `event_table.tsv`.
 
-## Where
-- hooks: branch `haptics-events`, worktree of `wwhd-recomp-mods`, `runtime/src/haptics/` (MPL only on changed files)
-- catalog/importer/DB: here (`mods/wind-waker-hd/`)
-
-## Test
-- unit: log writer, loop start/end detection (style of `rumble_test.cpp`)
-- run: log not empty, all ids in S1 catalog. Close game by PID.
+## Prior work (searched 2026-11-15/17, don't redo)
+- No haptics mod for WW or any Wii U/Wii/GC/N64/Switch game. Upstream recomp issue #286: HD haptics "not planned".
+- Industry: hand-mapped hooks (bHaptics mods), audio-to-haptics (Razer Sensa), per-sound-event authoring (FMOD/Wwise + Meta Haptics Studio). We = per-event, retrofitted.
 
 ## Own ideas
-- runtime records only; grouping/analysis offline (Python)
-- SE durations from sound archive (JAudio), not measured
-- prefix grouping before hand sorting
+- runtime records only; analysis offline (Python/SQLite)
+- camera-relative direction from the sound engine's listener
+- system hooks before per-actor hooks before sounds; sound tap = fallback for the long tail
+- actor from the sound's position pointer; stairs as derived event
