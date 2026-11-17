@@ -2,7 +2,8 @@
 
 Scope: get events + their data out of the game. Effects, voice slots, output to the controller → other chat.
 Status 2026-11-17: **S1 done** (`catalog/`): 897 SE ids, 589 SE call sites (63 % id resolved), 45 vib call sites, 76 vib patterns (CS/MS/CQ/MQ). 
-**S2 phase A done** (2026-11-17): `wwhd-recomp-mods` branch `haptics-events` (local, not pushed), `WWHD_HAPTIC_LOG=<path>` → TSV; `catalog/import_log.py <tsv> <run>` → `event`, view `v_se`. Smoke run (title screen, 100 s): 4262 events, 0 duplicates, 96 % named. Loops (seStartLevel) arrive every step via wrapper `025E1A40` → core: no extra hook needed. Build: toolbox `fedora-toolbox-42`, GEN_DIR = main `build/gen`. Next: S2 phase B (StartShock/StartQuake/seDeleteObject hooks, needs recomp).
+**S2 phase A done** (2026-11-17): `wwhd-recomp-mods` branch `haptics-events` (local, not pushed), `WWHD_HAPTIC_LOG=<path>` → TSV; `catalog/import_log.py <tsv> <run>` → `event`, view `v_se`. Smoke run (title screen, 100 s): 4262 events, 0 duplicates, 96 % named. Loops (seStartLevel) arrive every step via wrapper `025E1A40` → core: no extra hook needed. Build: toolbox `fedora-toolbox-42`, GEN_DIR = main `build/gen`. 
+**S2 phase B done** (2026-11-17): `tools/recomp/hooks_haptics.txt` (StartShock, StartQuake, StartQuakeCustom, StopQuake, mDoAud_seDeleteObject), views `v_vib`, `v_se_stop`. Needs recomp → worktree `build/gen`. Smoke (title, 150 s): stable; seDeleteObject = bursts at scene change (~400/step), not per frame. Rumble not triggered on title screen → verify in S3. Next: S3 recordings with you playing.
 
 ## Prior work (searched 2026-11-15, don't redo)
 - No haptics mod for WW or any Wii U/Wii/GC/N64/Switch game. Nexus/GameBanana/bHaptics: nothing.
@@ -10,15 +11,16 @@ Status 2026-11-17: **S1 done** (`catalog/`): 897 SE ids, 589 SE call sites (63 %
 - Others: Dusklight, Zelda64Recomp, SoH = plain SDL rumble. Dolphin: buggy rumble. yuzu: HD Rumble → DualSense.
 
 ## Facts (decomp, local)
+**Addresses: decomp_eu comments = EU build. Hooks need canonical (USA): map with `tools/recomp/builds.py` (`by_name('EU').canon_code(a)`).**
 Decomp: `Games-flat-to-Stereo/research/wwhd-recomp-mods/.claude/worktrees/wwhd-stereo-phase1/android/build-decomp-eu/game/decomp/decomp_eu` (CC0)
 | What | Where |
 |---|---|
-| every sound goes through `JAIZelBasic::seStart(id,pos,info,reverb,flag,vol,pitch,pan,fx)` | `0201EBA0`, already hooked (`tools/recomp/hooks.txt`, true60 de-dup) |
-| `mDoAud_seStart` variants | `025E1948` / `198C` / `19C4` (Level) / `1A00` |
+| every sound goes through `JAIZelBasic::seStart(id,pos,info,reverb,pitch,volume,pan,dolby,flag)` (decomp order) | `0201EBA0`, already hooked (`tools/recomp/hooks.txt`, true60 de-dup) |
+| `mDoAud_seStart` variants | canonical hooks: `025E1988` `19CC` `1A04` `1A40` (loops) `1A7C` `1AA4` |
 | variants | seStart (one-shot), seStartLevel (loop, every frame), seStartMapInfo (ground), seStartSwordCut, seStartSystem (UI), seDeleteObject (stop) |
-| 977 named `JA_SE_*` | group by prefix (ATM_, LK_, OBJ_…), speech separately |
-| own rumble: `dVibration_c::StartShock/StartQuake` | `025CB334`, ~98 caller files |
-| `MS_patt[26]` = on/off 32-bit masks + length | info = pattern no. + caller only |
+| 897 named `JA_SE_*` ids | group by prefix (ATM_, LK_, OBJ_…), speech separately |
+| own rumble: `dVibration_c::StartShock/StartQuake` | canonical `025CB374` / `025CB408` (custom `4E0`, stop `610`); 46 caller files |
+| `MS_patt[26]`/`MQ_patt[12]` = on/off 32-bit masks + length | info = pattern no. + caller only |
 | `coord` arg | camera shake only, not a source position |
 | recomp rumble | `runtime/src/rumble.{h,cpp}`: `host_level()` squashes to one float |
 

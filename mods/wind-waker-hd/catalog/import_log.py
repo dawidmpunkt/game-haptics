@@ -30,6 +30,24 @@ CREATE VIEW v_se AS
          printf('%08X', e.lr) AS caller
   FROM event e LEFT JOIN se s ON s.id = e.r4
   WHERE e.kind = 0;
+DROP VIEW IF EXISTS v_vib;
+CREATE VIEW v_vib AS
+  SELECT e.run, e.t_us, e.step,
+         CASE e.kind WHEN 10 THEN 'shock' WHEN 11 THEN 'quake' WHEN 12 THEN 'quake_custom'
+                     WHEN 13 THEN 'stop_quake' END AS call,
+         CASE WHEN e.kind IN (10, 11) THEN e.r4 END AS pattern,
+         CASE e.kind WHEN 10 THEN e.r5 WHEN 11 THEN e.r5 WHEN 12 THEN e.r6 WHEN 13 THEN e.r4 END AS flags,
+         m.length AS motor_len, m.mask AS motor_mask,
+         e.px AS dx, e.py AS dy, e.pz AS dz,  -- camera-shake direction, not a position
+         e.lx, e.ly, e.lz, printf('%08X', e.lr) AS caller
+  FROM event e
+  LEFT JOIN vib_pattern m ON m.idx = e.r4
+       AND m.tbl = CASE e.kind WHEN 10 THEN 'MS' WHEN 11 THEN 'MQ' END
+  WHERE e.kind BETWEEN 10 AND 13;
+DROP VIEW IF EXISTS v_se_stop;
+CREATE VIEW v_se_stop AS
+  SELECT run, t_us, step, px, py, pz, lx, ly, lz, printf('%08X', lr) AS caller
+  FROM event WHERE kind = 20;
 """
 
 
