@@ -89,3 +89,25 @@ def test_voice_reports_pad_click_and_grip_pulse():
     reps = eng.voice_reports("click", gains(0, 0.5), 0, {})
     ids = sorted(r[0] for r in reps)
     assert ids == [0x81, 0x81, 0x82, 0x82]
+
+
+def test_play_gain_scales_pcm():
+    from workstation.effects import EffectInst
+    p = json.loads((PRESET_DIR / "machinery.json").read_text())
+    o1 = EffectInst(p, 1).render(4096, 0.5)[0]
+    o2 = EffectInst(p, 1, gain=0.5).render(4096, 0.5)[0]
+    for a in sc.ACTUATORS:
+        assert np.allclose(o2[a], 0.5 * o1[a])
+    assert any(np.any(o1[a]) for a in sc.ACTUATORS)
+    eng = HapticEngine(sc.LogSink(), Settings())
+    assert eng.play(p, gain=0.25).gain == 0.25
+
+
+def test_play_gain_lowers_voice_db():
+    from workstation.effects import EffectInst
+    p = json.loads((PRESET_DIR / "hit_left.json").read_text())
+    v1 = EffectInst(p, 1).render(1024, 0.5)[1]
+    v2 = EffectInst(p, 1, gain=0.5).render(1024, 0.5)[1]
+    assert v1 and len(v1) == len(v2)
+    for a, b in zip(v1, v2):
+        assert math.isclose(b[3], a[3] + 20 * math.log10(0.5), abs_tol=1e-9)
