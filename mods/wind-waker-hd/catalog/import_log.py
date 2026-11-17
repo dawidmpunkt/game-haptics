@@ -17,14 +17,15 @@ CREATE TABLE IF NOT EXISTS event (
   run TEXT, t_us INTEGER, step INTEGER, kind INTEGER,
   r3 INTEGER, r4 INTEGER, r5 INTEGER, r6 INTEGER, r7 INTEGER, r8 INTEGER,
   f1 REAL, f2 REAL, f3 REAL, f4 REAL,
-  px REAL, py REAL, pz REAL, lx REAL, ly REAL, lz REAL, lr INTEGER
+  px REAL, py REAL, pz REAL, lx REAL, ly REAL, lz REAL, lr INTEGER,
+  rx REAL, ry REAL, rz REAL  -- relative to the camera: right, up, ahead
 );
 DROP VIEW IF EXISTS v_se;
 CREATE VIEW v_se AS
   SELECT e.run, e.t_us, e.step, e.r4 AS id, s.name, s.prefix_group,
          e.r6 AS info, e.r7 AS reverb, e.r8 AS flag,
          e.f1 AS pitch, e.f2 AS volume, e.f3 AS pan, e.f4 AS dolby,
-         e.px, e.py, e.pz, e.lx, e.ly, e.lz,
+         e.px, e.py, e.pz, e.lx, e.ly, e.lz, e.rx, e.ry, e.rz,
          CASE WHEN e.px IS NULL OR e.lx IS NULL THEN NULL ELSE
            sqrt((e.px-e.lx)*(e.px-e.lx)+(e.py-e.ly)*(e.py-e.ly)+(e.pz-e.lz)*(e.pz-e.lz)) END AS dist,
          printf('%08X', e.lr) AS caller
@@ -60,6 +61,8 @@ def val(x, hexa=False):
 def main():
     db = sqlite3.connect(DB)
     db.executescript(DDL)
+    if "rx" not in [c[1] for c in db.execute("PRAGMA table_info(event)")]:
+        db.execute("DROP TABLE event"); db.executescript(DDL)  # old layout (before rx..rz)
     db.execute("DELETE FROM event WHERE run = ?", (RUN,))
     rows = []
     with LOG.open() as f:
@@ -69,8 +72,9 @@ def main():
             rows.append((RUN, int(r["t_us"]), int(r["step"]), int(r["kind"]),
                          *(val(r[k], True) for k in ("r3", "r4", "r5", "r6", "r7", "r8")),
                          *(val(r[k]) for k in ("f1", "f2", "f3", "f4", "px", "py", "pz", "lx", "ly", "lz")),
-                         val(r["lr"], True)))
-    db.executemany("INSERT INTO event VALUES (" + ",".join("?" * 21) + ")", rows)
+                         val(r["lr"], True),
+                         *(val(r.get(k, "-")) for k in ("rx", "ry", "rz"))))
+    db.executemany("INSERT INTO event VALUES (" + ",".join("?" * 24) + ")", rows)
     db.commit()
     print(f"{RUN}: {len(rows)} events")
 
