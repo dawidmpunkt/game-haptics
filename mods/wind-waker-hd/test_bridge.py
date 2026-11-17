@@ -102,6 +102,13 @@ def test_direction_and_distance():
     assert r.route(snd(step, step=30, rel=[0.0, 0.0, 9999.0]), 4.0) == []  # too far
 
 
+def test_body_events_are_centred():
+    r = router()
+    dmg = next(i for i, (n, _) in PROCS.items() if n == "DAMAGE")
+    (_, _, row, pos), = r.route({"kind": 30, "proc": dmg, "prev": 4, "step": 1}, 1.0)
+    assert row["preset"] == "hit_left" and pos == (0.0, row["y"])
+
+
 def test_quake_holds_until_stop_quake():
     r = router()
     assert r.route({"kind": 11, "pattern": 3, "flags": 0, "step": 1}, 1.0)[0][1] == "vib:quake"

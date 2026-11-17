@@ -13,7 +13,8 @@ Event -> key (first match in bridge_map.tsv):
   kind 10/11/12     vib:shock / vib:quake / vib:quake_custom; kind 13 releases the quakes
 Own ideas: a looping sound is re-sent every game step -> it triggers once (hold: kept alive until the
 re-sends stop); the same preset within --dedupe-ms plays once (a landing gives an action + a sound);
-world sounds use the camera-relative direction for left/right. Own code.
+world sounds use the camera-relative direction for left/right, everything else is centred.
+Volume: seStart's vol is 1.0 for all sounds (no distance) -> only the --max-dist cutoff for now. Own code.
 """
 import argparse, csv, json, math, socket, sys, time
 from pathlib import Path
@@ -46,7 +47,8 @@ def load_map(path=HERE / "bridge_map.tsv"):
 
 class Router:
     """Pure event logic: route(ev, now) / tick(now) -> actions
-    ("play", tag, row, pos) with pos (x, y) or None (preset's own path), ("release", tag)."""
+    ("play", tag, row, pos) with pos (x, y): x from the camera direction (world sounds) else 0, y from the map;
+    ("release", tag)."""
 
     def __init__(self, sounds, procs, mapping, max_dist=3000.0, dedupe_ms=60.0, hold_gap_s=0.3):
         self.sounds, self.procs, self.map = sounds, procs, mapping
@@ -91,7 +93,7 @@ class Router:
         if row["mode"] == "hold" and tag in self.holds:
             self.holds[tag] = now
             return out
-        pos = None
+        pos = (0.0, row["y"])  # body / no direction: centred (presets like hit_left have a fixed side)
         rel = ev.get("rel")
         if world and rel:
             x, y, z = rel
