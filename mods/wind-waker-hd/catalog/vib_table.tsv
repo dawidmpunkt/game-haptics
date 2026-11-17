@@ -1,0 +1,46 @@
+file	func	call	pattern	flags	motor_len_mask
+d/d_camera_engine2.cpp	dCamera_c::rideCamera	StartShock	7	0x20	10 0xF6800000
+d/d_door_hkyo.cpp	dDoor_msg_c::proc	StartShock	7	-33	10 0xF6800000
+d/d_ev_camera_9.cpp	windBlurShock	StartShock	7	0x20	10 0xF6800000
+d_a_am2.cpp	action_mahi	StartShock	1	-0x21	3 0xC0000000
+d_a_am_exec.cpp	am_shock	StartShock	strength	-0x21	
+d_a_amiprop.cpp	daAmiProp_c::_execute	StartShock	4	-0x21	7 0xEC000000
+d_a_bgn.cpp	hensin	StartShock	REG0_S(2) + 6	-0x21	
+d_a_bgn.cpp	hensin	StartShock	REG0_S(2) + 4	-0x21	
+d_a_bgn.cpp	hensin	StartShock	REG0_S(2) + 3	-0x21	
+d_a_bgn.cpp	hensin	StartShock	REG0_S(2) + 8	-0x21	
+d_a_bgn_action.cpp	bgn_shock	StartShock	REG0_S(2) + add	-0x21	
+d_a_bgn_exec.cpp	daBgn_Execute	StartShock	REG0_S(2) + 8	-0x21	
+d_a_bmd_move.cpp	damage	StartShock	REG0_S(2) + 5	-0x21	
+d_a_bridge_exec.cpp	bridge_move_normal	StartShock	5	-0x21	8 0xF6000000
+d_a_bridge_exec.cpp	bridge_move_normal	StartShock	REG0_S(2) + 5	-0x21	
+d_a_bst_kumi.cpp	kumi_attack	StartShock	strength	-33	
+d_a_bwd.cpp	fly_pos_move	StartShock	int	int	
+d_a_door10.cpp	daDoor10_c::closeEnd	StartShock	4	-33	7 0xEC000000
+d_a_gnd_move.cpp	attackPZ	StartShock	reg + 4	-0x21	
+d_a_kokiie.cpp	StartShock	StartShock	s	-0x21	
+d_a_kokiie.cpp	kokiie_move	StartShock	0	2	0 0x00000000
+d_a_kokiie.cpp	kokiie_move	StartShock	6	2	9 0xFB000000
+d_a_npc_bms1_talk.cpp	daNpc_Bms1_c::evn_viblation_init	StartShock	5	-0x11	8 0xF6000000
+d_a_npc_bms1_talk.cpp	daNpc_Bms1_c::evn_viblation_init	StartShock	5	-0x11	8 0xF6000000
+d_a_npc_ji1_teach.cpp	daNpc_Ji1_c::MoveToPlayer	StartShock	5	-0x11	8 0xF6000000
+d_a_npc_people_talk.cpp	daNpcPeople_c::chkMsg	StartShock	8	1	11 0xFB400000
+d_a_npc_people_talk.cpp	daNpcPeople_c::chkMsg	StartShock	8	1	11 0xFB400000
+d_a_npc_people_talk.cpp	daNpcPeople_c::chkMsg	StartShock	4	0x1E	7 0xEC000000
+d_a_obj_ebomzo.cpp	Act_c::demo	StartShock	4	-33	7 0xEC000000
+d_a_obj_eskban.cpp	Act_c::Execute	StartShock	6	0x4	9 0xFB000000
+d_a_obj_hami4.cpp	daObjHami4_c::daObjHami4_open_demo	StartShock	4	-0x21	7 0xEC000000
+d_a_obj_hcbh.cpp	daObjHcbh_c::fall_act_proc	StartShock	8	-17	11 0xFB400000
+d_a_obj_kanoke.cpp	daObjKanoke_c::executeOpenTate	StartShock	4	-33	7 0xEC000000
+d_a_obj_light.cpp	Act_c::set_fire	StartShock	2	-17	4 0xE0000000
+d_a_obj_mkiek.cpp	Act_c::demo	StartShock	4	-0x21	7 0xEC000000
+d_a_obj_movebox.cpp	Act_c::vib_land	StartShock	4	-33	7 0xEC000000
+d_a_obj_msdan_sub.cpp	start_shock	StartShock	1	-0x21	3 0xC0000000
+d_a_obj_msdan_sub2.cpp	start_shock	StartShock	strength	flags	
+d_a_obj_ohatch.cpp	daObjOhatch_c::close_wait_act_proc	StartShock	3	1	6 0xE8000000
+d_a_obj_ohatch.cpp	daObjOhatch_c::open_act_proc	StartShock	6	1	9 0xFB000000
+d_a_obj_vgnfd.cpp	shock	StartShock	power	duration	
+d_a_obj_vtil.cpp	daObjVtil_c::make_vib	StartShock	near + 1	1	
+d_a_player_main_04.cpp	daPy_lk_c::setWaterRipple	StartQuake	4	1	32 0x22492249
+d_a_tag_md_cb.cpp	daTag_MdCb_c::initialMsgSetEvent	StartShock	4	-0x21	7 0xEC000000
+d_a_tag_volcano.cpp	expire	StartShock	6	-33	9 0xFB000000

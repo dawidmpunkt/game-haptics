@@ -1,0 +1,898 @@
+hex	name	group	class	haptic	spatial	context
+2011	JA_SE_LK_SHIP_RUDDER_OUT	LK	boat	yes	0	d_a_ship_exec.cpp:daShip_c::execute
+303D	JA_SE_OBJ_BS_BOAT_CRUISE	OBJ	boat	yes	0	
+7034	JA_SE_OBJ_PIRATE_CRUISE	OBJ	boat	yes	1	d_a_obj_pirateship.cpp:daObjPirateship::Act_c::sound_proc
+706F	JA_SE_OBJ_PIRATE_CRUISE_LPF	OBJ	boat	yes	1	
+50BE	JA_SE_OBJ_PIRATE_SAIL	OBJ	boat	yes	1	d_a_obj_pirateship.cpp:daObjPirateship::Act_c::sound_proc
+3004	JA_SE_SHIP_GO_NORMAL	SHIP	boat	yes	0	
+6914	JA_SE_SHIP_JUMP_ALIGHT	SHIP	boat	yes	0	d_a_ship.cpp:daShip_c::setEffectData
+6915	JA_SE_SHIP_LOOK_BACK	SHIP	boat	yes	0	d_a_ship.cpp:daShip_c::procTalkReady_init
+6916	JA_SE_SHIP_LOOK_FORWARD	SHIP	boat	yes	0	d_a_ship.cpp:daShip_c::procTurn_init
+2832	JA_SE_SHIP_SAIL_IN	SHIP	boat	yes	0	d_a_ship.cpp:daShip_c::setPartOffAnime
+2831	JA_SE_SHIP_SAIL_OUT	SHIP	boat	yes	0	d_a_ship.cpp:daShip_c::setPartOnAnime
+3005	JA_SE_SHIP_WAVE_L	SHIP	boat	yes	0	
+3006	JA_SE_SHIP_WAVE_S	SHIP	boat	yes	0	
+6988	JA_SE_CM_BST_ARROW_BOUND	CM	bow_arrow	yes	1	
+287A	JA_SE_LK_ARROW_REBOUND	LK	bow_arrow	yes	0	
+2869	JA_SE_LK_DRAW_BOW	LK	bow_arrow	yes	0	
+286A	JA_SE_LK_SHOOT_ARROW	LK	bow_arrow	yes	0	
+695E	JA_SE_OBJ_ARROW_SW_ON	OBJ	bow_arrow	yes	1	
+106F	JA_SE_OBJ_FIRE_ARROW_AMB	OBJ	bow_arrow	yes	1	
+1070	JA_SE_OBJ_ICE_ARROW_AMB	OBJ	bow_arrow	yes	1	
+1071	JA_SE_OBJ_LIGHT_ARROW_AMB	OBJ	bow_arrow	yes	1	
+6937	JA_SE_OBJ_BREAK_BOARD	OBJ	break_crash	yes	1	
+692C	JA_SE_OBJ_BREAK_ROCK	OBJ	break_crash	yes	1	
+692D	JA_SE_OBJ_BREAK_STEPS	OBJ	break_crash	yes	1	d_a_obj_stair.cpp:daObj_Stair_c::_execute
+692B	JA_SE_OBJ_BREAK_STONE	OBJ	break_crash	yes	1	d_a_bdkobj.cpp:eff_set_mtx
+6921	JA_SE_OBJ_BREAK_WATER_POT	OBJ	break_crash	yes	1	
+693F	JA_SE_OBJ_BRK_WRAIL_K	OBJ	break_crash	yes	1	
+6941	JA_SE_OBJ_BTD_BOARD_BRK	OBJ	break_crash	yes	1	
+6A1D	JA_SE_OBJ_B_BOSS_DR_BRK_1	OBJ	break_crash	yes	1	
+6A1E	JA_SE_OBJ_B_BOSS_DR_BRK_2	OBJ	break_crash	yes	1	
+6A1F	JA_SE_OBJ_B_BOSS_DR_BRK_3	OBJ	break_crash	yes	1	d_a_obj_vgnfd.cpp:daObjVgnfd_c::_execute
+6A21	JA_SE_OBJ_GN_SW_DR_BREAK	OBJ	break_crash	yes	1	d_a_obj_vfan.cpp:Act_c::Execute
+6A10	JA_SE_OBJ_HCBH_BREAK	OBJ	break_crash	yes	1	d_a_obj_hcbh.cpp:daObjHcbh_c::wait_act_proc
+69C3	JA_SE_OBJ_HEAVY_FLOOR_BRK	OBJ	break_crash	yes	1	
+6A0E	JA_SE_OBJ_KOKIRI_H_CRASH	OBJ	break_crash	yes	1	
+69C2	JA_SE_OBJ_L_OBJ_BRK_TAME	OBJ	break_crash	yes	1	d_a_obj_mkie.cpp:daObjMkie::Act_c::sound_melt
+6964	JA_SE_OBJ_L_WALL_BREAK	OBJ	break_crash	yes	1	
+69DE	JA_SE_OBJ_MINI_ICE_BREAK	OBJ	break_crash	yes	1	
+6978	JA_SE_OBJ_MJ_GATE_BREAK	OBJ	break_crash	yes	1	d_a_obj_majyuu_door.cpp:daObj_MjDoor_c::modeDeleteInit
+6968	JA_SE_OBJ_MJ_WBOARD_BRK	OBJ	break_crash	yes	1	d_a_bdkobj.cpp:tower_kaidan_move
+696D	JA_SE_OBJ_RACK_BREAK	OBJ	break_crash	yes	1	d_a_obj_shelf.cpp:Act_c::mode_rot
+69B0	JA_SE_OBJ_SVINE_CRASH	OBJ	break_crash	yes	1	
+699C	JA_SE_OBJ_TC_JAIL_FLR_BRK	OBJ	break_crash	yes	1	d_a_obj_pfall.cpp:daObj_Pfall_c::cutOpenStart
+2884	JA_SE_LK_FLIFT_GO_WATER	LK	climb_hang	maybe	0	
+283E	JA_SE_LK_HOFUKU	LK	climb_hang	maybe	0	
+381D	JA_SE_LK_SHIP_CRANE_LIFTUP	LK	climb_hang	maybe	0	d_a_ship.cpp:daShip_c::setRopePos
+7021	JA_SE_ATM_MJT_SHUTTER	ATM	door_gate	yes	1	d_a_bdk_demo.cpp:demo_camera
+7822	JA_SE_ATM_MJT_SHUTTER_END	ATM	door_gate	yes	1	d_a_bdk_demo.cpp:demo_camera
+701F	JA_SE_ATM_WATER_GATE	ATM	door_gate	yes	1	
+0842	JA_SE_MAJUTOU_JAIL_DOOR	MAJUTOU	door_gate	yes	1	
+69AE	JA_SE_OBJ_BOSS_LOCK_OPEN	OBJ	door_gate	yes	1	
+69B4	JA_SE_OBJ_B_SHUTTER_OPEN	OBJ	door_gate	yes	1	
+69B5	JA_SE_OBJ_B_SHUTTER_STOP	OBJ	door_gate	yes	1	
+697C	JA_SE_OBJ_CAGE_CLOSE	OBJ	door_gate	yes	1	
+697D	JA_SE_OBJ_CAGE_OPEN	OBJ	door_gate	yes	1	
+6948	JA_SE_OBJ_DOOR_CHAIN_OPEN	OBJ	door_gate	yes	1	
+696F	JA_SE_OBJ_DOOR_N_CLOSE_1	OBJ	door_gate	yes	1	
+6970	JA_SE_OBJ_DOOR_N_CLOSE_2	OBJ	door_gate	yes	1	
+696E	JA_SE_OBJ_DOOR_N_OPEN	OBJ	door_gate	yes	1	
+6A12	JA_SE_OBJ_F_WATERGATE_CL	OBJ	door_gate	yes	1	
+69B9	JA_SE_OBJ_JUMP_SPR_CLOSE	OBJ	door_gate	yes	1	
+69BA	JA_SE_OBJ_JUMP_SPR_OPEN	OBJ	door_gate	yes	1	
+6934	JA_SE_OBJ_OTOSHIANA_OPEN	OBJ	door_gate	yes	1	
+6908	JA_SE_OBJ_STN_DOOR_MOVE_D	OBJ	door_gate	yes	1	
+6907	JA_SE_OBJ_STN_DOOR_MOVE_U	OBJ	door_gate	yes	1	
+6906	JA_SE_OBJ_STN_DOOR_STL_BAR	OBJ	door_gate	yes	1	
+690A	JA_SE_OBJ_STN_DOOR_STOP_D	OBJ	door_gate	yes	1	
+6909	JA_SE_OBJ_STN_DOOR_STOP_U	OBJ	door_gate	yes	1	
+690C	JA_SE_OBJ_TBOX_OPEN_S1	OBJ	door_gate	yes	1	d_a_sbox.cpp:daSbox_c::demoInitOpen
+690D	JA_SE_OBJ_TBOX_OPEN_S2	OBJ	door_gate	yes	1	d_a_sbox.cpp:daSbox_c::demoProcOpen
+690B	JA_SE_OBJ_TBOX_UNLOCK	OBJ	door_gate	yes	1	d_a_sbox.cpp:daSbox_c::demoInitOpen
+69A4	JA_SE_OBJ_TC_JAIL_DOOR_OP	OBJ	door_gate	yes	1	
+69BF	JA_SE_OBJ_TENMADO_SHTR_OP	OBJ	door_gate	yes	1	d_a_obj_tenmado.cpp:Act_c::Execute
+69CA	JA_SE_OBJ_WDUN_R04_STR_OP	OBJ	door_gate	yes	1	
+5973	JA_SE_CM_BGN_D_KAZEKIRI	CM	enemy_attack	yes	1	d_a_bgn_action.cpp:dance_A
+5971	JA_SE_CM_BGN_D_PUNCH_FIRE	CM	enemy_attack	yes	1	
+5852	JA_SE_CM_BKM_ATKVINE_ATTACK	CM	enemy_attack	yes	1	
+7818	JA_SE_CM_BKM_ATKVINE_BOOM	CM	enemy_attack	yes	1	JAZelAudio/JAIZelBasic_2.cpp:soundPositionDistance
+5053	JA_SE_CM_BKM_ATKVINE_DIG	CM	enemy_attack	yes	1	
+584C	JA_SE_CM_BKM_ATKVINE_ENTER	CM	enemy_attack	yes	1	
+7811	JA_SE_CM_BKM_ATKVINE_IN_G	CM	enemy_attack	yes	1	
+7813	JA_SE_CM_BKM_ATKVINE_IN_G2	CM	enemy_attack	yes	1	
+5054	JA_SE_CM_BKM_ATKVINE_L_ATK	CM	enemy_attack	yes	1	
+584D	JA_SE_CM_BKM_ATKVINE_MOVE_1	CM	enemy_attack	yes	1	
+5850	JA_SE_CM_BKM_ATKVINE_MOVE_2	CM	enemy_attack	yes	1	
+7812	JA_SE_CM_BKM_ATKVINE_OUT_G	CM	enemy_attack	yes	1	
+7814	JA_SE_CM_BKM_ATKVINE_OUT_G2	CM	enemy_attack	yes	1	
+5851	JA_SE_CM_BKM_ATKVINE_PREP	CM	enemy_attack	yes	1	
+6993	JA_SE_CM_BST_2_HAND_ATTACK	CM	enemy_attack	yes	1	
+6986	JA_SE_CM_BST_BEAM_BOMB	CM	enemy_attack	yes	1	
+58E0	JA_SE_CM_BST_BEAM_FIRE	CM	enemy_attack	yes	1	
+50DF	JA_SE_CM_BST_BEAM_PREPARE	CM	enemy_attack	yes	1	
+6994	JA_SE_CM_BST_HAND_CLAP	CM	enemy_attack	yes	1	d_a_bst_paa.cpp:paa_attack
+698F	JA_SE_CM_BST_WARP_BEAM	CM	enemy_attack	yes	1	
+501F	JA_SE_CM_BTD_HIFUKI	CM	enemy_attack	yes	1	d_a_btd.cpp:startdemo
+501E	JA_SE_CM_BTD_HIFUKI_BEF	CM	enemy_attack	yes	1	
+5917	JA_SE_CM_BWD_SPIT_OUT	CM	enemy_attack	yes	1	d_a_bwd_move.cpp:eat_attack
+5863	JA_SE_CM_CC_ATTACK	CM	enemy_attack	yes	1	
+5865	JA_SE_CM_CC_DIE_SWING	CM	enemy_attack	yes	1	
+5864	JA_SE_CM_CC_DMG_SWING	CM	enemy_attack	yes	1	
+5872	JA_SE_CM_DK_ATTACK	CM	enemy_attack	yes	1	
+589E	JA_SE_CM_DK_FOOT_ATK_COL	CM	enemy_attack	yes	1	
+589D	JA_SE_CM_DK_FOOT_ATTACK	CM	enemy_attack	yes	1	d_a_bdk_act.cpp:t_fly
+5079	JA_SE_CM_DK_NAIL	CM	enemy_attack	yes	1	
+589C	JA_SE_CM_DK_PECK	CM	enemy_attack	yes	1	
+61AB	JA_SE_CM_DRG_MTOP_FIRE	CM	enemy_attack	yes	1	
+58AD	JA_SE_CM_FM_GRAB	CM	enemy_attack	yes	1	
+58AF	JA_SE_CM_FM_GRAB_FOOT	CM	enemy_attack	yes	1	
+58B1	JA_SE_CM_FM_GRAB_HAND	CM	enemy_attack	yes	1	
+5822	JA_SE_CM_JI_ATTACK	CM	enemy_attack	yes	1	
+58A0	JA_SE_CM_JI_SHOTEI	CM	enemy_attack	yes	1	
+594C	JA_SE_CM_JI_SWING	CM	enemy_attack	yes	1	
+587B	JA_SE_CM_KS_ATTACK	CM	enemy_attack	yes	1	
+5951	JA_SE_CM_PG_SWING_L	CM	enemy_attack	yes	1	
+5895	JA_SE_CM_ST_CLUB_SWING_L	CM	enemy_attack	yes	1	
+590D	JA_SE_CM_WZ_PRE_SUMMONBALL	CM	enemy_attack	yes	1	
+590A	JA_SE_CM_WZ_ST_FIREBALL	CM	enemy_attack	yes	1	d_a_wz.cpp:weapon_shoot
+590B	JA_SE_CM_WZ_ST_SUMMONBALL	CM	enemy_attack	yes	1	d_a_wz.cpp:weapon_shoot
+5881	JA_SE_CM_AM_EYE_DAMAGE	CM	enemy_damage_die	maybe	1	
+5983	JA_SE_CM_BGN_M_BRK_ORB	CM	enemy_damage_die	maybe	1	d_a_bgn2_exec.cpp:damage_check,d_a_bgn3.cpp:damage_check,d_a_bgn_move.cpp:move
+7817	JA_SE_CM_BKM_END_FLW_DIE	CM	enemy_damage_die	maybe	1	
+5875	JA_SE_CM_DK_BREAK_MASK	CM	enemy_damage_die	maybe	1	
+5878	JA_SE_CM_DK_DIE_EXPLODE	CM	enemy_damage_die	maybe	1	d_a_bdk_act.cpp:end
+580D	JA_SE_CM_INOCHIDAMA_BREAK	CM	enemy_damage_die	maybe	1	
+5824	JA_SE_CM_JI_DAMAGE	CM	enemy_damage_die	maybe	1	
+587C	JA_SE_CM_KS_DIE	CM	enemy_damage_die	maybe	1	
+58A1	JA_SE_CM_AJ_ANGRY_FOOT	CM	enemy_heavy_step	yes	1	
+58B6	JA_SE_CM_AM2_JUMP2	CM	enemy_heavy_step	yes	1	
+58B3	JA_SE_CM_AM2_LANDING	CM	enemy_heavy_step	yes	1	
+587F	JA_SE_CM_AM_JUMP	CM	enemy_heavy_step	yes	1	
+5885	JA_SE_CM_AM_JUMP_L	CM	enemy_heavy_step	yes	1	
+5882	JA_SE_CM_AM_JUMP_S	CM	enemy_heavy_step	yes	1	
+5975	JA_SE_CM_BGN_D_FALL	CM	enemy_heavy_step	yes	1	
+5974	JA_SE_CM_BGN_D_FALL_WATER	CM	enemy_heavy_step	yes	1	
+597B	JA_SE_CM_BGN_T_FALL	CM	enemy_heavy_step	yes	1	
+597A	JA_SE_CM_BGN_T_FALL_WATER	CM	enemy_heavy_step	yes	1	
+597D	JA_SE_CM_BGN_T_FALL_WIND	CM	enemy_heavy_step	yes	1	
+597C	JA_SE_CM_BGN_T_JUMP_UP	CM	enemy_heavy_step	yes	1	
+780E	JA_SE_CM_BKM_BODY_FALL	CM	enemy_heavy_step	yes	1	d_a_bmd_move.cpp:damage
+5836	JA_SE_CM_BK_BB_LANDING	CM	enemy_heavy_step	yes	1	
+588C	JA_SE_CM_BL_BOUND	CM	enemy_heavy_step	yes	1	
+5811	JA_SE_CM_BOKOBOU_BOUND	CM	enemy_heavy_step	yes	1	
+6989	JA_SE_CM_BST_BOMB_BOUND	CM	enemy_heavy_step	yes	1	
+6991	JA_SE_CM_BST_HEART_BOUND	CM	enemy_heavy_step	yes	1	
+698E	JA_SE_CM_BST_JUMP_L	CM	enemy_heavy_step	yes	1	
+5829	JA_SE_CM_BTD_BEF_ROCK_FALL	CM	enemy_heavy_step	yes	1	
+582A	JA_SE_CM_BTD_ROCK_FALL	CM	enemy_heavy_step	yes	1	
+5828	JA_SE_CM_BTD_STN_FALL	CM	enemy_heavy_step	yes	1	
+69E3	JA_SE_CM_BWD_C_IN_SAND	CM	enemy_heavy_step	yes	1	
+69E2	JA_SE_CM_BWD_C_JUMP_OUT	CM	enemy_heavy_step	yes	1	
+61E4	JA_SE_CM_BWD_C_MOVE_SAND	CM	enemy_heavy_step	yes	1	
+5912	JA_SE_CM_BWD_IN_SAND_1	CM	enemy_heavy_step	yes	1	d_a_bwd.cpp:fly_pos_move
+5914	JA_SE_CM_BWD_IN_SAND_2	CM	enemy_heavy_step	yes	1	
+591C	JA_SE_CM_BWD_IN_SAND_3	CM	enemy_heavy_step	yes	1	d_a_bwd_move.cpp:sita_hit
+5919	JA_SE_CM_BWD_LAST_IN_SAND	CM	enemy_heavy_step	yes	1	d_a_bwd_end.cpp:end
+590F	JA_SE_CM_BWD_OUT_SAND_1	CM	enemy_heavy_step	yes	1	d_a_bwd.cpp:fly_pos_move
+5913	JA_SE_CM_BWD_OUT_SAND_2	CM	enemy_heavy_step	yes	1	d_a_bwd_move.cpp:wait
+5945	JA_SE_CM_CB_BOUND	CM	enemy_heavy_step	yes	1	d_a_npc_cb1_act.cpp:cb1_hitStart
+585D	JA_SE_CM_CC_ENTER_GND	CM	enemy_heavy_step	yes	1	
+585E	JA_SE_CM_CC_LANDING	CM	enemy_heavy_step	yes	1	
+5877	JA_SE_CM_DK_CRASH_WALL	CM	enemy_heavy_step	yes	1	
+589F	JA_SE_CM_DK_FALL_WATER	CM	enemy_heavy_step	yes	1	
+5870	JA_SE_CM_DK_FOOTNOTE	CM	enemy_heavy_step	yes	1	
+5807	JA_SE_CM_LANCE_BOUND	CM	enemy_heavy_step	yes	1	
+5815	JA_SE_CM_MAGBALL_BOUND	CM	enemy_heavy_step	yes	1	d_a_bdk_exe.cpp:kamen_break_move
+58F4	JA_SE_CM_MO_BB_LANDING	CM	enemy_heavy_step	yes	1	
+5814	JA_SE_CM_NATA_BOUND	CM	enemy_heavy_step	yes	1	
+5921	JA_SE_CM_PG_DIG	CM	enemy_heavy_step	yes	1	
+5922	JA_SE_CM_PG_DIG_LANDING	CM	enemy_heavy_step	yes	1	
+593F	JA_SE_CM_PG_L_DIG	CM	enemy_heavy_step	yes	1	
+593E	JA_SE_CM_PG_L_JUMP	CM	enemy_heavy_step	yes	1	
+593B	JA_SE_CM_SO_DIVE	CM	enemy_heavy_step	yes	1	
+593C	JA_SE_CM_SO_JUMP_DRAW	CM	enemy_heavy_step	yes	1	
+5938	JA_SE_CM_SO_JUMP_L	CM	enemy_heavy_step	yes	1	
+5939	JA_SE_CM_SO_LANDING_L	CM	enemy_heavy_step	yes	1	
+593A	JA_SE_CM_SO_RISE	CM	enemy_heavy_step	yes	1	
+1863	JA_SE_ATM_MAGMA_CHILL	ATM	explosion	yes	1	
+1073	JA_SE_ATM_VOLCANO_MAGMA	ATM	explosion	yes	1	d_a_obj_volcano.cpp:eruption_sound
+5886	JA_SE_CM_AM_BEF_EXPLODE	CM	explosion	yes	1	
+5884	JA_SE_CM_AM_EAT_BOMB	CM	explosion	yes	1	
+5887	JA_SE_CM_AM_EXPLODE	CM	explosion	yes	1	
+5984	JA_SE_CM_BGN_LAST_EXPLODE	CM	explosion	yes	1	d_a_bgn_exec.cpp:daBgn_Execute
+5980	JA_SE_CM_BGN_METAM_EXPLODE	CM	explosion	yes	1	d_a_bgn.cpp:hensin,d_a_bgn2_exec.cpp:hensin
+591B	JA_SE_CM_BWD_LAST_EXPLODE	CM	explosion	yes	1	
+783F	JA_SE_CM_DRG_MTOP_MAGMA	CM	explosion	yes	1	
+5801	JA_SE_CM_MONS_EXPLODE	CM	explosion	yes	1	d_a_bwd_end.cpp:end
+380D	JA_SE_FIREBLAST_BLOW	FIREBLAST	explosion	yes	1	
+7009	JA_SE_FIREBLAST_NOISE	FIREBLAST	explosion	yes	1	d_a_obj_flame.cpp:daObjFlame::Act_c::mode_proc_call
+704E	JA_SE_FIREBLAST_OMEN	FIREBLAST	explosion	yes	1	
+28A5	JA_SE_LK_PG_BOMB_STRIKE	LK	explosion	yes	0	
+2852	JA_SE_LK_SHIP_CANNON_FIRE	LK	explosion	yes	0	d_a_ship_exec.cpp:daShip_c::execute
+7006	JA_SE_MAGMA_L	MAGMA	explosion	yes	1	
+7007	JA_SE_MAGMA_R	MAGMA	explosion	yes	1	
+7008	JA_SE_MAGMA_SR	MAGMA	explosion	yes	1	
+69AD	JA_SE_OBJ_BOMB_DN_ST_E	OBJ	explosion	yes	1	d_a_obj_ebomzo.cpp:Act_c::demo
+69AC	JA_SE_OBJ_BOMB_DN_ST_S	OBJ	explosion	yes	1	d_a_obj_ebomzo.cpp:Act_c::check
+6901	JA_SE_OBJ_BOMB_EXPLODE	OBJ	explosion	yes	1	d_a_bst_hana.cpp:hana_demo
+619F	JA_SE_OBJ_BOMB_SHOP_FAN	OBJ	explosion	yes	1	d_a_obj_pbka.cpp:daObjPbka_c::_execute
+696C	JA_SE_OBJ_BOMB_WALL_BRK	OBJ	explosion	yes	1	d_a_wall.cpp:daWall_c::set_se
+6982	JA_SE_OBJ_BOMB_WATER	OBJ	explosion	yes	1	d_a_bomb.cpp:daBomb_c::makeWaterEffect
+691D	JA_SE_OBJ_FALL_MAGMA_L	OBJ	explosion	yes	1	
+691C	JA_SE_OBJ_FALL_MAGMA_M	OBJ	explosion	yes	1	
+69CE	JA_SE_OBJ_VOLCANO_CHILL	OBJ	explosion	yes	1	d_a_obj_volcano.cpp:Act_c::daObjVolcano_freeze_demo_main
+61CD	JA_SE_OBJ_VOLCANO_ERUPTION	OBJ	explosion	yes	1	d_a_obj_volcano.cpp:eruption_sound
+69CF	JA_SE_OBJ_VOLCANO_ICE_BRK	OBJ	explosion	yes	1	d_a_obj_volcano.cpp:Act_c::daObjVolcano_freeze_demo_main
+614F	JA_SE_OBJ_BAR_FRAME_BURN	OBJ	fire	maybe	1	d_a_obj_firewall.cpp:daObjFirewall_c::set_se,d_a_wz.cpp:action_tama_dousa
+6940	JA_SE_OBJ_BTD_BOARD_BURN	OBJ	fire	maybe	1	
+69F0	JA_SE_OBJ_OCHIBA_BURN	OBJ	fire	maybe	1	
+6103	JA_SE_OBJ_TORCH_BURNING	OBJ	fire	maybe	1	c/c_damagereaction.cpp:enemy_fire,d_a_bpw.cpp:daBPW_Execute,d_a_ep.cpp:ep_move
+6902	JA_SE_OBJ_TORCH_IGNITION	OBJ	fire	maybe	1	d_a_ep.cpp:ep_switch_event_move,d_a_ep.cpp:ep_move
+6904	JA_SE_OBJ_TORCH_OFF	OBJ	fire	maybe	1	d_a_ep.cpp:ep_move
+69DF	JA_SE_OBJ_WZ_FIRE_B_IMP	OBJ	fire	maybe	1	
+3814	JA_SE_FT_ADD_GRASS	FT	footstep	maybe	0	d/d_grass.cpp:GrassHD::dGrass_data_c::hitCheck
+3815	JA_SE_FT_LADDER_CLIMB	FT	footstep	maybe	0	
+3818	JA_SE_FT_LADDER_CLIMB_D	FT	footstep	maybe	0	d_a_player_main_06.cpp:daPy_lk_c::setLadderFootSe
+383C	JA_SE_FT_PW_RUN_AWAY	FT	footstep	maybe	0	
+3812	JA_SE_FT_SUSBRIDGE_C	FT	footstep	maybe	0	
+3813	JA_SE_FT_SUSBRIDGE_R	FT	footstep	maybe	0	
+3800	JA_SE_LK_FT_WALK	LK	footstep	maybe	0	
+280D	JA_SE_LK_RUN_SLIP	LK	footstep	maybe	0	d_a_player_main_03.cpp:daPy_lk_c::procSlip_init
+205A	JA_SE_LK_SLIP_SUS	LK	footstep	maybe	0	d_a_player_main_05.cpp:daPy_lk_c::procSlideFront,d_a_player_main_05.cpp:daPy_lk_c::procSlideBack
+205C	JA_SE_LK_SLIP_SUS_STONE	LK	footstep	maybe	0	
+382F	JA_SE_LK_WALK_HEAVY	LK	footstep	maybe	0	
+2840	JA_SE_LK_WALK_IN_WATER	LK	footstep	maybe	0	
+105E	JA_SE_ATM_JINARI	ATM	ground_rumble	yes	1	d_a_bwd_camera.cpp:demo_camera,d_a_obj_quake.cpp:daObjQuake_c::_execute
+7020	JA_SE_ATM_MJT_JINARI	ATM	ground_rumble	yes	1	d_a_bdk_demo.cpp:demo_camera
+282E	JA_SE_LK_DAMAGE_LARGE	LK	hit_taken	yes	0	
+282D	JA_SE_LK_DAMAGE_NORMAL	LK	hit_taken	yes	0	
+287C	JA_SE_LK_ELEC_PARALYSED	LK	hit_taken	yes	0	
+2816	JA_SE_LK_FALL_DAMAGE	LK	hit_taken	yes	0	
+2878	JA_SE_LK_FREEZE	LK	hit_taken	yes	0	d_a_player_main_03.cpp:daPy_lk_c::dProcFreezeDamage_init_sub
+083E	JA_SE_SHOCK_SW_ON	SHOCK	hit_taken	yes	1	
+206C	JA_SE_LK_HS_CHAIN	LK	hookshot_grapple	yes	0	d_a_hookshot.cpp:daHookshot_c::execute
+287B	JA_SE_LK_HS_REBOUND	LK	hookshot_grapple	yes	0	d_a_hookshot.cpp:daHookshot_c::procShot
+286B	JA_SE_LK_HS_SHOOT	LK	hookshot_grapple	yes	0	
+286F	JA_SE_LK_HS_SPIKE	LK	hookshot_grapple	yes	0	d_a_hookshot.cpp:daHookshot_c::procShot
+206D	JA_SE_LK_HS_WIND_UP	LK	hookshot_grapple	yes	0	d_a_hookshot.cpp:daHookshot_c::execute
+286E	JA_SE_LK_HS_WIND_UP_FIN	LK	hookshot_grapple	yes	0	d_a_hookshot.cpp:daHookshot_c::procWait_init
+2818	JA_SE_LK_ROPE_COIL_1	LK	hookshot_grapple	yes	0	
+2819	JA_SE_LK_ROPE_COIL_2	LK	hookshot_grapple	yes	0	
+281A	JA_SE_LK_ROPE_COIL_3	LK	hookshot_grapple	yes	0	
+2830	JA_SE_LK_ROPE_HOOK_BODY	LK	hookshot_grapple	yes	0	
+281D	JA_SE_LK_ROPE_HOOK_METAL	LK	hookshot_grapple	yes	0	d_a_mo2_move.cpp:fight
+281B	JA_SE_LK_ROPE_HOOK_WOOD	LK	hookshot_grapple	yes	0	
+2817	JA_SE_LK_ROPE_LAUNCH	LK	hookshot_grapple	yes	0	
+2820	JA_SE_LK_ROPE_MAXLENGTH	LK	hookshot_grapple	yes	0	
+201E	JA_SE_LK_ROPE_SWING_F	LK	hookshot_grapple	yes	0	d_a_player_main_07.cpp:daPy_lk_c::procRopeSwing
+2842	JA_SE_LK_ROPE_SWING_ROUND	LK	hookshot_grapple	yes	0	
+2821	JA_SE_LK_ROPE_UNCOIL	LK	hookshot_grapple	yes	0	
+201F	JA_SE_LK_ROPE_UNWIND	LK	hookshot_grapple	yes	0	
+61B1	JA_SE_OBJ_PROPELLER_ROT	OBJ	hookshot_grapple	yes	1	d_a_klft.cpp:daKlft_Execute,d_a_swpropeller.cpp:daSwProp_c::_execute
+6165	JA_SE_OBJ_PROPELLER_SPIN	OBJ	hookshot_grapple	yes	1	
+69D2	JA_SE_OBJ_ROPE_SW_ON	OBJ	hookshot_grapple	yes	1	
+5855	JA_SE_CM_BKM_END_CORE_DROP	CM	impact_object	maybe	1	
+582F	JA_SE_CM_BTD_ROCK_ATTACH	CM	impact_object	maybe	1	
+7032	JA_SE_CM_FM_SPOT	CM	impact_object	maybe	1	
+2829	JA_SE_LK_BARREL_PUT_ON	LK	impact_object	maybe	0	d_a_player_main_07.cpp:daPy_lk_c::procGrabWait
+283F	JA_SE_LK_CONVEY_WPOT	LK	impact_object	maybe	0	
+69F2	JA_SE_OBJ_BOKKURI_BOUND	OBJ	impact_object	maybe	1	
+6A0A	JA_SE_OBJ_BOKO_SEED_BOUND	OBJ	impact_object	maybe	1	
+6942	JA_SE_OBJ_BTD_FIRE_DROP	OBJ	impact_object	maybe	1	
+69D1	JA_SE_OBJ_CUT_L_TREE_DOWN	OBJ	impact_object	maybe	1	d/d_wood.cpp:dWood::Unit_c::cc_hit_before_cut
+6A0D	JA_SE_OBJ_HYOI_BOUND	OBJ	impact_object	maybe	1	
+6A08	JA_SE_OBJ_H_PENDANT_BOUND	OBJ	impact_object	maybe	1	
+6951	JA_SE_OBJ_KOKIRI_H_LANDING	OBJ	impact_object	maybe	1	
+6A06	JA_SE_OBJ_LUPY_BOUND	OBJ	impact_object	maybe	1	
+6981	JA_SE_OBJ_LUPY_IN_POT	OBJ	impact_object	maybe	1	d_a_npc_kf1.cpp:daNpc_Kf1_c::cut_move_TSUBO_ATN
+6A07	JA_SE_OBJ_M_POT_BOUND	OBJ	impact_object	maybe	1	
+6A09	JA_SE_OBJ_S_NECKLACE_BOUND	OBJ	impact_object	maybe	1	
+6932	JA_SE_OBJ_TREE_SWING	OBJ	impact_object	maybe	1	d/d_wood.cpp:pushHit
+69E6	JA_SE_OBJ_TREE_SWING_S	OBJ	impact_object	maybe	1	
+6A0C	JA_SE_OBJ_V_BAIT_BOUND	OBJ	impact_object	maybe	1	
+6A0B	JA_SE_OBJ_W_EMBLEM_BOUND	OBJ	impact_object	maybe	1	
+3801	JA_SE_LK_FT_JUMP	LK	jump	maybe	0	
+3838	JA_SE_LK_FT_JUMP_SHIP	LK	jump	maybe	0	
+2849	JA_SE_LK_JUMP_FLOWER_OUT	LK	jump	maybe	0	
+3830	JA_SE_LK_JUMP_HEAVY	LK	jump	maybe	0	
+3811	JA_SE_LK_FALL_DOWN	LK	land_fall	yes	0	d_a_player_main_03.cpp:daPy_lk_c::procLargeDamageUp_init,d_a_player_main_05.cpp:daPy_lk_c::procIceSlipFallUp_init
+3810	JA_SE_LK_FALL_MAGMA	LK	land_fall	yes	0	d_a_player_main_03.cpp:daPy_lk_c::procLavaDamage_init,d_a_player_main_03.cpp:daPy_lk_c::dProcLavaDamage_init_sub
+7051	JA_SE_CHR_PW_MOVE	CHR	mechanism	maybe	1	
+2887	JA_SE_LK_BOSS_WARP_EFF_ED	LK	mechanism	maybe	0	
+287D	JA_SE_LK_BOSS_WARP_EFF_ST	LK	mechanism	maybe	0	d_a_warpf.cpp:daWarpf_c::actWarpMode_3
+2888	JA_SE_LK_B_BOSS_WARP	LK	mechanism	maybe	0	d_a_bmd_move.cpp:end,d_a_bwd_end.cpp:end
+288A	JA_SE_LK_FG_ROOM_WARP_OUT	LK	mechanism	maybe	0	d_a_ygcwp.cpp:daYgcwp_c::_execute
+288D	JA_SE_LK_HL_WAPR_D_IN	LK	mechanism	maybe	0	
+288E	JA_SE_LK_HL_WAPR_D_OUT	LK	mechanism	maybe	0	
+288F	JA_SE_LK_HL_WAPR_U_IN	LK	mechanism	maybe	0	
+2890	JA_SE_LK_HL_WAPR_U_OUT	LK	mechanism	maybe	0	
+288B	JA_SE_LK_MAZE_WARP_IN	LK	mechanism	maybe	0	d_a_player_main_03.cpp:daPy_lk_c::checkFallCode
+2051	JA_SE_LK_SHIP_CANNON_MOVE	LK	mechanism	maybe	0	d_a_ship.cpp:daShip_c::procCannon
+284C	JA_SE_LK_SHIP_CRANE_ARM	LK	mechanism	maybe	0	d_a_ship.cpp:daShip_c::procCrane
+381C	JA_SE_LK_SHIP_CRANE_DROP	LK	mechanism	maybe	0	d_a_ship.cpp:daShip_c::setRopePos
+284B	JA_SE_LK_SHIP_CRANE_IN	LK	mechanism	maybe	0	d_a_ship.cpp:daShip_c::setPartOffAnime
+284A	JA_SE_LK_SHIP_CRANE_OUT	LK	mechanism	maybe	0	d_a_ship.cpp:daShip_c::setPartOnAnime
+381E	JA_SE_LK_SHIP_CRANE_SALVAGE	LK	mechanism	maybe	0	d_a_ship.cpp:daShip_c::procCraneUp_init,d_a_ship.cpp:daShip_c::procCraneUp
+284E	JA_SE_LK_SHIP_CRANE_STOP	LK	mechanism	maybe	0	d_a_ship.cpp:daShip_c::incRopeCnt
+204D	JA_SE_LK_SHIP_CRANE_WORK	LK	mechanism	maybe	0	d_a_ship.cpp:daShip_c::incRopeCnt
+285D	JA_SE_LK_WAPR_EFF_WARP	LK	mechanism	maybe	0	
+2889	JA_SE_LK_WARP_TO_G_SHIP	LK	mechanism	maybe	0	d_a_tag_ghostship.cpp:daTag_Gship_c::modeClearEvent
+61CB	JA_SE_OBJ_AMI_MOVE	OBJ	mechanism	maybe	1	
+69EB	JA_SE_OBJ_BAL_LIFT_LANDING	OBJ	mechanism	maybe	1	d_a_mflft.cpp:mflft_move
+7059	JA_SE_OBJ_BOSS_TF_WARP_SUS	OBJ	mechanism	maybe	1	
+69E5	JA_SE_OBJ_BOSS_WARP_APPEAR	OBJ	mechanism	maybe	1	
+704A	JA_SE_OBJ_BOSS_WARP_LV	OBJ	mechanism	maybe	1	
+61C8	JA_SE_OBJ_B_LIFT_MOVE	OBJ	mechanism	maybe	1	
+69C9	JA_SE_OBJ_B_LIFT_STOP	OBJ	mechanism	maybe	1	
+1088	JA_SE_OBJ_HL_WAPR_EFF	OBJ	mechanism	maybe	1	
+6A56	JA_SE_OBJ_HL_WARP_OFF	OBJ	mechanism	maybe	1	
+6226	JA_SE_OBJ_H_STATUE_MOVE	OBJ	mechanism	maybe	1	
+6A27	JA_SE_OBJ_H_STATUE_STOP	OBJ	mechanism	maybe	1	
+6225	JA_SE_OBJ_H_STATUE_VIB	OBJ	mechanism	maybe	1	
+7045	JA_SE_OBJ_JAMA_MECHA_MOVE	OBJ	mechanism	maybe	1	d_a_machine.cpp:daMachine_c::_execute
+69C5	JA_SE_OBJ_JAMA_MECHA_OUT	OBJ	mechanism	maybe	1	d_a_machine.cpp:daMachine_c::attack
+3822	JA_SE_OBJ_KASSHA_LIFT_MOVE	OBJ	mechanism	maybe	1	
+5900	JA_SE_OBJ_OSTATUE_LIGHT_ST	OBJ	mechanism	maybe	1	d_a_npc_os_a.cpp:daNpc_Os_c::makeBeam
+7046	JA_SE_OBJ_OSTATUE_LIGHT_SUS	OBJ	mechanism	maybe	1	d_a_npc_os_a.cpp:daNpc_Os_c::execute
+58FE	JA_SE_OBJ_OSTATUE_PUT	OBJ	mechanism	maybe	1	d_a_npc_os_b.cpp:daNpc_Os_c::initialNextEvent
+694A	JA_SE_OBJ_PRT_LIFT_STOP	OBJ	mechanism	maybe	1	
+6949	JA_SE_OBJ_PRT_LIFT_UD	OBJ	mechanism	maybe	1	
+301A	JA_SE_OBJ_PRT_LIFT_WORK	OBJ	mechanism	maybe	1	
+3823	JA_SE_OBJ_SHOKU_LIFT_MOVE	OBJ	mechanism	maybe	1	
+5067	JA_SE_OBJ_STATUE_BEAM	OBJ	mechanism	maybe	1	
+7841	JA_SE_OBJ_TOGETOGE_MOVE	OBJ	mechanism	maybe	1	
+186E	JA_SE_OBJ_TORNADE_WARP	OBJ	mechanism	maybe	1	
+7025	JA_SE_OBJ_WARP_EFF_SUS	OBJ	mechanism	maybe	1	
+6943	JA_SE_OBJ_WPOT_LIFTUP	OBJ	mechanism	maybe	1	
+2825	JA_SE_SHIP_SAIL_MOVE	SHIP	mechanism	maybe	0	d_a_ship.cpp:daShip_c::setSailAngle
+7027	JA_SE_SWITCH_ACTIVE	SWITCH	mechanism	maybe	1	
+6960	JA_SE_SWITCH_PRESS	SWITCH	mechanism	maybe	1	
+69E1	JA_SE_OBJ_BWD_SANDFALL_S	OBJ	object_impact	maybe	1	d_a_bwd_camera.cpp:demo_camera,d_a_bwd_move.cpp:start
+691A	JA_SE_OBJ_FALL_WATER_L	OBJ	object_impact	maybe	1	
+6919	JA_SE_OBJ_FALL_WATER_M	OBJ	object_impact	maybe	1	d_a_am2.cpp:naraku_check
+6918	JA_SE_OBJ_FALL_WATER_S	OBJ	object_impact	maybe	1	d_a_bomb.cpp:daBomb_c::eff_water_splash,d_a_obj_vtil.cpp:daObjVtil_c::se_splash,d_a_race_item.cpp:daRaceItem_c::execute
+6A11	JA_SE_OBJ_HCBH_FALL	OBJ	object_impact	maybe	1	d_a_obj_hcbh.cpp:daObjHcbh_c::fall_act_proc
+6954	JA_SE_OBJ_LADDER_FALL_1	OBJ	object_impact	maybe	1	
+6955	JA_SE_OBJ_LADDER_FALL_2	OBJ	object_impact	maybe	1	
+6971	JA_SE_OBJ_LNK_SWORD_FALL	OBJ	object_impact	maybe	1	
+592F	JA_SE_OBJ_PT_FALL	OBJ	object_impact	maybe	1	
+592E	JA_SE_OBJ_PT_LAND	OBJ	object_impact	maybe	1	
+6929	JA_SE_OBJ_PUT_STONE	OBJ	object_impact	maybe	1	d_a_obj_vtil.cpp:daObjVtil_c::se_smoke
+6953	JA_SE_OBJ_P_FLOWER_LAND_W	OBJ	object_impact	maybe	1	
+61FE	JA_SE_OBJ_SPRING	OBJ	object_impact	maybe	1	
+6999	JA_SE_OBJ_ST_CLUB_FALL	OBJ	object_impact	maybe	1	
+6998	JA_SE_OBJ_TN_SWORD_FALL	OBJ	object_impact	maybe	1	
+6930	JA_SE_OBJ_FOOT_SW_ON	OBJ	object_switch	maybe	1	d_a_obj_swheavy.cpp:daObjSwheavy::Act_c::mode_u_l
+6A20	JA_SE_OBJ_GN_SW_DR_LIGHT	OBJ	object_switch	maybe	1	d_a_obj_vfan.cpp:Act_c::Execute
+69B7	JA_SE_OBJ_HAMMER_SW_OFF	OBJ	object_switch	maybe	1	
+69B2	JA_SE_OBJ_HAMMER_SW_ON	OBJ	object_switch	maybe	1	
+69B8	JA_SE_OBJ_HAMMER_SW_SWING	OBJ	object_switch	maybe	1	
+6962	JA_SE_OBJ_LIGHT_SW_ON	OBJ	object_switch	maybe	1	
+7029	JA_SE_OBJ_LIGHT_SW_SUNSHINE	OBJ	object_switch	maybe	1	
+6957	JA_SE_OBJ_L_BRIDGE_OFF	OBJ	object_switch	maybe	1	d_a_lstair.cpp:daLStair_c::set_off_se
+6956	JA_SE_OBJ_L_BRIDGE_ON	OBJ	object_switch	maybe	1	
+69B3	JA_SE_OBJ_R_STAIR_APPEAR	OBJ	object_switch	maybe	1	d_a_lstair.cpp:daLStair_c::set_on_se
+69BC	JA_SE_OBJ_SW_STAIR_OFF_1	OBJ	object_switch	maybe	1	
+69BB	JA_SE_OBJ_SW_STAIR_ON_1	OBJ	object_switch	maybe	1	
+7842	JA_SE_OBJ_TOGETOGE_IN	OBJ	object_switch	maybe	1	
+7840	JA_SE_OBJ_TOGETOGE_OUT	OBJ	object_switch	maybe	1	
+6977	JA_SE_OBJ_TOGE_IN	OBJ	object_switch	maybe	1	d_a_bdk_demo.cpp:demo_camera
+6976	JA_SE_OBJ_TOGE_OUT	OBJ	object_switch	maybe	1	
+3831	JA_SE_LK_FT_SW_SHIELD	LK	parry_guard	yes	0	JAZelAudio/JAIZelBasic_2.cpp:soundPositionDistance
+2886	JA_SE_LK_MGC_SHIELD_DEF	LK	parry_guard	yes	0	d_a_player_main_03.cpp:daPy_lk_c::setDamageRupee,d_a_player_main_03.cpp:daPy_lk_c::setDamagePoint
+107E	JA_SE_LK_MG_SHELD_USING	LK	parry_guard	yes	0	d_a_player_main_04.cpp:daPy_lk_c::setAuraEffect
+6972	JA_SE_OBJ_LNK_SHIELD_FALL	OBJ	parry_guard	yes	1	
+105B	JA_SE_ATM_RAIN_1	ATM	rain_weather	yes	1	
+1085	JA_SE_ATM_RAIN_HARD	ATM	rain_weather	yes	1	
+10A8	JA_SE_ATM_RAIN_LPF	ATM	rain_weather	yes	1	
+1084	JA_SE_ATM_RAIN_ROOM	ATM	rain_weather	yes	1	
+1086	JA_SE_ATM_RAIN_ROOM_HARD	ATM	rain_weather	yes	1	
+706D	JA_SE_ATM_VS_GANON_RAIN	ATM	rain_weather	yes	1	
+58E2	JA_SE_CM_BST_HAND_STRAIN	CM	rain_weather	yes	1	d_a_bst_hana.cpp:hana_demo
+69F6	JA_SE_OBJ_THUNDER_FAR	OBJ	rain_weather	yes	1	d/d_ky_thunder.cpp:dThunder_c::execute,d/d_ky_thunder.cpp:dThunder_Create
+3808	JA_SE_LK_INTO_WATER	LK	swim_water	maybe	0	
+3809	JA_SE_LK_OUTOF_WATER	LK	swim_water	maybe	0	
+287E	JA_SE_LK_SCOOP_WATER	LK	swim_water	maybe	0	
+287F	JA_SE_LK_SPRINKLE_WATER	LK	swim_water	maybe	0	
+3807	JA_SE_LK_SWIM	LK	swim_water	maybe	0	
+282C	JA_SE_LK_CUT_GRASS	LK	sword_swing	yes	0	d/d_grass.cpp:GrassHD::dGrass_data_c::WorkAt
+2838	JA_SE_LK_CUT_SBRIDGE_ROPE	LK	sword_swing	yes	0	
+2857	JA_SE_LK_HAMMER_SWING	LK	sword_swing	yes	0	d_a_player_main_07.cpp:daPy_lk_c::procHammerSideSwing,d_a_player_main_07.cpp:daPy_lk_c::procWeaponFrontSwing_init
+2056	JA_SE_LK_HAT_SWING	LK	sword_swing	yes	0	d_a_player_main_04.cpp:daPy_lk_c::setHatAngle
+283C	JA_SE_LK_JUMP_ATTACK	LK	sword_swing	yes	0	
+282B	JA_SE_LK_KAITENGIRI	LK	sword_swing	yes	0	d_a_player_main_08.cpp:daPy_lk_c::procCutTurn
+203A	JA_SE_LK_SUGOI_KAITEN	LK	sword_swing	yes	0	
+203B	JA_SE_LK_SWORD_CHARGE	LK	sword_swing	yes	0	
+2800	JA_SE_LK_SW_KAZEKIRI_S	LK	sword_swing	yes	0	d_a_npc_bmsw.cpp:SwMail_c::Throw,d_a_player_main_07.cpp:daPy_lk_c::procBtJumpCut,d_a_player_main_07.cpp:daPy_lk_c::procBtRollCut_init,d_a_player_main_07.cpp:daPy_lk_c::procBtVerticalJumpCut,d_a_player_main_07.cpp:daPy_lk_c::procFanSwing,d_a_player_main_07.cpp:daPy_lk_c::procWeaponNormalSwing,d_a_player_main_07.cpp:daPy_lk_c::procWeaponSideSwing,d_a_player_main_08.cpp:lk_cutAt,d_a_player_main_08.cpp:daPy_lk_c::procCutExMJ,d_a_player_main_08.cpp:daPy_lk_c::procJumpCutLand_init,d_a_player_main_08.cpp:daPy_lk_c::procJumpCut
+2807	JA_SE_LK_SW_PULLOUT_S	LK	sword_swing	yes	0	
+280A	JA_SE_LK_SW_PUTIN_S	LK	sword_swing	yes	0	
+2815	JA_SE_LK_BOOM_CATCH	LK	tool_use	maybe	0	
+2824	JA_SE_LK_ESA_THROW	LK	tool_use	maybe	0	
+2847	JA_SE_LK_FAN_CHUTE_CLOSE	LK	tool_use	maybe	0	
+2845	JA_SE_LK_FAN_CHUTE_OPEN	LK	tool_use	maybe	0	
+2846	JA_SE_LK_FAN_CHUTE_RISE	LK	tool_use	maybe	0	
+2848	JA_SE_LK_FAN_CHUTE_WATER	LK	tool_use	maybe	0	
+2844	JA_SE_LK_FAN_SWING	LK	tool_use	maybe	0	
+2054	JA_SE_LK_FAN_WIND	LK	tool_use	maybe	0	
+08EF	JA_SE_HYOI_USE_DEMO	HYOI	unclassified	maybe	1	d_a_npc_kamome.cpp:daNpc_kam_c::initialDescendEvent
+3803	JA_SE_LK_HD_NORMAL	LK	unclassified	maybe	1	
+2885	JA_SE_LK_HYOI_SET	LK	unclassified	maybe	1	
+2810	JA_SE_LK_ITEM_TAKEOUT	LK	unclassified	maybe	1	
+381F	JA_SE_LK_SHIP_CANNON_FLY	LK	unclassified	maybe	1	
+2850	JA_SE_LK_SHIP_CANNON_IN	LK	unclassified	maybe	1	d_a_ship.cpp:daShip_c::setPartOffAnime
+284F	JA_SE_LK_SHIP_CANNON_OUT	LK	unclassified	maybe	1	d_a_ship.cpp:daShip_c::setPartOnAnime
+205E	JA_SE_LK_WTAKT_USING	LK	unclassified	maybe	1	
+2870	JA_SE_LK_W_DAIZA_ATTACH	LK	unclassified	maybe	1	
+0805	JA_SE_L_FOCUS_RESET	L	unclassified	maybe	1	
+0804	JA_SE_L_FOCUS_SET	L	unclassified	maybe	1	
+0834	JA_SE_MAJUTOU_ALERM	MAJUTOU	unclassified	maybe	1	d_a_bk_exec.cpp:waki_set,d_a_mo2.cpp:e3_demo,d_a_mo2_exec.cpp:daMo2_Execute
+0905	JA_SE_MAJU_MO_CHECK	MAJU	unclassified	maybe	1	d_a_mo2_exec.cpp:mo2_demo_camera
+703B	JA_SE_ATM_FILE_SEL_SEA	ATM	water_sea	maybe	1	
+1087	JA_SE_ATM_JB_WAVE	ATM	water_sea	maybe	1	
+702A	JA_SE_ATM_MJ_WATER_GOPO	ATM	water_sea	maybe	1	
+702B	JA_SE_ATM_MJ_WATER_OUT	ATM	water_sea	maybe	1	
+702D	JA_SE_ATM_MJ_WATER_PACHA	ATM	water_sea	maybe	1	
+702C	JA_SE_ATM_MJ_WATER_UP	ATM	water_sea	maybe	1	
+701A	JA_SE_ATM_PRT_SHIP_WAVE	ATM	water_sea	maybe	1	
+701C	JA_SE_ATM_SHIREN_SEA_DOWN	ATM	water_sea	maybe	1	
+701B	JA_SE_ATM_SHIREN_SEA_UP	ATM	water_sea	maybe	1	
+1066	JA_SE_ATM_WATERFALL_M	ATM	water_sea	maybe	1	
+10A7	JA_SE_ATM_WATERFALL_M_LPF	ATM	water_sea	maybe	1	
+107C	JA_SE_ATM_WATERFALL_M_RIV	ATM	water_sea	maybe	1	
+1067	JA_SE_ATM_WATERFALL_S	ATM	water_sea	maybe	1	
+782E	JA_SE_CM_DK_WATER_COLUMN	CM	water_sea	maybe	1	
+704C	JA_SE_OBJ_RDUN_MAE_GEYSER	OBJ	water_sea	maybe	1	
+704B	JA_SE_OBJ_RDUN_MAE_W_OUT	OBJ	water_sea	maybe	1	
+704D	JA_SE_OBJ_RDUN_MAE_W_UP	OBJ	water_sea	maybe	1	
+6131	JA_SE_OBJ_SEARCH_LIGHT	OBJ	water_sea	maybe	1	
+58F8	JA_SE_OBJ_SVINE_OUT_WATER	OBJ	water_sea	maybe	1	
+7005	JA_SE_SEASHORE_CLIFF	SEASHORE	water_sea	maybe	1	
+7003	JA_SE_SEASHORE_NORM	SEASHORE	water_sea	maybe	1	
+7004	JA_SE_SEASHORE_QUAY	SEASHORE	water_sea	maybe	1	
+7000	JA_SE_SEA_ALL_NORM_L	SEA	water_sea	maybe	1	
+7001	JA_SE_SEA_ALL_NORM_R	SEA	water_sea	maybe	1	
+7002	JA_SE_SEA_ALL_NORM_SR	SEA	water_sea	maybe	1	
+6A40	JA_SE_CM_BGN_D_HIT_PUNCH	CM	weapon_hit	yes	1	
+6A41	JA_SE_CM_BGN_D_HIT_PUNCH_W	CM	weapon_hit	yes	1	
+6985	JA_SE_CM_BST_EYE_HIT	CM	weapon_hit	yes	1	
+582B	JA_SE_CM_BTD_ROCK_HIT	CM	weapon_hit	yes	1	
+5808	JA_SE_CM_LANCE_HIT_FLOOR	CM	weapon_hit	yes	1	d_a_mo2_move.cpp:fight
+2879	JA_SE_LK_ARROW_HIT	LK	weapon_hit	yes	0	d_a_bgn2_exec.cpp:damage_check,d_a_bgn3.cpp:damage_check,d_a_bgn_move.cpp:move
+2853	JA_SE_LK_BEAM_HIT	LK	weapon_hit	yes	0	
+282F	JA_SE_LK_BODYATTACK	LK	weapon_hit	yes	0	
+2855	JA_SE_LK_HAMMER_HIT	LK	weapon_hit	yes	0	d_a_bdk_exe.cpp:damage_check,d_a_st.cpp:buki_smoke_set
+2839	JA_SE_LK_HIT_SBRIDGE_CHAIN	LK	weapon_hit	yes	0	
+2837	JA_SE_LK_HIT_SBRIDGE_ROPE	LK	weapon_hit	yes	0	
+2828	JA_SE_LK_LAST_HIT	LK	weapon_hit	yes	0	d_a_bgn2_exec.cpp:damage_check,d_a_bgn_move.cpp:move,d_a_btd_damage.cpp:damage_check,d_a_oship.cpp:daOship_c::checkTgHit
+2836	JA_SE_LK_MS_WEP_CRT_HIT	LK	weapon_hit	yes	0	
+2834	JA_SE_LK_MS_WEP_HIT	LK	weapon_hit	yes	0	d_a_himo2.cpp:himo2_bg_check
+2806	JA_SE_LK_SW_CRT_HIT	LK	weapon_hit	yes	0	
+2805	JA_SE_LK_SW_HIT_M	LK	weapon_hit	yes	0	
+2803	JA_SE_LK_SW_HIT_S	LK	weapon_hit	yes	0	d_a_himo2.cpp:himo2_bg_check
+2835	JA_SE_LK_W_WEP_CRT_HIT	LK	weapon_hit	yes	0	d_a_obj_eskban.cpp:Act_c::Execute
+2833	JA_SE_LK_W_WEP_HIT	LK	weapon_hit	yes	0	d_a_att.cpp:daAtt_Execute,d_a_wz.cpp:wz_stunSe
+6847	JA_SE_OBJ_COL_BRK_WRAILING	OBJ	weapon_hit	yes	1	
+683C	JA_SE_OBJ_COL_NWHP_NMTL	OBJ	weapon_hit	yes	1	
+6843	JA_SE_OBJ_COL_N_BDY_MPLT	OBJ	weapon_hit	yes	1	
+6807	JA_SE_OBJ_COL_SWC_CHNL	OBJ	weapon_hit	yes	1	
+6806	JA_SE_OBJ_COL_SWC_CHNS	OBJ	weapon_hit	yes	1	d_a_obj_mshokki.cpp:daObjMshokki_c::break_proc
+6820	JA_SE_OBJ_COL_SWC_NSTONE	OBJ	weapon_hit	yes	1	
+6815	JA_SE_OBJ_COL_SWM_NSWL	OBJ	weapon_hit	yes	1	
+6817	JA_SE_OBJ_COL_SWS_NMTLP	OBJ	weapon_hit	yes	1	
+1075	JA_SE_ATM_BWD_WIND	ATM	wind	maybe	1	
+10A6	JA_SE_ATM_D24_WIND	ATM	wind	maybe	1	
+1072	JA_SE_ATM_ICEBERG_WIND	ATM	wind	maybe	1	d_a_obj_iceisland.cpp:daObjIceisland_c::_execute
+105A	JA_SE_ATM_WIND_1	ATM	wind	maybe	1	JAZelAudio/JAIZelBasic_5.cpp:JAIZelBasic::stSkyCloistersProcess
+1062	JA_SE_ATM_WIND_GRASS	ATM	wind	maybe	1	
+1061	JA_SE_ATM_WIND_HOT	ATM	wind	maybe	1	
+1060	JA_SE_ATM_WIND_I_LINK	ATM	wind	maybe	1	
+1065	JA_SE_ATM_WIND_KINDAN	ATM	wind	maybe	1	
+1064	JA_SE_ATM_WIND_MJT	ATM	wind	maybe	1	
+10A5	JA_SE_ATM_WIND_R_DUN_MAE	ATM	wind	maybe	1	
+106A	JA_SE_ATM_WIND_VAR	ATM	wind	maybe	1	d_a_kytag05.cpp:daKytag05_Execute
+5076	JA_SE_CM_DK_WIND	CM	wind	maybe	1	d_a_bdk_sub.cpp:wind_set
+701D	JA_SE_OBJ_WIND_TAG	OBJ	wind	maybe	1	
+701E	JA_SE_OBJ_WIND_TAG_L	OBJ	wind	maybe	1	
+1076	JA_SE_ATM_BWD_SAND_EBB	ATM	ambient	no	1	d_a_bwd_camera.cpp:demo_camera
+1077	JA_SE_ATM_BWD_SAND_FLOW	ATM	ambient	no	1	d_a_bwd_camera.cpp:demo_camera
+7019	JA_SE_ATM_PRT_SHIP_INNER	ATM	ambient	no	1	
+105F	JA_SE_ATM_RAKUBAN	ATM	ambient	no	1	
+3033	JA_SE_ATM_RIVER_M	ATM	ambient	no	1	
+3034	JA_SE_ATM_RIVER_S	ATM	ambient	no	1	
+303A	JA_SE_ATM_RIVER_S_ISLE	ATM	ambient	no	1	
+1068	JA_SE_ATM_SWIRL	ATM	ambient	no	1	d_a_obj_auzu.cpp:Act_c::_execute
+706C	JA_SE_ATM_VS_GANON_WFALL	ATM	ambient	no	1	
+08B2	JA_SE_ISLE_TIMER_0	ISLE	ambient	no	1	d_a_player_main_04.cpp:daPy_lk_c::execute
+5883	JA_SE_CM_AM_MOUTH_CLOSE	CM	enemy_other	no	1	
+5880	JA_SE_CM_AM_MOUTH_OPEN	CM	enemy_other	no	1	
+587E	JA_SE_CM_AM_NEEDLE_IN	CM	enemy_other	no	1	
+587D	JA_SE_CM_AM_NEEDLE_OUT	CM	enemy_other	no	1	
+6A43	JA_SE_CM_BGN_BODY_RIPPLE	CM	enemy_other	no	1	d_a_bgn_move.cpp:move
+516F	JA_SE_CM_BGN_D_DANCE	CM	enemy_other	no	1	
+5972	JA_SE_CM_BGN_D_ROPE_RESET	CM	enemy_other	no	1	
+5970	JA_SE_CM_BGN_D_STRING_PLINK	CM	enemy_other	no	1	d_a_att.cpp:daAtt_Execute
+5976	JA_SE_CM_BGN_D_TO_T_1	CM	enemy_other	no	1	d_a_bgn.cpp:hensin
+5977	JA_SE_CM_BGN_D_TO_T_2	CM	enemy_other	no	1	d_a_bgn.cpp:hensin
+705B	JA_SE_CM_BGN_MECHA_ROPE	CM	enemy_other	no	1	
+705A	JA_SE_CM_BGN_MECHA_ROTATE	CM	enemy_other	no	1	
+6A44	JA_SE_CM_BGN_M_HEAD_RIPPLE	CM	enemy_other	no	1	
+6A45	JA_SE_CM_BGN_M_TAIL_RIPPL	CM	enemy_other	no	1	d_a_bgn3.cpp:splash
+6A42	JA_SE_CM_BGN_STRING_RIPPLE	CM	enemy_other	no	1	d_a_bgn.cpp:action_s_himo
+5979	JA_SE_CM_BGN_T_MOUSE_CLOSE	CM	enemy_other	no	1	d_a_bgn_exec.cpp:daBgn_Execute
+5978	JA_SE_CM_BGN_T_MOUSE_OPEN	CM	enemy_other	no	1	d_a_bgn_exec.cpp:daBgn_Execute
+705C	JA_SE_CM_BGN_T_ROUND	CM	enemy_other	no	1	
+597E	JA_SE_CM_BGN_T_SLIDE	CM	enemy_other	no	1	
+597F	JA_SE_CM_BGN_T_TO_M_1	CM	enemy_other	no	1	
+780F	JA_SE_CM_BKM_BODY_CLOSE	CM	enemy_other	no	1	
+7810	JA_SE_CM_BKM_BODY_EATING	CM	enemy_other	no	1	
+780D	JA_SE_CM_BKM_BODY_UP	CM	enemy_other	no	1	
+584A	JA_SE_CM_BKM_CORE_ENTER	CM	enemy_other	no	1	d_a_bmd_camera.cpp:demo_camera
+584E	JA_SE_CM_BKM_CUT_VINE	CM	enemy_other	no	1	d_a_bmdhand.cpp:hand_move
+5856	JA_SE_CM_BKM_END_CORE_LEAP	CM	enemy_other	no	1	
+7816	JA_SE_CM_BKM_END_FLW_LIFTUP	CM	enemy_other	no	1	
+7815	JA_SE_CM_BKM_END_FLW_WAVING	CM	enemy_other	no	1	
+780B	JA_SE_CM_BKM_FLW_TO_BUD	CM	enemy_other	no	1	
+780A	JA_SE_CM_BKM_FLW_WAVING	CM	enemy_other	no	1	
+584F	JA_SE_CM_BKM_LINK_OUT	CM	enemy_other	no	1	
+780C	JA_SE_CM_BKM_VINE_OUT	CM	enemy_other	no	1	d_a_bmd_move.cpp:wait
+584B	JA_SE_CM_BKM_VINE_SET	CM	enemy_other	no	1	d_a_bmdhand.cpp:hand_calc
+583D	JA_SE_CM_BOSS_HEART_APPEAR	CM	enemy_other	no	1	d_a_item.cpp:daItem_c::scaleAnimFromBossItem
+703A	JA_SE_CM_BST_GOKOU	CM	enemy_other	no	1	
+58DB	JA_SE_CM_BST_HAND_RELEASE	CM	enemy_other	no	1	
+58DA	JA_SE_CM_BST_HAND_SHAKE	CM	enemy_other	no	1	
+7037	JA_SE_CM_BST_HAND_SLEEPING	CM	enemy_other	no	1	
+7036	JA_SE_CM_BST_HAND_WORKING	CM	enemy_other	no	1	
+58D7	JA_SE_CM_BST_HEAD_EYE_OPEN	CM	enemy_other	no	1	d_a_bst_execute.cpp:main_cont
+7039	JA_SE_CM_BST_HEAD_SLEEPING	CM	enemy_other	no	1	
+7038	JA_SE_CM_BST_HEAD_WORKING	CM	enemy_other	no	1	d_a_bst_execute.cpp:bstExecuteTransformAndCollision
+7035	JA_SE_CM_BST_HORI	CM	enemy_other	no	1	
+6987	JA_SE_CM_BST_ITEM_OUT_NOSE	CM	enemy_other	no	1	d_a_bst_hana.cpp:hana_demo
+58E1	JA_SE_CM_BST_MOUTH_CLOSE	CM	enemy_other	no	1	
+58DE	JA_SE_CM_BST_MOUTH_OPEN	CM	enemy_other	no	1	
+5825	JA_SE_CM_BTD_ENT_BUBBLE	CM	enemy_other	no	1	
+5827	JA_SE_CM_BTD_ROPE_SET	CM	enemy_other	no	1	
+5843	JA_SE_CM_BV_BASE_POPUP	CM	enemy_other	no	1	d_a_jbo.cpp:daJBO_Create
+5110	JA_SE_CM_BWD_FLYING	CM	enemy_other	no	1	
+591A	JA_SE_CM_BWD_HARDEN	CM	enemy_other	no	1	
+5916	JA_SE_CM_BWD_HEAD_BACK_1	CM	enemy_other	no	1	
+5918	JA_SE_CM_BWD_LAST_HEAD_BACK	CM	enemy_other	no	1	
+5911	JA_SE_CM_BWD_MOUTH_CLOSE_1	CM	enemy_other	no	1	
+5915	JA_SE_CM_BWD_MOUTH_CLOSE_2	CM	enemy_other	no	1	
+591E	JA_SE_CM_B_CC_RECOVER	CM	enemy_other	no	1	
+5866	JA_SE_CM_CC_BLUE_SPARK	CM	enemy_other	no	1	
+5860	JA_SE_CM_CC_LIE_TO_STAND	CM	enemy_other	no	1	
+5861	JA_SE_CM_CC_MOVE_LIE	CM	enemy_other	no	1	
+5862	JA_SE_CM_CC_MOVE_STAND	CM	enemy_other	no	1	
+585F	JA_SE_CM_CC_STAND_TO_LIE	CM	enemy_other	no	1	
+58FB	JA_SE_CM_CC_STONED	CM	enemy_other	no	1	
+58FC	JA_SE_CM_CC_STONED_RECOVER	CM	enemy_other	no	1	
+58BD	JA_SE_CM_CMN_NOTICE	CM	enemy_other	no	1	d_a_npc_tc.cpp:daNpc_Tc_c::setAnm
+588D	JA_SE_CM_COMMON_WING_S	CM	enemy_other	no	1	
+59A3	JA_SE_CM_COMMON_WING_S_LPF	CM	enemy_other	no	1	
+506F	JA_SE_CM_DK_GLIDING	CM	enemy_other	no	1	
+5873	JA_SE_CM_DK_JITABATA	CM	enemy_other	no	1	
+5874	JA_SE_CM_DK_PULL_UP_HEAD	CM	enemy_other	no	1	
+586B	JA_SE_CM_DK_ROUND_UP	CM	enemy_other	no	1	
+586C	JA_SE_CM_DK_WING_ENTER	CM	enemy_other	no	1	
+586E	JA_SE_CM_DK_WING_GO_UP	CM	enemy_other	no	1	
+58F3	JA_SE_CM_DRG_MTOP_HAND	CM	enemy_other	no	1	
+58B0	JA_SE_CM_FM_PULL_IN	CM	enemy_other	no	1	
+50CE	JA_SE_CM_GY_CRUISING	CM	enemy_other	no	1	d_a_gy.cpp:daGy_c::_execute
+5125	JA_SE_CM_HU_RC_FLYING	CM	enemy_other	no	1	d_a_npc_hr_demo.cpp:daNpc_Hr_c::demoProcCom
+5926	JA_SE_CM_HU_RC_FLY_AWAY	CM	enemy_other	no	1	d_a_npc_hr_demo.cpp:daNpc_Hr_c::demoInitCom
+69FD	JA_SE_CM_HU_RC_MOVE_RAPID	CM	enemy_other	no	1	d_a_npc_hr_demo.cpp:daNpc_Hr_c::demoInitMove
+580E	JA_SE_CM_INOCHIDAMA_BLINK	CM	enemy_other	no	1	
+5021	JA_SE_CM_JI_SLIP	CM	enemy_other	no	1	
+5800	JA_SE_CM_KAMOME_WING	CM	enemy_other	no	1	
+587A	JA_SE_CM_KS_MOVE	CM	enemy_other	no	1	
+5806	JA_SE_CM_LANCE_PICKUP	CM	enemy_other	no	1	
+580F	JA_SE_CM_MAGTAIL_MOVE	CM	enemy_other	no	1	
+5940	JA_SE_CM_MD_HARP_CN4	CM	enemy_other	no	1	
+50BC	JA_SE_CM_MD_PIYO	CM	enemy_other	no	1	d_a_tn.cpp:d_mahi
+594E	JA_SE_CM_PG_APPEAR	CM	enemy_other	no	1	
+594F	JA_SE_CM_PG_DISAPPEAR	CM	enemy_other	no	1	
+303E	JA_SE_CM_PG_FLYING	CM	enemy_other	no	1	
+5857	JA_SE_CM_PH_PROPELLER	CM	enemy_other	no	1	
+58C0	JA_SE_CM_PRAPELLO_OPEN	CM	enemy_other	no	1	
+50BF	JA_SE_CM_PRAPELLO_ROLLING	CM	enemy_other	no	1	
+5930	JA_SE_CM_PW_BECOME_CLEAR	CM	enemy_other	no	1	
+5135	JA_SE_CM_PW_BECOME_SOLID	CM	enemy_other	no	1	
+5934	JA_SE_CM_PW_GO_HEAVEN	CM	enemy_other	no	1	
+5936	JA_SE_CM_PW_SOLID_END	CM	enemy_other	no	1	
+5128	JA_SE_CM_SH_CRUISING	CM	enemy_other	no	1	d_a_ph.cpp:ph_water_move
+5127	JA_SE_CM_SH_PROPELLER	CM	enemy_other	no	1	
+5909	JA_SE_CM_WZ_APPEAR	CM	enemy_other	no	1	
+08DA	JA_SE_CHUYA_SWITCH	CHUYA	music_song	no	1	d/d_event_data.cpp:dEvDtStaff_c::specialProcDirector
+6A2A	JA_SE_OBJ_BS_MELODY_1	OBJ	music_song	no	1	
+6A2B	JA_SE_OBJ_BS_MELODY_2	OBJ	music_song	no	1	
+0871	JA_SE_TAKT_MATCHED	TAKT	music_song	no	0	
+086F	JA_SE_TAKT_USE_BEGIN	TAKT	music_song	no	0	
+0870	JA_SE_TAKT_USE_CANCEL	TAKT	music_song	no	0	
+0873	JA_SE_TAKT_WIND_CANCEL	TAKT	music_song	no	0	d_a_wbird.cpp:daWbird_c::actionSelect
+0875	JA_SE_TAKT_WIND_DECIDE	TAKT	music_song	no	0	d_a_wbird.cpp:daWbird_c::actionSelect
+0876	JA_SE_TAKT_WIND_DEMO	TAKT	music_song	no	0	d_a_npc_hr_demo.cpp:daNpc_Hr_c::demoInitWind,d_a_wbird.cpp:daWbird_c::actionMove
+0872	JA_SE_TAKT_WIND_DISP	TAKT	music_song	no	0	d_a_wbird.cpp:daWbird_c::actionSelect
+0877	JA_SE_TAKT_WIND_END	TAKT	music_song	no	0	d_a_wbird.cpp:daWbird_c::actionMove
+2066	JA_SE_WTAKT_AMBIENT	WTAKT	music_song	no	0	
+2867	JA_SE_WTAKT_ARM_SWING	WTAKT	music_song	no	0	
+2868	JA_SE_WTAKT_AUFTAKT	WTAKT	music_song	no	0	
+2880	JA_SE_WTAKT_AUFTAKT_4	WTAKT	music_song	no	0	
+2881	JA_SE_WTAKT_AUFTAKT_6	WTAKT	music_song	no	0	
+0889	JA_SE_WTAKT_DANCE01	WTAKT	music_song	no	0	
+0888	JA_SE_WTAKT_DRONE	WTAKT	music_song	no	0	
+08ED	JA_SE_WTAKT_DRONE_4	WTAKT	music_song	no	0	
+08EE	JA_SE_WTAKT_DRONE_6	WTAKT	music_song	no	0	
+0896	JA_SE_WTAKT_MATCH_SIGNAL	WTAKT	music_song	no	0	
+0887	JA_SE_WTAKT_METRONOME	WTAKT	music_song	no	0	
+0893	JA_SE_WTAKT_PULSE_3	WTAKT	music_song	no	0	
+0894	JA_SE_WTAKT_PULSE_4	WTAKT	music_song	no	0	
+0895	JA_SE_WTAKT_PULSE_6	WTAKT	music_song	no	0	
+6166	JA_SE_OBJ_AMI_PROP	OBJ	object_other	no	1	d_a_amiprop.cpp:daAmiProp_c::_execute
+7050	JA_SE_OBJ_ATK_VINE_MP_SUCK	OBJ	object_other	no	1	
+6A2D	JA_SE_OBJ_BA_FAILY_1	OBJ	object_other	no	1	
+6A2E	JA_SE_OBJ_BA_FAILY_2	OBJ	object_other	no	1	
+69F1	JA_SE_OBJ_BOKKURI_PICK_UP	OBJ	object_other	no	1	
+69F4	JA_SE_OBJ_BOKKURI_RECOVER	OBJ	object_other	no	1	
+69F5	JA_SE_OBJ_BOKKURI_SWELL	OBJ	object_other	no	1	
+6975	JA_SE_OBJ_BOTTLE_FAILY	OBJ	object_other	no	1	
+6A55	JA_SE_OBJ_B_BOSS_DR_LT_1	OBJ	object_other	no	1	
+6A13	JA_SE_OBJ_CB_SEED_GERMIN	OBJ	object_other	no	1	
+6A14	JA_SE_OBJ_CB_SEED_GROW	OBJ	object_other	no	1	
+69E7	JA_SE_OBJ_CUP_SWING	OBJ	object_other	no	1	
+69E8	JA_SE_OBJ_DISH_SWING	OBJ	object_other	no	1	
+107D	JA_SE_OBJ_FER_WHEEL_ROUND	OBJ	object_other	no	1	
+61CC	JA_SE_OBJ_ICEBERG_BREATH	OBJ	object_other	no	1	d_a_obj_dragonhead.cpp:Execute
+69D0	JA_SE_OBJ_ICEVERG_MELT	OBJ	object_other	no	1	d_a_obj_dragonhead.cpp:Execute
+69ED	JA_SE_OBJ_ITEM_OUT	OBJ	object_other	no	1	
+694D	JA_SE_OBJ_JAMA_SHOKU_IN	OBJ	object_other	no	1	
+694B	JA_SE_OBJ_JAMA_SHOKU_OUT	OBJ	object_other	no	1	
+6946	JA_SE_OBJ_JFLOWER_IN	OBJ	object_other	no	1	
+6947	JA_SE_OBJ_JFLOWER_OUT	OBJ	object_other	no	1	
+69E9	JA_SE_OBJ_LUPY_OUT	OBJ	object_other	no	1	d_a_npc_gp1.cpp:daNpc_Gp1_c::control_anmAtr,d_a_npc_kf1.cpp:daNpc_Kf1_c::cut_move_RUPEE_SET
+693A	JA_SE_OBJ_MG_BALL_DMG	OBJ	object_other	no	1	
+69DD	JA_SE_OBJ_MINI_ICE	OBJ	object_other	no	1	
+7028	JA_SE_OBJ_MIRROR_LIGHT	OBJ	object_other	no	1	d_a_obj_mmrr.cpp:Act_c::_execute
+6961	JA_SE_OBJ_MIRROR_REFLECT	OBJ	object_other	no	1	d_a_obj_mmrr.cpp:Act_c::_execute
+69BD	JA_SE_OBJ_MSDAN_SUB2	OBJ	object_other	no	1	d_a_obj_msdan_sub2.cpp:Act_c::Execute
+69EF	JA_SE_OBJ_OCHIBA_BLOW	OBJ	object_other	no	1	
+613E	JA_SE_OBJ_OMAMORI	OBJ	object_other	no	1	
+3019	JA_SE_OBJ_OTOSHIANA_SUS	OBJ	object_other	no	1	
+6A36	JA_SE_OBJ_PG_EBALL_EXP_L	OBJ	object_other	no	1	
+6973	JA_SE_OBJ_POST_EAT_LUGGAGE	OBJ	object_other	no	1	
+6974	JA_SE_OBJ_POST_LUGGAGE_OUT	OBJ	object_other	no	1	
+592D	JA_SE_OBJ_PT_JUMP	OBJ	object_other	no	1	
+1069	JA_SE_OBJ_SALVAGE_TAG	OBJ	object_other	no	1	d_a_salvage.cpp:daSalvage_c::proc_wait
+10A9	JA_SE_OBJ_SALVAGE_TAG_NEAR	OBJ	object_other	no	1	d_a_salvage.cpp:daSalvage_c::proc_wait
+612E	JA_SE_OBJ_STEAM	OBJ	object_other	no	1	d_a_steam_tag.cpp:daSteamTag_c::execute
+69D3	JA_SE_OBJ_ST_CHIME	OBJ	object_other	no	1	
+58F9	JA_SE_OBJ_SVINE_GRASP	OBJ	object_other	no	1	
+58F7	JA_SE_OBJ_SVINE_OUT	OBJ	object_other	no	1	
+699B	JA_SE_OBJ_TC_JAIL_STRING	OBJ	object_other	no	1	d_a_obj_pfall.cpp:daObj_Pfall_c::_execute
+619A	JA_SE_OBJ_TC_TOWER_ROUND	OBJ	object_other	no	1	
+106B	JA_SE_OBJ_TORNADE_SUS	OBJ	object_other	no	1	d_a_tornado.cpp:daTornado_c::execute
+5868	JA_SE_OBJ_VINE_S_RECOVER	OBJ	object_other	no	1	
+69E0	JA_SE_OBJ_WZ_SUMMON_B_SMN	OBJ	object_other	no	1	d_a_wz.cpp:action_summon_dousa
+08F4	JA_SE_15PUZZLE_COMPLETE	15PUZZLE	ui_system	no	0	
+08F3	JA_SE_15PUZZLE_EXIT	15PUZZLE	ui_system	no	0	
+08F2	JA_SE_15PUZZLE_START	15PUZZLE	ui_system	no	0	
+00D0	JA_SE_ALMOST_DIE_ALERM_1	ALMOST	ui_system	no	1	JAZelAudio/JAIZelBasic_5.cpp:JAIZelBasic::processHeartGaugeSound
+00D1	JA_SE_ALMOST_DIE_ALERM_2	ALMOST	ui_system	no	1	JAZelAudio/JAIZelBasic_5.cpp:JAIZelBasic::processHeartGaugeSound
+00D2	JA_SE_ALMOST_DIE_ALERM_3	ALMOST	ui_system	no	1	JAZelAudio/JAIZelBasic_5.cpp:JAIZelBasic::processHeartGaugeSound
+08E4	JA_SE_AUC_BID_GAUGE	AUC	ui_system	no	1	
+0835	JA_SE_BLUE_LUPY_GET	BLUE	ui_system	no	1	
+001B	JA_SE_CAMERA_C_MOVE	CAMERA	ui_system	no	0	
+081D	JA_SE_CAMERA_L_CANCEL	CAMERA	ui_system	no	0	
+081C	JA_SE_CAMERA_L_MOVE	CAMERA	ui_system	no	0	
+0802	JA_SE_CANCEL_1	CANCEL	ui_system	no	1	
+0827	JA_SE_CONSUMP_ITEM_GET	CONSUMP	ui_system	no	1	
+0886	JA_SE_CTRL_NPC_TO_LINK	CTRL	ui_system	no	1	d_a_npc_cb1_exec.cpp:daNpc_Cb1_c::eventProc,d_a_npc_kamome.cpp:daNpc_kam_c::eventProc,d_a_npc_md_exec.cpp:daNpc_Md_c::eventProc
+08FE	JA_SE_DEMO_MSG_END	DEMO	ui_system	no	1	
+08FD	JA_SE_DEMO_MSG_NEXT	DEMO	ui_system	no	1	
+08F1	JA_SE_END_WHISTLE	END	ui_system	no	1	d_a_npc_so_cut.cpp:so_miniGameFinish,d_a_npc_uk.cpp:daNpc_Uk_c::talk02
+08EC	JA_SE_ESA_GET	ESA	ui_system	no	1	
+08B3	JA_SE_FORCE_BACK	FORCE	ui_system	no	1	d_a_player_main_03.cpp:daPy_lk_c::startRestartRoom
+0821	JA_SE_HEART_PIECE	HEART	ui_system	no	1	d_a_item.cpp:daItem_c::itemGetExecute,d_a_race_item_static.cpp:daRaceItem_c::normalItemGet
+0820	JA_SE_INDICATOR_1	INDICATOR	ui_system	no	1	
+0883	JA_SE_ITEM_TARGET_OUT	ITEM	ui_system	no	0	d_a_player_main_03.cpp:daPy_lk_c::procFoodThrow_init,d_a_player_main_03.cpp:daPy_lk_c::checkNewItemChange,d_a_player_main_03.cpp:daPy_lk_c::setStickData,d_a_ship.cpp:daShip_c::procCannon
+080F	JA_SE_ITM_MENU_IN	ITM	ui_system	no	0	
+0810	JA_SE_ITM_MENU_OUT	ITM	ui_system	no	0	
+0852	JA_SE_ITM_OMAMORI_BLINK	ITM	ui_system	no	0	
+0855	JA_SE_ITM_OMAMORI_ED_TALK	ITM	ui_system	no	0	
+085D	JA_SE_ITM_OMAMORI_SHIP	ITM	ui_system	no	0	
+0853	JA_SE_ITM_OMAMORI_ST_TALK	ITM	ui_system	no	0	
+0854	JA_SE_ITM_OMAMORI_TETLA	ITM	ui_system	no	0	
+0822	JA_SE_ITM_SUBMENU_IN_1	ITM	ui_system	no	0	
+285F	JA_SE_LK_WTAKT_SWING	LK	ui_system	no	0	
+0826	JA_SE_LUPY_GET	LUPY	ui_system	no	1	
+087A	JA_SE_MAGIC_POT_GET_L	MAGIC	ui_system	no	1	
+0879	JA_SE_MAGIC_POT_GET_S	MAGIC	ui_system	no	1	
+08F5	JA_SE_ME_ITEM_GET_S	ME	ui_system	no	0	d_a_player_main_01.cpp:daPy_lk_c::setGetItemSound
+08A5	JA_SE_MINIGAME_RIGHT	MINIGAME	ui_system	no	0	d_a_npc_bmsw.cpp:SwMail_c::Throw,d_a_npc_people_talk.cpp:daNpcPeople_c::chkMsg
+08AE	JA_SE_MINIGAME_TIMER_10	MINIGAME	ui_system	no	0	d_a_npc_bmsw.cpp:daNpc_Bmsw_c::TimerCountDown
+08AD	JA_SE_MINIGAME_TIMER_30	MINIGAME	ui_system	no	0	d_a_npc_bmsw.cpp:daNpc_Bmsw_c::TimerCountDown
+08EA	JA_SE_MINIGAME_TIMER_EACH	MINIGAME	ui_system	no	0	
+08A6	JA_SE_MINIGAME_WRONG	MINIGAME	ui_system	no	0	d_a_npc_bmsw.cpp:SwMail_c::Throw,d_a_npc_people_talk.cpp:daNpcPeople_c::chkMsg
+087D	JA_SE_MP_GAUGE_INC	MP	ui_system	no	1	d/d_meter_02.cpp:dMeter_magicGaugeMove
+695D	JA_SE_OBJ_FAILY_GET	OBJ	ui_system	no	1	
+082F	JA_SE_OP_ENTER_GAME	OP	ui_system	no	1	
+08AA	JA_SE_PLAYSPOT_DESTROY	PLAYSPOT	ui_system	no	1	
+08AB	JA_SE_PLAYSPOT_END_S	PLAYSPOT	ui_system	no	1	
+08A7	JA_SE_PRE_TAKT	PRE	ui_system	no	1	d_a_npc_hr_demo.cpp:daNpc_Hr_c::ht_hide
+08C1	JA_SE_QUIT_GAME	QUIT	ui_system	no	1	
+0836	JA_SE_RED_LUPY_GET	RED	ui_system	no	1	
+087B	JA_SE_SPOILS_GET	SPOILS	ui_system	no	1	
+08F0	JA_SE_START_WHISTLE	START	ui_system	no	1	d_a_npc_people_talk.cpp:daNpcPeople_c::chkMsg,d_a_npc_so_cut.cpp:daNpc_So_c::cutMiniGameStart
+08FA	JA_SE_SUBJ_VIEW_IN	SUBJ	ui_system	no	0	
+08FB	JA_SE_SUBJ_VIEW_OUT	SUBJ	ui_system	no	0	d_a_player_main_04b.cpp:daPy_lk_c::checkSubjectEnd,d_a_player_main_04b.cpp:daPy_lk_c::procSubjectivity
+0864	JA_SE_SYS_EV_TIMER_0	SYS	ui_system	no	0	
+0862	JA_SE_SYS_EV_TIMER_10	SYS	ui_system	no	0	
+0861	JA_SE_SYS_EV_TIMER_20	SYS	ui_system	no	0	
+0863	JA_SE_SYS_EV_TIMER_5	SYS	ui_system	no	0	
+1074	JA_SE_SYS_WTAKT_WIND_AMB	SYS	ui_system	no	0	d_a_wbird.cpp:daWbird_c::actionSelect
+0008	JA_SE_TELESCOPE_ZOOM	TELESCOPE	ui_system	no	1	
+0909	JA_SE_TITLE_KIRA	TITLE	ui_system	no	0	
+090B	JA_SE_TITLE_WIND	TITLE	ui_system	no	0	
+085C	JA_SE_VS_JI_ENDING	VS	ui_system	no	1	
+085B	JA_SE_VS_JI_OPENING	VS	ui_system	no	1	
+48B6	JA_SE_CV_AM2_DAMAGE	CV	voice	no	1	
+48B4	JA_SE_CV_AM2_JUMP	CV	voice	no	1	
+4874	JA_SE_CV_AM_AWAKE	CV	voice	no	1	
+4878	JA_SE_CV_AM_EAT_BOMB	CV	voice	no	1	
+4877	JA_SE_CV_AM_EYE_DAMAGE	CV	voice	no	1	
+4879	JA_SE_CV_AM_JITABATA	CV	voice	no	1	
+4875	JA_SE_CV_AM_JUMP	CV	voice	no	1	
+4876	JA_SE_CV_AM_OPEN_MOUTH	CV	voice	no	1	
+4815	JA_SE_CV_BB_ATTACK	CV	voice	no	1	
+4816	JA_SE_CV_BB_DAMAGE	CV	voice	no	1	
+4817	JA_SE_CV_BB_FAINTED	CV	voice	no	1	
+4814	JA_SE_CV_BB_FIND	CV	voice	no	1	
+4818	JA_SE_CV_BB_FURAFURA	CV	voice	no	1	
+4813	JA_SE_CV_BB_NORMAL	CV	voice	no	1	
+4972	JA_SE_CV_BGN_DIE	CV	voice	no	1	
+4971	JA_SE_CV_BGN_D_ATTACK	CV	voice	no	1	
+496E	JA_SE_CV_BGN_HIT_1	CV	voice	no	1	
+496F	JA_SE_CV_BGN_HIT_2	CV	voice	no	1	
+4853	JA_SE_CV_BKM_CUT_VINE_1	CV	voice	no	1	
+4854	JA_SE_CV_BKM_CUT_VINE_ALL	CV	voice	no	1	
+4855	JA_SE_CV_BKM_DAMAGE	CV	voice	no	1	
+4859	JA_SE_CV_BKM_DIE	CV	voice	no	1	
+485A	JA_SE_CV_BKM_ENTER	CV	voice	no	1	
+4857	JA_SE_CV_BKM_FALLDOWN	CV	voice	no	1	
+4858	JA_SE_CV_BKM_JITABATA	CV	voice	no	1	
+4856	JA_SE_CV_BKM_LAST_DAMAGE	CV	voice	no	1	
+485B	JA_SE_CV_BKM_LAUGH	CV	voice	no	1	
+4826	JA_SE_CV_BK_ATTACK_L	CV	voice	no	1	
+4828	JA_SE_CV_BK_DAMAGE_L	CV	voice	no	1	
+4827	JA_SE_CV_BK_DAMAGE_S	CV	voice	no	1	
+4829	JA_SE_CV_BK_FAINTED	CV	voice	no	1	
+482E	JA_SE_CV_BK_FOUND_BOKO	CV	voice	no	1	
+482B	JA_SE_CV_BK_FOUND_LINK	CV	voice	no	1	
+482F	JA_SE_CV_BK_JUMP	CV	voice	no	1	
+482C	JA_SE_CV_BK_LOST_BOKO	CV	voice	no	1	
+4831	JA_SE_CV_BK_NOBI	CV	voice	no	1	
+482A	JA_SE_CV_BK_SEARCH	CV	voice	no	1	
+482D	JA_SE_CV_BK_SEARCH_BOKO	CV	voice	no	1	
+4830	JA_SE_CV_BK_SURPRISE	CV	voice	no	1	
+4836	JA_SE_CV_BTD_DAMAGE	CV	voice	no	1	
+483B	JA_SE_CV_BTD_DMG_ROCK	CV	voice	no	1	
+48E0	JA_SE_CV_BWD_ATTACK	CV	voice	no	1	
+48E4	JA_SE_CV_BWD_C_ATTACK	CV	voice	no	1	
+48E5	JA_SE_CV_BWD_C_DAMAGE	CV	voice	no	1	
+48E6	JA_SE_CV_BWD_C_DIE	CV	voice	no	1	
+48E3	JA_SE_CV_BWD_C_HS_DAMAGE	CV	voice	no	1	
+48DF	JA_SE_CV_BWD_DAMAGE_L	CV	voice	no	1	
+48E2	JA_SE_CV_BWD_DIE	CV	voice	no	1	
+48DB	JA_SE_CV_BWD_FLYING	CV	voice	no	1	
+48DC	JA_SE_CV_BWD_GO_UNDER_G	CV	voice	no	1	
+48E1	JA_SE_CV_BWD_LAST_HIT	CV	voice	no	1	
+48BF	JA_SE_CV_CB_DAMAGE	CV	voice	no	1	
+48BE	JA_SE_CV_CB_DAMAGE_S	CV	voice	no	1	
+4922	JA_SE_CV_CB_FLY_END	CV	voice	no	1	
+48C5	JA_SE_CV_CB_HELP	CV	voice	no	1	
+48C1	JA_SE_CV_CB_LANDING	CV	voice	no	1	
+48C0	JA_SE_CV_CB_LEAF_OUT	CV	voice	no	1	
+491A	JA_SE_CV_CB_LEFT_ALONE	CV	voice	no	1	
+48BC	JA_SE_CV_CB_LIFT_UP	CV	voice	no	1	
+48C7	JA_SE_CV_CB_SAVED	CV	voice	no	1	
+48BD	JA_SE_CV_CB_THROW	CV	voice	no	1	
+491C	JA_SE_CV_CB_TROUBLE	CV	voice	no	1	
+4861	JA_SE_CV_CC_ATTACK	CV	voice	no	1	
+4862	JA_SE_CV_CC_DAMAGE	CV	voice	no	1	
+4863	JA_SE_CV_CC_DIE	CV	voice	no	1	
+48BB	JA_SE_CV_CC_PARASITE	CV	voice	no	1	
+4860	JA_SE_CV_CC_STAND_UP	CV	voice	no	1	
+481F	JA_SE_CV_COMMON_PEOPLE	CV	voice	no	1	
+4865	JA_SE_CV_DK_ATTACK	CV	voice	no	1	
+4868	JA_SE_CV_DK_DAMAGE	CV	voice	no	1	
+486C	JA_SE_CV_DK_DIE	CV	voice	no	1	
+4864	JA_SE_CV_DK_ENTER	CV	voice	no	1	
+4869	JA_SE_CV_DK_KABE_DAMAGE	CV	voice	no	1	
+486A	JA_SE_CV_DK_LAST_DAMAGE	CV	voice	no	1	
+486B	JA_SE_CV_DK_MODAE	CV	voice	no	1	
+4867	JA_SE_CV_DK_NUKERU	CV	voice	no	1	
+4866	JA_SE_CV_DK_NUKEZU	CV	voice	no	1	
+48C8	JA_SE_CV_DO_DAMAGE	CV	voice	no	1	
+48CB	JA_SE_CV_DO_EYE_LOSE	CV	voice	no	1	
+48D1	JA_SE_CV_DRG_MTOP_ABARE	CV	voice	no	1	
+48D2	JA_SE_CV_DRG_MTOP_AKUBI	CV	voice	no	1	
+48D0	JA_SE_CV_DRG_MTOP_BIKU	CV	voice	no	1	
+483F	JA_SE_CV_DRG_ROCKFALL_1	CV	voice	no	1	
+4844	JA_SE_CV_DRG_ROCKFALL_1_2	CV	voice	no	1	
+4845	JA_SE_CV_DRG_ROCKFALL_1_3	CV	voice	no	1	
+4840	JA_SE_CV_DRG_ROCKFALL_2	CV	voice	no	1	
+4841	JA_SE_CV_DRG_SET_ROPE	CV	voice	no	1	
+48B1	JA_SE_CV_FM_DAMAGE	CV	voice	no	1	
+48B2	JA_SE_CV_FM_DIE	CV	voice	no	1	
+4925	JA_SE_CV_G_SHIP_LAUGH	CV	voice	no	1	d_a_tag_ghostship.cpp:daTag_Gship_c::modeClearEvent
+4926	JA_SE_CV_G_SHIP_SCREAM	CV	voice	no	1	d_a_tag_ghostship.cpp:daTag_Gship_c::modeClearEvent
+48E9	JA_SE_CV_HU_FLY_AWAY	CV	voice	no	1	d_a_npc_hr_demo.cpp:daNpc_Hr_c::demoInitCom
+4843	JA_SE_CV_JI_ATTACK	CV	voice	no	1	
+4833	JA_SE_CV_JI_DEFENCE	CV	voice	no	1	
+4932	JA_SE_CV_JI_FUTTOBI	CV	voice	no	1	
+4805	JA_SE_CV_KAMOME	CV	voice	no	1	d_a_npc_kamome.cpp:daNpc_kam_c::waitPlayerAction,d_a_npc_kamome.cpp:daNpc_kam_c::damagePlayerAction
+481D	JA_SE_CV_KI_ATTACK	CV	voice	no	1	
+481E	JA_SE_CV_KI_DAMAGE	CV	voice	no	1	
+481C	JA_SE_CV_KI_WAKEUP	CV	voice	no	1	
+486D	JA_SE_CV_KS_ATTACK	CV	voice	no	1	
+486F	JA_SE_CV_KS_BLOW	CV	voice	no	1	
+486E	JA_SE_CV_KS_DAMAGE	CV	voice	no	1	
+48A9	JA_SE_CV_MD_CRASH	CV	voice	no	1	
+48AA	JA_SE_CV_MD_DAMAGE	CV	voice	no	1	
+4920	JA_SE_CV_MD_FLY_END	CV	voice	no	1	
+491F	JA_SE_CV_MD_FLY_WITH_LINK	CV	voice	no	1	
+48A7	JA_SE_CV_MD_LANDING	CV	voice	no	1	
+491E	JA_SE_CV_MD_LEFT_ALONE	CV	voice	no	1	
+48A5	JA_SE_CV_MD_LIFT_UP	CV	voice	no	1	
+48A6	JA_SE_CV_MD_THROW	CV	voice	no	1	
+4832	JA_SE_CV_MO_ALERT	CV	voice	no	1	
+4809	JA_SE_CV_MO_DAMAGE	CV	voice	no	1	
+480A	JA_SE_CV_MO_DAMAGE_HIP	CV	voice	no	1	
+480E	JA_SE_CV_MO_FAINTED	CV	voice	no	1	
+480F	JA_SE_CV_MO_FIND_ENEMY	CV	voice	no	1	
+4811	JA_SE_CV_MO_FIND_LANCE	CV	voice	no	1	
+480D	JA_SE_CV_MO_JAB	CV	voice	no	1	
+4810	JA_SE_CV_MO_LOSE_LANCE	CV	voice	no	1	
+4812	JA_SE_CV_MO_SEARCH	CV	voice	no	1	
+4900	JA_SE_CV_MO_STOLEN	CV	voice	no	1	
+4923	JA_SE_CV_M_NZ_TALK_IN	CV	voice	no	1	
+4924	JA_SE_CV_M_NZ_TALK_OUT	CV	voice	no	1	
+4899	JA_SE_CV_NK_GRAB	CV	voice	no	1	
+489A	JA_SE_CV_NK_JUMP_DOWN	CV	voice	no	1	
+4898	JA_SE_CV_NK_JUMP_UP	CV	voice	no	1	
+489B	JA_SE_CV_NK_LANDING	CV	voice	no	1	
+48A4	JA_SE_CV_NZ_LAUGH	CV	voice	no	1	
+4823	JA_SE_CV_PG_CARRY	CV	voice	no	1	
+4822	JA_SE_CV_PG_CATCH	CV	voice	no	1	
+4944	JA_SE_CV_PG_DISAPPEAR	CV	voice	no	1	
+493D	JA_SE_CV_PG_EBALL_FIRE_L	CV	voice	no	1	
+493C	JA_SE_CV_PG_EBALL_FIRE_S	CV	voice	no	1	
+4918	JA_SE_CV_PG_L_CARRY	CV	voice	no	1	
+4917	JA_SE_CV_PG_L_CATCH	CV	voice	no	1	
+4915	JA_SE_CV_PG_L_NORMAL	CV	voice	no	1	
+4916	JA_SE_CV_PG_L_TURN	CV	voice	no	1	
+4820	JA_SE_CV_PG_NORMAL	CV	voice	no	1	
+4821	JA_SE_CV_PG_TURN	CV	voice	no	1	
+48F7	JA_SE_CV_PT_ATTACK	CV	voice	no	1	
+48F9	JA_SE_CV_PT_DAMAGE	CV	voice	no	1	
+48FA	JA_SE_CV_PT_DIE	CV	voice	no	1	
+48F8	JA_SE_CV_PT_JUMP	CV	voice	no	1	
+48FB	JA_SE_CV_PT_KOKE	CV	voice	no	1	
+48FC	JA_SE_CV_PT_KOKE2	CV	voice	no	1	
+48FD	JA_SE_CV_PW_CURSE_IN	CV	voice	no	1	
+48F6	JA_SE_CV_PW_DIE	CV	voice	no	1	
+48F1	JA_SE_CV_PW_RUN	CV	voice	no	1	
+48EA	JA_SE_CV_RC_DAMAGE	CV	voice	no	1	d_a_npc_hr.cpp:daNpc_Hr_c::to_rt_hit,d_a_npc_hr.cpp:daNpc_Hr_c::to_rt_tact
+48EE	JA_SE_CV_RC_ENTER	CV	voice	no	1	d_a_npc_hr_demo.cpp:daNpc_Hr_c::rt_hide,d_a_npc_hr_demo.cpp:daNpc_Hr_c::rt_angry,d_a_npc_hr_demo.cpp:daNpc_Hr_c::rt_hit0
+48ED	JA_SE_CV_RC_FLY_AWAY	CV	voice	no	1	d_a_npc_hr_demo.cpp:daNpc_Hr_c::demoInitCom
+48EB	JA_SE_CV_RC_MODAE_1	CV	voice	no	1	d_a_npc_hr.cpp:daNpc_Hr_c::to_rt_hit
+48EC	JA_SE_CV_RC_MODAE_2	CV	voice	no	1	d_a_npc_hr.cpp:daNpc_Hr_c::to_rt_tact
+48D4	JA_SE_CV_RD_DAMAGE	CV	voice	no	1	
+48D5	JA_SE_CV_RD_DIE	CV	voice	no	1	
+48D3	JA_SE_CV_RD_SCREAM	CV	voice	no	1	
+4991	JA_SE_CV_SO_DAMAGE	CV	voice	no	1	
+4901	JA_SE_CV_TT_DANCE_1	CV	voice	no	1	
+4902	JA_SE_CV_TT_DANCE_2	CV	voice	no	1	
+48A1	JA_SE_CV_TT_DANCE_FIN	CV	voice	no	1	
+48DA	JA_SE_CV_WZ_ATTACK	CV	voice	no	1	
+48D6	JA_SE_CV_WZ_LAUGH	CV	voice	no	1	
+48D8	JA_SE_CV_WZ_NO_DAMAGE	CV	voice	no	1	
+495E	JA_SE_CV_ZL_DRAW_BOW	CV	voice	no	1	
+4960	JA_SE_CV_ZL_GN_DAMAGE	CV	voice	no	1	
+495F	JA_SE_CV_ZL_SHOOT_BOW	CV	voice	no	1	
+08B0	JA_SE_LETTER_GAME_CURSOR	LETTER	voice	no	0	d_a_npc_bmsw.cpp:daNpc_Bmsw_c::shiwake_game_action
+69A5	JA_SE_LETTER_GAME_NEW	LETTER	voice	no	0	d_a_npc_bmsw.cpp:SwMail_c::AppearInit
+08B1	JA_SE_LETTER_GAME_OK	LETTER	voice	no	0	d_a_npc_bmsw.cpp:daNpc_Bmsw_c::shiwake_game_action
+08AF	JA_SE_LETTER_GAME_TIMER_0	LETTER	voice	no	0	d_a_npc_bmsw.cpp:daNpc_Bmsw_c::shiwake_game_action
+69A6	JA_SE_LETTER_IN_BOX	LETTER	voice	no	0	d_a_npc_bmsw.cpp:SwMail_c::Throw,d_a_npc_btsw.cpp:SwMail2_c::Throw
+1800	JA_SE_LK_V_01_01	LK	voice	no	0	
+188B	JA_SE_LK_V_GN_LAST_ATTACK	LK	voice	no	0	
+1059	JA_SE_LK_V_KAITEN_S	LK	voice	no	0	d_a_player_main_08.cpp:daPy_lk_c::procCutRoll_init,d_a_player_main_08.cpp:daPy_lk_c::procCutRoll
+188A	JA_SE_LK_V_TURN_INTO_GN	LK	voice	no	0	
+0806	JA_SE_READ_RIDDLE_1	READ	voice	no	1	d_a_daiocta.cpp:daDaiocta_c::modeDelete,d_a_kokiie.cpp:demo_camera,d_a_kui.cpp:demo_camera,d_a_kui.cpp:daKui_Execute,d_a_obj_mkiek.cpp:Act_c::demo_wait,d_a_obj_msdan.cpp:Act_c::Mthd_Execute,d_a_obj_tntrap.cpp:daObjTnTrap_c::demo_end_wait_act_proc,d_a_obj_vfan.cpp:Act_c::Execute,d/d_event_data.cpp:dEvDtStaff_c::specialProcSound
+083D	JA_SE_TALK_CURSOR	TALK	voice	no	0	
+0825	JA_SE_TALK_END	TALK	voice	no	0	
+080B	JA_SE_TALK_NEXT	TALK	voice	no	0	
+080A	JA_SE_TALK_START	TALK	voice	no	0	d_a_player_main_03.cpp:daPy_lk_c::dProcTalk_init
+080D	JA_SE_TALK_WIN_CLOSE	TALK	voice	no	0	
+080C	JA_SE_TALK_WIN_OPEN	TALK	voice	no	0	
