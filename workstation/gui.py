@@ -8,6 +8,8 @@ import argparse
 import json
 import sys
 
+import numpy as np
+
 from PySide6.QtCore import QPointF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout,
@@ -125,6 +127,19 @@ class Main(QMainWindow):
             cb.setChecked(getattr(s, attr))
             cb.toggled.connect(lambda v, a=attr: (setattr(s, a, v), self.e.arm() if a.endswith("pcm") else None))
             form.addRow(cb)
+        eqc = QCheckBox("EQ from LDV (A/B, level-matched)")
+        eqc.setChecked(s.eq)
+        eqc.toggled.connect(lambda v: setattr(s, "eq", v))
+        form.addRow(eqc)
+        eqd = slider(0, 100, int(s.eq_depth * 100), lambda v: None)
+        eqd.setToolTip("0 = off, 100 % = flat velocity (cuts grip rumble band ~24 dB)")
+        eqd.sliderReleased.connect(lambda: (setattr(s, "eq_depth", eqd.value() / 100), self.e.rebuild_eq()))
+        form.addRow("EQ depth % (release = refit)", eqd)
+        eql = QComboBox()
+        eql.addItems(["-18", "-12", "-6", "0"])
+        eql.setCurrentText(str(s.eq_level))
+        eql.currentTextChanged.connect(lambda v: (setattr(s, "eq_level", int(v)), self.e.rebuild_eq()))
+        form.addRow("EQ curve from level (dB)", eql)
         mrow = QHBoxLayout()
         for a in ACTUATORS:
             cb = QCheckBox(a)
@@ -213,7 +228,10 @@ class Main(QMainWindow):
         self.status.setText(
             f"link={sk.link} grip {self.e.grip_rate} Hz sent={self.e.grips.sent} under={self.e.grips.underruns} | "
             f"pad {self.e.pad_rate} Hz sent={self.e.pads.sent} | effects={len(self.e.effects)} "
-            f"voices={len(self.e.voice_log)} err={sk.errors}\n0x44: {st or '-'}")
+            f"voices={len(self.e.voice_log)} err={sk.errors}\n"
+            f"EQ {'on' if self.e.s.eq else 'off'} depth={self.e.s.eq_depth:.0%} makeup "
+            + " ".join(f"{a}={20 * np.log10(g):+.1f}" for a, g in (self.e.eq.gain.items() if self.e.eq else []))
+            + f" | pad clock {self.e.pad_rate_eff:.1f} Hz\n0x44: {st or '-'}")
 
     def closeEvent(self, ev):
         self.e.stop()

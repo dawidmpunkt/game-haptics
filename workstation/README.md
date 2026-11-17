@@ -27,6 +27,7 @@ toolbox run -c haptics python3 -m pytest -q
 | `engine.py` | mixer, paced streams (grips 0x88, pads 0x89/0x87), fw voices, A/B toggles |
 | `effects.py` | generators: tone, noise, grains, swell, engine, pulses, sweep. JSON presets |
 | `spatial.py` | (x, y) → 4 gains, keyframe paths |
+| `eq.py` | LDV EQ: PEQ fit, level-matched chain, pad clock resampler |
 | `gui.py` | 4-actuator field, drag position, drive slider, preset editor |
 | `measure.py` | hardware tests |
 | `presets/` | effect catalog |
@@ -35,8 +36,14 @@ toolbox run -c haptics python3 -m pytest -q
 - x: −1 L … +1 R. y: 0 palm (grip) … 1 thumb (pad).
 - param `["drive", lo, hi]` = live game state (rain, RPM, charge).
 - layer `voice` = firmware click/pulse/tone/sweep, layered on PCM.
-- links: usb grips 8k/pads 4k µ-law · puck 4k/2k · bt 4k/no pad PCM.
+- links: usb grips 8k/pads 4k µ-law · puck 4k/2k · bt 1k/no pad PCM.
+- **pad clock ×0.9766** (LDV): pad PCM paced + resampled at 3906 Hz, pad tone freqs sent ÷0.9766.
+- **EQ** (`measurements/ldv/LDV_EQ.md`): 8 peaking filters per actuator fitted to the cut-only LDV curve.
+  - depth 0–100 % (default 50). 100 % = flat velocity = grip rumble band −24 dB. Not a feel target.
+  - makeup = −mean EQ over flat band (signal level, not felt level → A/B match is rough).
+  - fw tones/sweeps: gain from the fw curve at the tone frequency.
+- grip content: 35–95 Hz body. pad content ≥ 140 Hz (below = harmonics only).
 
 ## Not yet verified on hardware
-pad PCM path, 0x89 target enum, latency, Steam coexistence, trigger binding, BT rate (default 1 kHz).
+pad PCM path (now 3906/s pacing), 0x89 target enum, EQ by feel, latency, Steam coexistence, trigger binding, BT rate (default 1 kHz).
 Flags if first run fails: `--grip-rate`, `--pad-rate`, `--pad64`, `--dev`.

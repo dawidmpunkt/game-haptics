@@ -35,6 +35,9 @@ File: `eq_curves.json` (all actuators, modes, levels), CSV per actuator/mode for
 - flat velocity: right for *sound* through the actuators, and as the physical reference.
 - haptics: needs a perceptual target (threshold curve, e.g. Morioka & Griffin hand-held handles, Verrillo). **TODO, not sourced yet.** Until then: EQ depth 0–100 %.
 
+## In the workstation
+`workstation/eq.py`: 8 peaking biquads per actuator fitted to `eq_db` (RMS error < 1 dB in band), depth 0–100 % (default 50), makeup gain, pad clock resampler. See `workstation/README.md`.
+
 ## Distortion
 ![THD](thd.png)
 

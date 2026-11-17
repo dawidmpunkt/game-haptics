@@ -3,6 +3,7 @@
 One loop thread:
   render 10 ms blocks ahead (queue_ms) → per-actuator FIFOs
   send paced packets: grips 0x88 (both), pads 0x89 per pad
+  per-actuator EQ from LDV (eq.py), pads resampled to the real pad clock (rate × PAD_CLOCK)
   dispatch voice layers as parametric reports (0x82/0x81/0x83/0x84)
   re-arm streams every 3 s
 """
@@ -17,6 +18,7 @@ import numpy as np
 
 from . import dsp, sc2026 as sc
 from .effects import SR, EffectInst, decimate_pad
+from .eq import Curves, EqChain, FracResampler
 from .sc2026 import ACTUATORS, GL, GR, PL, PR
 
 BLOCK = 80  # 10 ms @ 8 kHz
@@ -40,6 +42,9 @@ class Settings:
     pad_report: str = "0x89"     # or "0x87" (to test)
     pos_override: tuple | None = None  # GUI puck (x, y)
     limiter_drive: float = 1.5
+    eq: bool = True              # A/B: LDV EQ (level-matched)
+    eq_depth: float = 0.5        # 0..1 of the flat-velocity curve (1 = flat velocity, kills grip rumble band)
+    eq_level: int = -12          # which measured level's curve (grip resonance shifts with level)
 
 
 class Stream:
@@ -75,7 +80,13 @@ class HapticEngine:
         self.grip_fmt = sc.fmt(sc.ENC_ULAW, self.grip_rate)
         self.pad_fmt = sc.fmt(sc.ENC_ULAW, self.pad_rate) if self.pad_rate else None
         self.grips = Stream((GL, GR), self.grip_rate, 31)
-        self.pads = Stream((PL, PR), self.pad_rate or 1, 61 if self.s.pad_report == "0x89" else 62)
+        # pads consume rate × PAD_CLOCK (≈ 3906/s at "4 kHz") → pace and resample to that
+        self.pad_rate_eff = self.pad_rate * sc.PAD_CLOCK
+        self.pads = Stream((PL, PR), self.pad_rate_eff or 1, 61 if self.s.pad_report == "0x89" else 62)
+        self.pad_rs = {a: FracResampler(SR, self.pad_rate_eff) for a in (PL, PR)} if self.pad_rate else {}
+        self.curves = Curves()
+        self.eq: EqChain | None = None
+        self.rebuild_eq()
         self.effects: list[EffectInst] = []
         self.lock = threading.Lock()
         self.levels = {a: 0.0 for a in ACTUATORS}
@@ -90,6 +101,10 @@ class HapticEngine:
         self.last_arm = 0.0
 
     # --- control ----------------------------------------------------------------
+    def rebuild_eq(self):
+        """Call after changing eq_depth / eq_level (fits PEQ, ~0.2 s)."""
+        self.eq = EqChain(self.curves, SR, self.s.eq_level, self.s.eq_depth)
+
     def play(self, preset: dict, seed=None) -> EffectInst:
         e = EffectInst(preset, seed, self.s.pos_override)
         with self.lock:
@@ -157,8 +172,12 @@ class HapticEngine:
         with self.lock:
             self.effects = [e for e in self.effects if not e.finished]
         m = dsp.db(s.master_db)
+        eq = self.eq if s.eq else None
         for a in ACTUATORS:
-            x = dsp.soft_clip(mix[a] * m, s.limiter_drive) if s.mask[a] else np.zeros(BLOCK)
+            x = mix[a] * m
+            if eq is not None:
+                x = eq(a, x)
+            x = dsp.soft_clip(x, s.limiter_drive) if s.mask[a] else np.zeros(BLOCK)
             self.levels[a] = 0.8 * self.levels[a] + 0.2 * float(np.sqrt(np.mean(x * x)))
             if self.record:
                 self.rec[a].append(x)
@@ -167,7 +186,7 @@ class HapticEngine:
                     x = decimate_pad(x, SR // self.grip_rate)
                 self.grips.push(a, x)
             elif self.pad_rate:
-                self.pads.push(a, decimate_pad(x, SR // self.pad_rate))
+                self.pads.push(a, self.pad_rs[a](x))
 
     def voice_reports(self, kind, g, gdb, spec) -> list[bytes]:
         """Map a voice + spatial gains to parametric reports. Actuators with
@@ -176,6 +195,9 @@ class HapticEngine:
         reps = []
         for a in act:
             lvl = gdb + 20 * np.log10(max(g[a], 1e-3) / 0.7071)
+            if self.s.eq and kind in ("tone", "sweep"):
+                f = spec.get("freq", 170) if kind == "tone" else np.sqrt(spec.get("f0", 400) * spec.get("f1", 120))
+                lvl += self.curves.fw_db(a, f, self.s.eq_level, self.s.eq_depth)
             if kind in ("click", "strong"):
                 if a in (PL, PR):
                     reps.append(sc.rpt_command(a, sc.CMD_STRONG if kind == "strong" else sc.CMD_CLICK, lvl))

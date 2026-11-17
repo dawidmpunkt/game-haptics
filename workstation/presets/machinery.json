@@ -23,7 +23,7 @@
   {
    "gen": "tone",
    "p": {
-    "freq": 120,
+    "freq": 80,
     "am_hz": 3,
     "am_depth": 0.6
    },

@@ -98,13 +98,14 @@ def _push(l, r, i):
 
 def cmd_padpcm(sink):
     rate = 4000 if sink.link == "usb" else 2000
+    eff = rate * sc.PAD_CLOCK  # real pad clock (LDV): pace + synthesize at this rate
     for rep in ("0x89", "0x87"):
         for tgt in (PL, PR):
             sink.write(sc.rpt_stream_cfg(tgt, True, sc.fmt(sc.ENC_ULAW, rate)))
             time.sleep(0.05)
-            data = tone_ulaw(200, rate, 1.0)
+            data = tone_ulaw(200, eff, 1.0)
             fn = (lambda c, t=tgt: sc.rpt_push_partial(t, c)) if rep == "0x89" else (lambda c, t=tgt: sc.rpt_push_full(t, c))
-            stream(sink, fn, data, 61 if rep == "0x89" else 62, rate)
+            stream(sink, fn, data, 61 if rep == "0x89" else 62, eff)
             a = ask(f"{rep} → {tgt}: felt? [pl/pr/none/other]")
             log("padpcm", report=rep, target=tgt, felt=a, rate=rate,
                 status={k: sorted(v) for k, v in sink.status.items()})

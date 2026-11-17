@@ -10,3 +10,8 @@ No third-party code. µ-law = own implementation of ITU-T G.711.
 - PadForge docs: report 0x83 layout, tone stop (gain 0x80)
 - SDL (zlib): report IDs 0x80–0x85
 - own firmware RE (`~/Documents/Projects/Steam Controller/analysis`)
+- own LDV measurements (`~/Documents/Projects/Haptictest/`, Polytec; FFT via own Vibrometry-Analysis-Tools)
+
+## DSP (formulas / ideas, no code copied)
+- R. Bristow-Johnson, "Audio EQ Cookbook": peaking + band-pass biquad formulas
+- AutoEq (jaakkopasanen, MIT): idea of fitting PEQ filters to a target curve. Own greedy implementation

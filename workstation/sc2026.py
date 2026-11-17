@@ -20,6 +20,15 @@ GL, GR, PL, PR = "grip_l", "grip_r", "pad_l", "pad_r"
 ACTUATORS = (GL, GR, PL, PR)
 GRIPS, PADS = (GL, GR), (PL, PR)
 
+# Pad clock runs ×0.9765625 (≈ 3906.25 Hz instead of 4000; 1 MHz/256). LDV 2026-10: PCM and
+# fw tones on the pads play 2.34 % low; grips exact. → pace pad PCM at rate*PAD_CLOCK,
+# request pad tone frequencies ÷ PAD_CLOCK. See measurements/ldv/LDV_EQ.md.
+PAD_CLOCK = 0.9765625
+
+
+def _pad_f(side: str, f: float) -> int:
+    return int(round(f / PAD_CLOCK)) if side in (PL, PR, "pads") else int(f)
+
 # --- the four orderings (RESEARCH.md §7) -----------------------------------
 # 0x83 / 0x84 / 0x85 "side"
 SIDE_TONE = {PL: 0, PR: 1, "pads": 2, GL: 3, GR: 4, "grips": 5}
@@ -61,7 +70,7 @@ def rpt_command(side: str, cmd: int, gain_db: float = 0) -> bytes:
 def rpt_tone(side: str, freq: int, dur_ms: int, gain_db: float = 0,
              lfo_hz: int = 0, lfo_depth: int = 0) -> bytes:
     return struct.pack("<BBbHHHB", 0x83, SIDE_TONE[side], _g(gain_db),
-                       int(freq), int(dur_ms), int(lfo_hz), int(lfo_depth))
+                       _pad_f(side, freq), int(dur_ms), int(lfo_hz), int(lfo_depth))
 
 
 def rpt_tone_stop(side: str) -> bytes:
@@ -70,7 +79,8 @@ def rpt_tone_stop(side: str) -> bytes:
 
 
 def rpt_sweep(side: str, dur_ms: int, f0: int, f1: int, gain_db: float = 0) -> bytes:
-    return struct.pack("<BBbHHH", 0x84, SIDE_TONE[side], _g(gain_db), dur_ms, f0, f1)
+    return struct.pack("<BBbHHH", 0x84, SIDE_TONE[side], _g(gain_db), int(dur_ms),
+                       _pad_f(side, f0), _pad_f(side, f1))
 
 
 def rpt_script(side: str, script_id: int, gain_db: float = 0) -> bytes:
