@@ -3,7 +3,8 @@
 Scope: get events + their data out of the game. Effects, voice slots, output to the controller → other chat.
 Status 2026-11-17: **S1 done** (`catalog/`): 897 SE ids, 589 SE call sites (63 % id resolved), 45 vib call sites, 76 vib patterns (CS/MS/CQ/MQ). 
 **S2 phase A done** (2026-11-17): `wwhd-recomp-mods` branch `haptics-events` (local, not pushed), `WWHD_HAPTIC_LOG=<path>` → TSV; `catalog/import_log.py <tsv> <run>` → `event`, view `v_se`. Smoke run (title screen, 100 s): 4262 events, 0 duplicates, 96 % named. Loops (seStartLevel) arrive every step via wrapper `025E1A40` → core: no extra hook needed. Build: toolbox `fedora-toolbox-42`, GEN_DIR = main `build/gen`. 
-**S2 phase B done** (2026-11-17): `tools/recomp/hooks_haptics.txt` (StartShock, StartQuake, StartQuakeCustom, StopQuake, mDoAud_seDeleteObject), views `v_vib`, `v_se_stop`. Needs recomp → worktree `build/gen`. Smoke (title, 150 s): stable; seDeleteObject = bursts at scene change (~400/step), not per frame. Rumble not triggered on title screen → verify in S3. Next: S3 recordings with you playing.
+**S2 phase B done** (2026-11-17): `tools/recomp/hooks_haptics.txt` (StartShock, StartQuake, StartQuakeCustom, StopQuake, mDoAud_seDeleteObject), views `v_vib`, `v_se_stop`. Needs recomp → worktree `build/gen`. Smoke (title, 150 s): stable; seDeleteObject = bursts at scene change (~400/step), not per frame. Rumble not triggered on title screen → verify in S3. 
+**S3 done statically** (2026-11-17, no play-through needed): `catalog/EVENTS.md`, `event_table.tsv` (897 ids → 34 classes, 275 yes / 200 maybe / 422 no, body/world), `vib_table.tsv` (45 rumble sites). Next: camera direction in log + live output (one build).
 
 ## Prior work (searched 2026-11-15, don't redo)
 - No haptics mod for WW or any Wii U/Wii/GC/N64/Switch game. Nexus/GameBanana/bHaptics: nothing.
