@@ -10,7 +10,7 @@
   ... measure probe        # patched fw (right-pad push selector 4)?
   ... measure reboot       # [0x01 0x95]: clears stream configs that survive a stop
   ... measure stop
-Results append to measure_log.jsonl.
+Results append to measure_log.jsonl. Prompts only with --ask (mapping is known: RESEARCH.md §7/§11).
 """
 from __future__ import annotations
 
@@ -33,7 +33,14 @@ def log(kind, **kw):
         f.write(json.dumps(kw) + "\n")
 
 
+ASK = False  # --ask: prompt for what was felt. Default: play + print only, felt = null
+
+
 def ask(q):
+    if not ASK:
+        print("▶", q.split("?")[0].split(":")[0])
+        time.sleep(0.5)  # gap so items stay apart by feel
+        return None
     try:
         return input(q + " ").strip()
     except EOFError:
@@ -181,7 +188,10 @@ def main(argv=None):
     ap.add_argument("cmd", choices=["list", "probe", "reboot", "map", "sweep", "grippcm", "padpcm", "layer", "latency", "stop"])
     ap.add_argument("--dev")
     ap.add_argument("--pad64", action="store_true")
+    ap.add_argument("--ask", action="store_true", help="prompt for what was felt (default: play only)")
     a = ap.parse_args(argv)
+    global ASK
+    ASK = a.ask
     if a.cmd == "list":
         return cmd_list(a)
     sink = sc.open_sink(a.dev, pad64=a.pad64)

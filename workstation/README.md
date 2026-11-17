@@ -18,7 +18,7 @@ toolbox run -c haptics python3 -m pytest -q
 ```
 
 ## Hardware test order (`measure`)
-`list` → `map` → `sweep` → `grippcm` → `padpcm` → `layer` → `latency`. Answers → `measure_log.jsonl`.
+`list` → `probe` → `sweep` → `grippcm` → `padpcm` → `layer` → `latency`. Play only; `--ask` = prompt for what was felt (`layer`, `latency` need it). `map` confirmed 2026-11-17 (all 6 `0x83` codes). Log → `measure_log.jsonl`.
 
 ## Parts
 | File | What |
