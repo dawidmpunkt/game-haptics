@@ -1,7 +1,8 @@
 # Wind Waker HD – game-event tap (plan)
 
 Scope: get events + their data out of the game. Effects, voice slots, output to the controller → other chat.
-Status 2026-11-17: **S1 done** (`catalog/`): 897 SE ids, 589 SE call sites (63 % id resolved), 45 vib call sites, 76 vib patterns (CS/MS/CQ/MQ). Next: S2 (waiting for go).
+Status 2026-11-17: **S1 done** (`catalog/`): 897 SE ids, 589 SE call sites (63 % id resolved), 45 vib call sites, 76 vib patterns (CS/MS/CQ/MQ). 
+**S2 phase A done** (2026-11-17): `wwhd-recomp-mods` branch `haptics-events` (local, not pushed), `WWHD_HAPTIC_LOG=<path>` → TSV; `catalog/import_log.py <tsv> <run>` → `event`, view `v_se`. Smoke run (title screen, 100 s): 4262 events, 0 duplicates, 96 % named. Loops (seStartLevel) arrive every step via wrapper `025E1A40` → core: no extra hook needed. Build: toolbox `fedora-toolbox-42`, GEN_DIR = main `build/gen`. Next: S2 phase B (StartShock/StartQuake/seDeleteObject hooks, needs recomp).
 
 ## Prior work (searched 2026-11-15, don't redo)
 - No haptics mod for WW or any Wii U/Wii/GC/N64/Switch game. Nexus/GameBanana/bHaptics: nothing.
