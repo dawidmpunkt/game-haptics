@@ -39,6 +39,7 @@ For each: research first (waveform shape, state of research, other implementatio
 ## 3. Platforms
 - [ ] Steam Controller 2026 (first)
 - [ ] **Quest 3**: standalone runtime, SC via BT/Puck → e.g. Zelda Wind Waker with haptics
+  - note (sc-quest3, 2026-11-17): their app is read-only (report `0x45`) and releases BLE during games; in WW, SDL owns the link → Quest haptics via SDL rumble / the game. See `~/Documents/Projects/sc-quest3/INPUT.md`
 - [ ] Steam Deck
 - [ ] DualSense (reference / comparison)
 
