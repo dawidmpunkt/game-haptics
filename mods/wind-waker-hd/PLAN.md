@@ -13,7 +13,8 @@ Scope: get events + their data out of the game. Effects, voice slots, output to 
 | Event model | done | `EVENT_CHAIN.md` |
 | Hook L (Link actions) | done (title smoke, file + UDP) | `commonProcInit` canonical `023DFDD8` (EU `023DFDDC`) → kind 30 `proc`/`prev`/pos; names + groups `catalog/link_procs.py` → `link_proc.tsv` (218 ids, 18 groups); view `v_link_action` (duration = until next change); listener prints `LINK <group> <name>` |
 | Camera tap fix | done | `hook_025E1B44` stores the private listener copies (`kFixInterpEye/Mtx`) after the swap = what the sound engine reads (hint from VR session) |
-| **Next: ladder capture** | waits for user "go" | one save, ladder nearby: walk, roll, ladder → check `v_link_action` |
+| Ladder capture (run `ladder2`) | done | `LADDER_DOWN_START` / `LADDER_UP_END` on/off; **`LADDER_MOVE` once per rung** (~37.5 units, ~0.55 s) → rung rhythm comes from hook L alone, y gives up/down. New Link actor after loading = first `prev` 0 again. No rolls captured yet |
+| Seen in that run | open | after loading, logic ran ~14.5 steps/s at 29 swaps/s (title: ~29 steps/s) → half speed? not caused by the tap (check: same run without `WWHD_HAPTIC_*`); `DEMO_TOOL` 165 s after loading (menu?) |
 | Then | todo | collision hook (C) → animation sounds + actor/size (A) → damage reaction (D), boat (B), environment (K) |
 | Later | todo | `EVENTS.md` v2 (per event: hook address + data field), enemy `CV_` roars → yes, stairs (derived), rumble verified in real play, Windows UDP (Winsock), Quest |
 
