@@ -23,6 +23,27 @@ Values: velocity peak of the fundamental, vector sum |Z,Y,X|, dB re 1 mm/s.
 → Grip = rumble body 35–95 Hz. Pad = narrow resonator ~140–420 Hz.
 → Pad clock 3906 Hz ⇒ host must pace pad PCM at 3906/s, not 4000/s. Likely cause of the pad PCM overruns.
 
+## Units: how to state intensity
+Two parts: **command** (what we send) + **output** (what the surface does). Not "re max fw gain": +24 dB is unmeasured, fw 0 dB already = PCM full scale, output depends strongly on f.
+
+| Layer | Unit | Note |
+|---|---|---|
+| Command, PCM | **dBFS**, sine peak re full scale | |
+| Command, fw tone `0x83` | **dB re fw 0 dB** (int8 −23…+24) | fw 0 dB = PCM 0 dBFS (≤ 0.1 dB). Measured −18…0 only |
+| Output | **velocity mm/s peak** (LDV), \|Z,Y,X\| | `vel_mm_s_*` |
+| | **displacement µm peak** = v / 2πf | `disp_um_*`. Perception papers (Verrillo: dB re 1 µm) |
+| | **acceleration m/s² peak** = v · 2πf | `acc_m_s2_*`. ISO 5349 (hand-arm), rms + weighting there |
+| Perceived | **dB SL** = dB above detection threshold at f | needs threshold curve (TODO) |
+
+Unloaded (no hand). A thumb/palm damps a lot, pad most.
+
+| Example (0 dB) | f | Velocity | Displacement | Acceleration |
+|---|---|---|---|---|
+| SC pad (fw tone) | 263 Hz | 333 mm/s | 202 µm | 549 m/s² (~56 g) |
+| SC grip (PCM) | 71 Hz | 123 mm/s | 275 µm | 55 m/s² (~5.6 g) |
+
+Full statement: *"fw gain −12 dB, 263 Hz → 113 mm/s peak (Y), unloaded"* (+ later: *≈ X dB SL*).
+
 ## EQ curve
 File: `eq_curves.json` (all actuators, modes, levels), CSV per actuator/mode for own plots.
 

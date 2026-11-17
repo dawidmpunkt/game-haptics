@@ -234,11 +234,17 @@ def main():
             with open(OUT / f"{act}_{mode}.csv", "w", newline="") as fh:
                 w = csv.writer(fh)
                 w.writerow(["f_hz"] + [f"resp_db_{l}" for l in R["levels"]] + [f"eq_db_{l}" for l in R["levels"]]
-                           + [f"{a}_mm_s_{l}" for a in AXES for l in R["levels"]])
+                           + [f"{a}_mm_s_{l}" for a in AXES for l in R["levels"]]
+                           + [f"vel_mm_s_{l}" for l in R["levels"]] + [f"disp_um_{l}" for l in R["levels"]]
+                           + [f"acc_m_s2_{l}" for l in R["levels"]])
                 for i in range(len(f)):
                     w.writerow([f[i]] + [e["levels"][str(l)]["resp_db"][i] for l in R["levels"]]
                                + [e["levels"][str(l)]["eq_db"][i] for l in R["levels"]]
-                               + [R["axes"][a][l][i] for a in AXES for l in R["levels"]])
+                               + [R["axes"][a][l][i] for a in AXES for l in R["levels"]]
+                               + [round(float(R["total"][l][i]), 4) for l in R["levels"]]
+                               # sine: disp = v / 2πf, acc = v · 2πf (peak values, |Z,Y,X|)
+                               + [round(float(R["total"][l][i] / (2 * np.pi * f[i]) * 1000), 3) for l in R["levels"]]
+                               + [round(float(R["total"][l][i] * 2 * np.pi * f[i] / 1000), 3) for l in R["levels"]])
             with open(OUT / f"{act}_{mode}_thd.csv", "w", newline="") as fh:
                 w = csv.writer(fh)
                 w.writerow(["f_hz"] + [f"thd_pct_{l}" for l in R["levels"]] + ["onset_level"])
