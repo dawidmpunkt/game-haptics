@@ -8,13 +8,14 @@ Game side: WWHD_HAPTIC_UDP=127.0.0.1:47800 (wwhd-recomp-mods branch haptics-even
 Don't run while another tool writes to the controller (e.g. `measure padpcm`). Steam may send its own haptics.
 
 Event -> key (first match in bridge_map.tsv):
-  kind 0 sound      snd:<class>            class/spatial from catalog/event_table.tsv (decomp, static)
+  kind 0 sound      snd:<NAME>, snd:<class> name/class/spatial from catalog/event_table.tsv (decomp, static)
   kind 30 action    act:<NAME>, act:<group> catalog/link_proc.tsv (decomp, static)
   kind 10/11/12     vib:shock / vib:quake / vib:quake_custom; kind 13 releases the quakes
 Own ideas: a looping sound is re-sent every game step -> it triggers once (hold: kept alive until the
 re-sends stop); the same preset within --dedupe-ms plays once (a landing gives an action + a sound);
 world sounds use the camera-relative direction for left/right, everything else is centred.
-Volume: seStart's vol is 1.0 for all sounds (no distance) -> only the --max-dist cutoff for now. Own code.
+Volume: seStart's vol is 1.0 for all sounds -> gain from the distance instead (curve by the SC session).
+A Link action's held effect (spin charge, pushing) ends with the next action. Preset "-" = no effect. Own code.
 """
 import argparse, csv, json, math, socket, sys, time
 from pathlib import Path
@@ -30,7 +31,7 @@ def load_tables(catalog=CATALOG):
     sounds, procs = {}, {}
     with (catalog / "event_table.tsv").open() as f:
         for r in csv.DictReader(f, delimiter="\t"):
-            sounds[int(r["hex"], 16)] = (r["class"], r["haptic"], r["spatial"] == "1")
+            sounds[int(r["hex"], 16)] = (r["class"], r["haptic"], r["spatial"] == "1", r["name"])
     with (catalog / "link_proc.tsv").open() as f:
         for r in csv.DictReader(f, delimiter="\t"):
             procs[int(r["id"])] = (r["name"], r["group"])
@@ -47,7 +48,8 @@ def load_map(path=HERE / "bridge_map.tsv"):
 
 class Router:
     """Pure event logic: route(ev, now) / tick(now) -> actions
-    ("play", tag, row, pos) with pos (x, y): x from the camera direction (world sounds) else 0, y from the map;
+    ("play", tag, row, pos, gain) with pos (x, y): x from the camera direction (world sounds) else 0, y from
+    the map; gain from the distance (world sounds) else 1;
     ("release", tag)."""
 
     def __init__(self, sounds, procs, mapping, max_dist=3000.0, dedupe_ms=60.0, hold_gap_s=0.3):
@@ -62,7 +64,10 @@ class Router:
         k = ev["kind"]
         if k == 0:
             c = self.sounds.get(ev["id"])
-            return (f"snd:{c[0]}", c[2]) if c else (None, False)
+            if not c:
+                return None, False
+            key = f"snd:{c[3]}" if f"snd:{c[3]}" in self.map else f"snd:{c[0]}"  # one sound before its class
+            return key, c[2]
         if k == 30:
             name, group = self.procs.get(ev["proc"], (None, None))
             for key in (f"act:{name}", f"act:{group}"):
@@ -78,9 +83,13 @@ class Router:
                 del self.holds[tag]
                 out.append(("release", tag))
             return out
+        if ev["kind"] == 30:  # a new Link action ends the held effect of the previous one
+            for tag in [t for t in self.holds if t.startswith("act:")]:
+                del self.holds[tag]
+                out.append(("release", tag))
         key, world = self.key(ev)
         row = self.map.get(key)
-        if not row:
+        if not row or row["preset"] == "-":  # "-" = explicitly no effect
             return out
         tag = key
         if ev["kind"] == 0:
@@ -93,7 +102,7 @@ class Router:
         if row["mode"] == "hold" and tag in self.holds:
             self.holds[tag] = now
             return out
-        pos = (0.0, row["y"])  # body / no direction: centred (presets like hit_left have a fixed side)
+        pos, gain = (0.0, row["y"]), 1.0  # body / no direction: centred (presets like hit_left have a fixed side)
         rel = ev.get("rel")
         if world and rel:
             x, y, z = rel
@@ -102,11 +111,13 @@ class Router:
                 return out
             h = math.hypot(x, z)
             pos = (x / h if h > 50 else 0.0, row["y"])  # at the camera (rain): centred
+            # distance gain: SC session's curve (OpenAL "inverse distance clamped" idea, their numbers)
+            gain = min(1.0, max(0.15, 500.0 / max(d, 500.0)))
         p = row["preset"]
         if now - self.last_play.get(p, -1e9) < self.dedupe_s:
             return out
         self.last_play[p] = now
-        out.append(("play", tag, row, pos))
+        out.append(("play", tag, row, pos, gain))
         if row["mode"] == "hold":
             self.holds[tag] = now
         else:
@@ -138,10 +149,10 @@ def apply(acts, eng, presets, live, verbose=False):
     n = 0
     for act in acts:
         if act[0] == "play":
-            _, tag, row, pos = act
+            _, tag, row, pos, gain = act
             if tag in live:
                 live[tag].release()
-            e = eng.play(presets[row["preset"]])
+            e = eng.play(presets[row["preset"]], gain=gain)
             if pos:
                 e.pos_override = pos
             live[tag] = e
@@ -193,7 +204,7 @@ def main(argv=None):
     sounds, procs = load_tables()
     mapping = load_map(a.map)
     sink, eng, presets = open_engine(a.dev, a.dry)
-    missing = {r["preset"] for r in mapping.values()} - presets.keys()
+    missing = {r["preset"] for r in mapping.values()} - presets.keys() - {"-"}
     if missing:
         sys.exit(f"bridge_map: unknown presets {sorted(missing)}")
     router = Router(sounds, procs, mapping, a.max_dist)

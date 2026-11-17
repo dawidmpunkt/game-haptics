@@ -16,12 +16,17 @@ def router():
 
 
 def sound_id(cls, world=None):
-    return next(i for i, (c, _, w) in SOUNDS.items() if c == cls and (world is None or w == world))
+    return next(i for i, (c, _, w, n) in SOUNDS.items()  # skip sounds with their own row
+                if c == cls and (world is None or w == world) and f"snd:{n}" not in MAP)
 
 
 def proc_id(key):
     what = key.split(":", 1)[1]
-    return next(i for i, (n, g) in PROCS.items() if what in (n, g))
+    return next(i for i, (n, g) in PROCS.items() if n == what or (g == what and f"act:{n}" not in MAP))
+
+
+def by_name(name):
+    return next((i for i, (_, _, _, n) in SOUNDS.items() if n == name), None)
 
 
 def snd(i, step=100, rel=None):
@@ -32,7 +37,7 @@ def test_every_map_key_exists_in_the_decomp_tables():
     for key in MAP:
         kind, what = key.split(":", 1)
         if kind == "snd":
-            assert any(c == what for c, _, _ in SOUNDS.values()), key
+            assert any(what in (c, n) for c, _, _, n in SOUNDS.values()), key
         elif kind == "act":
             assert any(what in (n, g) for n, g in PROCS.values()), key
         else:
@@ -41,10 +46,12 @@ def test_every_map_key_exists_in_the_decomp_tables():
 
 def test_each_mapped_event_plays_its_preset():
     for key, row in MAP.items():
+        if row["preset"] == "-":
+            continue
         r = router()
         kind, _ = key.split(":", 1)
         if kind == "snd":
-            ev = snd(sound_id(key[4:]), rel=[0.0, 0.0, 500.0])
+            ev = snd(by_name(key[4:]) or sound_id(key[4:]), rel=[0.0, 0.0, 500.0])
         elif kind == "act":
             ev = {"kind": 30, "proc": proc_id(key), "prev": 4, "step": 100}
         else:
@@ -79,7 +86,7 @@ def test_loop_resend_plays_once_and_hold_releases_after_gap():
 def test_once_releases_after_hold_s():
     r = router()
     land = next(i for i, (n, _) in PROCS.items() if n == "LAND")
-    (_, tag, row, _), = r.route({"kind": 30, "proc": land, "prev": 4, "step": 1}, 1.0)
+    (_, tag, row, _, _), = r.route({"kind": 30, "proc": land, "prev": 4, "step": 1}, 1.0)
     assert r.tick(1.0 + row["hold_s"] / 2) == []
     assert r.tick(1.0 + row["hold_s"] + 0.01) == [("release", tag)]
 
@@ -105,8 +112,32 @@ def test_direction_and_distance():
 def test_body_events_are_centred():
     r = router()
     dmg = next(i for i, (n, _) in PROCS.items() if n == "DAMAGE")
-    (_, _, row, pos), = r.route({"kind": 30, "proc": dmg, "prev": 4, "step": 1}, 1.0)
+    (_, _, row, pos, _), = r.route({"kind": 30, "proc": dmg, "prev": 4, "step": 1}, 1.0)
     assert row["preset"] == "hit_left" and pos == (0.0, row["y"])
+
+
+def test_single_sound_overrides_its_class():
+    r = router()
+    (_, _, row, _, _), = r.route(snd(by_name("JA_SE_ATM_RAIN_HARD"), rel=[0.0, 0.0, 0.0]), 1.0)
+    assert row["preset"] == "rain_heavy"
+
+
+def test_held_action_ends_with_next_action():
+    r = router()
+    charge, cut = (next(i for i, (n, _) in PROCS.items() if n == x) for x in ("CUT_TURN_CHARGE", "CUT_TURN"))
+    assert r.route({"kind": 30, "proc": charge, "prev": 4, "step": 1}, 1.0)[0][2]["preset"] == "charge_weapon"
+    acts = r.route({"kind": 30, "proc": cut, "prev": charge, "step": 40}, 2.0)
+    assert acts[0] == ("release", "act:CUT_TURN_CHARGE") and acts[1][2]["preset"] == "sword_swing"
+
+
+def test_no_effect_rows_and_distance_gain():
+    r = router()
+    hook = next(i for i, (n, _) in PROCS.items() if n == "HOOKSHOT_SUBJECT")
+    assert r.route({"kind": 30, "proc": hook, "prev": 4, "step": 1}, 1.0) == []
+    step = sound_id("enemy_heavy_step", world=True)
+    near = r.route(snd(step, step=1, rel=[0.0, 0.0, 300.0]), 1.0)[0][4]
+    far = r.route(snd(step, step=10, rel=[0.0, 0.0, 2000.0]), 2.0)[0][4]
+    assert near == 1.0 and abs(far - 0.25) < 1e-9
 
 
 def test_quake_holds_until_stop_quake():
@@ -119,7 +150,7 @@ def test_quake_holds_until_stop_quake():
 def test_apply_with_dry_engine():
     sink, eng, presets = bridge.open_engine(dry=True)
     try:
-        assert {r["preset"] for r in MAP.values()} <= presets.keys()
+        assert {r["preset"] for r in MAP.values()} - {"-"} <= presets.keys()
         r, live = router(), {}
         land = next(i for i, (n, _) in PROCS.items() if n == "LAND")
         step = sound_id("enemy_heavy_step", world=True)
