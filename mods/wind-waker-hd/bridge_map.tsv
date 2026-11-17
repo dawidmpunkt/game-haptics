@@ -1,0 +1,23 @@
+# WWHD event -> workstation preset (first draft for a felt test; effects side owns/edits this).
+# key: snd:<class> (catalog/event_table.tsv), act:<NAME> or act:<group> (catalog/link_proc.tsv), vib:shock|quake|quake_custom
+# mode: once = play, release after hold_s | hold = keep while the event repeats (sound loop, quake until StopQuake)
+# y: grip (0) .. pad (1) for world sounds with a direction; body events use the preset's own path
+# no preset yet: snd:sword_swing, snd:enemy_attack, snd:hookshot_grapple, snd:boat, snd:door_gate, snd:ground_rumble, act:climb_hang, act:swim
+key	preset	mode	y	hold_s
+act:ladder	step_metal	once	0.5	0.10
+act:land	step_gravel	once	0.3	0.10
+act:roll	step_grass	once	0.3	0.10
+act:damage	hit_left	once	0.3	0.15
+act:guard	parry_perfect	once	0.5	0.10
+snd:weapon_hit	hit_left	once	0.3	0.10
+snd:parry_guard	parry_perfect	once	0.5	0.10
+snd:hit_taken	hit_left	once	0.3	0.15
+snd:explosion	explosion	once	0.2	0.30
+snd:break_crash	step_gravel	once	0.3	0.10
+snd:enemy_heavy_step	step_gravel	once	0.0	0.10
+snd:land_fall	step_gravel	once	0.3	0.10
+snd:bow_arrow	bow_release	once	0.5	0.10
+snd:rain_weather	rain_light	hold	1.0	0.00
+vib:shock	parry_perfect	once	0.5	0.10
+vib:quake	explosion	hold	0.2	0.00
+vib:quake_custom	explosion	hold	0.2	0.00

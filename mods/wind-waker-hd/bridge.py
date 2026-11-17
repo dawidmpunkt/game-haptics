@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""WWHD event tap -> Steam Controller (2026): UDP JSON events -> preset -> workstation HapticEngine.
+
+Usage (toolbox `haptics`, numpy needed):
+  bridge.py [--port 47800] [--dry] [--dev /dev/hidrawN] [--map bridge_map.tsv] [--max-dist 3000] [-v]
+  bridge.py --probe [preset]     play one preset, report the controller's acknowledgement, exit
+Game side: WWHD_HAPTIC_UDP=127.0.0.1:47800 (wwhd-recomp-mods branch haptics-events).
+Don't run while another tool writes to the controller (e.g. `measure padpcm`). Steam may send its own haptics.
+
+Event -> key (first match in bridge_map.tsv):
+  kind 0 sound      snd:<class>            class/spatial from catalog/event_table.tsv (decomp, static)
+  kind 30 action    act:<NAME>, act:<group> catalog/link_proc.tsv (decomp, static)
+  kind 10/11/12     vib:shock / vib:quake / vib:quake_custom; kind 13 releases the quakes
+Own ideas: a looping sound is re-sent every game step -> it triggers once (hold: kept alive until the
+re-sends stop); the same preset within --dedupe-ms plays once (a landing gives an action + a sound);
+world sounds use the camera-relative direction for left/right. Own code.
+"""
+import argparse, csv, json, math, socket, sys, time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CATALOG = HERE / "catalog"
+REPO = HERE.parents[1]  # game-haptics root (workstation/)
+
+VIB_KEY = {10: "vib:shock", 11: "vib:quake", 12: "vib:quake_custom"}
+
+
+def load_tables(catalog=CATALOG):
+    sounds, procs = {}, {}
+    with (catalog / "event_table.tsv").open() as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            sounds[int(r["hex"], 16)] = (r["class"], r["haptic"], r["spatial"] == "1")
+    with (catalog / "link_proc.tsv").open() as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            procs[int(r["id"])] = (r["name"], r["group"])
+    return sounds, procs
+
+
+def load_map(path=HERE / "bridge_map.tsv"):
+    m = {}
+    with Path(path).open() as f:
+        for r in csv.DictReader((ln for ln in f if not ln.startswith("#")), delimiter="\t"):
+            m[r["key"]] = {"preset": r["preset"], "mode": r["mode"], "y": float(r["y"]), "hold_s": float(r["hold_s"])}
+    return m
+
+
+class Router:
+    """Pure event logic: route(ev, now) / tick(now) -> actions
+    ("play", tag, row, pos) with pos (x, y) or None (preset's own path), ("release", tag)."""
+
+    def __init__(self, sounds, procs, mapping, max_dist=3000.0, dedupe_ms=60.0, hold_gap_s=0.3):
+        self.sounds, self.procs, self.map = sounds, procs, mapping
+        self.max_dist, self.dedupe_s, self.hold_gap_s = max_dist, dedupe_ms / 1000, hold_gap_s
+        self.last_step = {}     # sound id -> last step seen (loop detection)
+        self.holds = {}         # tag -> last seen (wall time)
+        self.last_play = {}     # preset -> wall time
+        self.timers = []        # (due, tag): releases of one-shot plays
+
+    def key(self, ev):
+        k = ev["kind"]
+        if k == 0:
+            c = self.sounds.get(ev["id"])
+            return (f"snd:{c[0]}", c[2]) if c else (None, False)
+        if k == 30:
+            name, group = self.procs.get(ev["proc"], (None, None))
+            for key in (f"act:{name}", f"act:{group}"):
+                if key in self.map:
+                    return key, False
+            return None, False
+        return VIB_KEY.get(k), False
+
+    def route(self, ev, now):
+        out = []
+        if ev["kind"] == 13:  # StopQuake
+            for tag in [t for t in self.holds if t.startswith("vib:")]:
+                del self.holds[tag]
+                out.append(("release", tag))
+            return out
+        key, world = self.key(ev)
+        row = self.map.get(key)
+        if not row:
+            return out
+        tag = key
+        if ev["kind"] == 0:
+            tag = f"{key}#{ev['id']:X}"
+            prev, self.last_step[ev["id"]] = self.last_step.get(ev["id"]), ev["step"]
+            if prev is not None and 0 <= ev["step"] - prev <= 2:  # loop re-send
+                if tag in self.holds:
+                    self.holds[tag] = now
+                return out
+        if row["mode"] == "hold" and tag in self.holds:
+            self.holds[tag] = now
+            return out
+        pos = None
+        rel = ev.get("rel")
+        if world and rel:
+            x, y, z = rel
+            d = math.sqrt(x * x + y * y + z * z)
+            if d > self.max_dist:
+                return out
+            h = math.hypot(x, z)
+            pos = (x / h if h > 50 else 0.0, row["y"])  # at the camera (rain): centred
+        p = row["preset"]
+        if now - self.last_play.get(p, -1e9) < self.dedupe_s:
+            return out
+        self.last_play[p] = now
+        out.append(("play", tag, row, pos))
+        if row["mode"] == "hold":
+            self.holds[tag] = now
+        else:
+            self.timers.append((now + row["hold_s"], tag))
+        return out
+
+    def tick(self, now):
+        out = [("release", t) for d, t in self.timers if d <= now]
+        self.timers = [(d, t) for d, t in self.timers if d > now]
+        for tag in [t for t, seen in self.holds.items() if t.startswith("snd:") and now - seen > self.hold_gap_s]:
+            del self.holds[tag]
+            out.append(("release", tag))
+        return out
+
+
+def open_engine(dev=None, dry=False):
+    sys.path.insert(0, str(REPO))
+    from workstation import sc2026 as sc
+    from workstation.effects import load_presets
+    from workstation.engine import HapticEngine
+    sink = sc.open_sink(dev, dry=dry)
+    eng = HapticEngine(sink)
+    eng.start()
+    return sink, eng, load_presets()
+
+
+def apply(acts, eng, presets, live, verbose=False):
+    """Router actions -> engine. live: tag -> playing EffectInst. Returns the number of plays."""
+    n = 0
+    for act in acts:
+        if act[0] == "play":
+            _, tag, row, pos = act
+            if tag in live:
+                live[tag].release()
+            e = eng.play(presets[row["preset"]])
+            if pos:
+                e.pos_override = pos
+            live[tag] = e
+            n += 1
+            if verbose:
+                print(f"play {tag:28} {row['preset']:16} pos {pos}")
+        elif act[1] in live:
+            live.pop(act[1]).release()
+            if verbose:
+                print(f"release {act[1]}")
+    return n
+
+
+def probe(name, dev=None):
+    """Play one preset on the controller; ok = no write errors and status reports from the controller."""
+    sink, eng, presets = open_engine(dev)
+    sink.status_counts.clear()
+    sent, write = {}, sink.write
+
+    def counting_write(rep):  # count what really goes to the controller, by report id
+        sent[f"{rep[0]:#04x}"] = sent.get(f"{rep[0]:#04x}", 0) + 1
+        write(rep)
+    sink.write = counting_write
+    e = eng.play(presets[name])
+    time.sleep(0.3)
+    e.release()
+    time.sleep(0.4)
+    eng.stop()
+    counts, errors = dict(sink.status_counts), sink.errors
+    sink.close()
+    ok = errors == 0 and sum(counts.values()) > 0 and sum(sent.values()) > 0
+    print(f"probe {name} on {getattr(sink, 'path', '?')}: reports sent {sent}, write errors {errors}, "
+          f"controller status {counts} -> {'OK' if ok else 'FAIL'}")
+    return ok
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=47800)
+    ap.add_argument("--dev")
+    ap.add_argument("--dry", action="store_true", help="no controller, log only")
+    ap.add_argument("--map", default=str(HERE / "bridge_map.tsv"))
+    ap.add_argument("--max-dist", type=float, default=3000.0)
+    ap.add_argument("--probe", nargs="?", const="parry_perfect")
+    ap.add_argument("-v", action="store_true", help="print every play/release")
+    a = ap.parse_args(argv)
+    if a.probe:
+        return 0 if probe(a.probe, a.dev) else 1
+    sounds, procs = load_tables()
+    mapping = load_map(a.map)
+    sink, eng, presets = open_engine(a.dev, a.dry)
+    missing = {r["preset"] for r in mapping.values()} - presets.keys()
+    if missing:
+        sys.exit(f"bridge_map: unknown presets {sorted(missing)}")
+    router = Router(sounds, procs, mapping, a.max_dist)
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.bind(("127.0.0.1", a.port))
+    s.settimeout(0.02)
+    live, n_ev, n_play = {}, 0, 0
+    print(f"bridge: UDP {a.port} -> {getattr(sink, 'path', 'dry')}, {len(mapping)} mappings")
+    try:
+        while True:
+            now = time.perf_counter()
+            acts = router.tick(now)
+            try:
+                ev = json.loads(s.recv(4096))
+                n_ev += 1
+                acts += router.route(ev, now)
+            except socket.timeout:
+                pass
+            n_play += apply(acts, eng, presets, live, a.v)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        eng.stop()
+        print(f"bridge: {n_ev} events, {n_play} plays, write errors {sink.errors}")
+        sink.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

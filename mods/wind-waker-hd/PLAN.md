@@ -15,6 +15,7 @@ Scope: get events + their data out of the game. Effects, voice slots, output to 
 | Camera tap fix | done | `hook_025E1B44` stores the private listener copies (`kFixInterpEye/Mtx`) after the swap = what the sound engine reads (hint from VR session) |
 | Ladder capture (run `ladder2`) | done | `LADDER_DOWN_START` / `LADDER_UP_END` on/off; **`LADDER_MOVE` once per rung** (~37.5 units, ~0.55 s) → rung rhythm comes from hook L alone, y gives up/down. New Link actor after loading = first `prev` 0 again. No rolls captured yet |
 | Seen in that run | open | after loading, logic ran ~14.5 steps/s at 29 swaps/s (title: ~29 steps/s) → half speed? not caused by the tap (check: same run without `WWHD_HAPTIC_*`); `DEMO_TOOL` 165 s after loading (menu?) |
+| Bridge events → SC | done (tests + output probe), felt test waits for user | `bridge.py`: UDP event → class/action from the static decomp tables → workstation **haptic effect preset** (`bridge_map.tsv`, effects side owns it) → `HapticEngine` on `/dev/hidraw7`; no game audio. `test_bridge.py` 10 passed (toolbox `haptics`); `--probe <preset>` = reports sent + controller status (`cfg_ok`/`stopped`), 0 errors. Not at the same time as `measure padpcm`; Steam also holds the device |
 | Then | todo | collision hook (C) → animation sounds + actor/size (A) → damage reaction (D), boat (B), environment (K) |
 | Later | todo | `EVENTS.md` v2 (per event: hook address + data field), enemy `CV_` roars → yes, stairs (derived), rumble verified in real play, Windows UDP (Winsock), Quest |
 
