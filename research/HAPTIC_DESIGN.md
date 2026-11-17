@@ -97,3 +97,7 @@ may be host queueing, not firmware.
 Hypothesis: transients via parametric voices (0x82/0x81/0x83) are faster than PCM.
 → Latency is the workstation's **first measurement** (parametric vs PCM, with and
 without `0x44` pacing / shallow queue).
+
+**Measured (Haptictest, mic sweep IR, 2026-10-02, 16-bit PCM, host-clock pacing):** grips 27–29 ms,
+pads 91 ms. Pad runs had ~120 overruns (pad clock 3906 Hz vs 4000/s sent) → buffer full → likely the
+91 ms. Fw tone (`0x83`) latency not measured.

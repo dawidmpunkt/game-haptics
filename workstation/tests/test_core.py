@@ -31,7 +31,11 @@ def test_report_sizes_and_orderings():
     assert sc.rpt_stream_cfg("pads", True, 9) == bytes([0x86, 2, 5, 9])
     r = sc.rpt_push_grips(b"\x01" * 31, b"\x02" * 31)
     assert len(r) == 64 and r[1] == 31 and r[2] == 1 and r[33] == 2
-    assert sc.rpt_push_partial(sc.PR, b"\x00" * 61)[:3] == bytes([0x89, 61, 4])
+    # push selector ≠ 0x86 target on stock fw
+    assert sc.rpt_push_partial(sc.PR, b"\x00" * 61)[:3] == bytes([0x89, 61, 5])
+    assert sc.rpt_push_partial(sc.GR, b"\x00" * 61)[2] == 4
+    assert sc.rpt_push_partial(sc.PR, b"\x00" * 61, sc.PUSH_FIXED)[2] == 4
+    assert sc.rpt_push_partial(sc.GR, b"\x00" * 61, sc.PUSH_FIXED)[2] == 1
     assert sc.fmt(sc.ENC_ULAW, 4000) == 9
     assert sc.rpt_command("pads", sc.CMD_CLICK, 99)[3] == 24  # gain clamp
 

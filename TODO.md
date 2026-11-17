@@ -7,12 +7,19 @@ For each: research first (waveform shape, state of research, other implementatio
 - [ ] **4-actuator distribution**: 2 vs 4 actuators, panning, phantom/funneling, sweeps pad → palm
 - [ ] **Game events**: event-driven vs audio-driven, same scene, A/B
 - [ ] **Direction of vibration**: normal vs tangential sensitivity (see `research/LITERATURE.md`). LDV: SC grip + pad mainly **up/down = tangential**
-- [ ] **Latency**: parametric vs PCM, `0x44` pacing
+- [ ] **Latency**: parametric vs PCM, `0x44` pacing. PCM known (Haptictest): grips 27–29 ms, pads 91 ms (overruns) → recheck pads at 3906/s
 
 ## 1b. Objective measurement (proposal, not built)
 - [ ] controller's own IMU as sensor: send → accel onset = latency, actuator mapping, **vibration axis per LRA** (normal vs tangential)
   - check: accel without Steam? ~500 Hz report rate → only < ~250 Hz usable
   - replaces most y/n prompts in `measure`
+
+## 1a. Hardware checks left (rest answered by Haptictest, see `devices/steam-controller-2026/RESEARCH.md` §11)
+- [ ] pad PCM at 3906/s: overruns gone, latency down?
+- [ ] µ-law formats (only s16 tested)
+- [ ] push-selector probe on hardware (`measure probe`)
+- [ ] layering (PCM + fw voice), fw-tone latency, `0x81`/`0x82` voices
+- [ ] Puck / BT, Steam running in parallel
 
 ## 1c. LDV follow-ups (`measurements/ldv/LDV_EQ.md`)
 - [ ] perceptual EQ target (threshold curve: Morioka & Griffin handles, Verrillo). source it

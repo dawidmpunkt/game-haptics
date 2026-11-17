@@ -58,3 +58,22 @@ def test_engine_eq_on_off_dry():
         lv[on] = np.sqrt(np.mean(x * x))
     # level-matched: within 6 dB
     assert abs(20 * np.log10(lv[True] / lv[False])) < 6
+
+
+def test_stock_fw_pads_mono_selector5():
+    from workstation.effects import load_presets
+    from workstation.engine import HapticEngine, Settings
+    sink = sc.LogSink()
+    sink.pr_fixed, sink.push_table = False, sc.PUSH_STOCK
+    e = HapticEngine(sink, Settings())
+    e.play(load_presets()["rain_heavy"], seed=1)
+    for i in range(20):
+        e.render_block(i * 0.01)
+    e._send_stream(e.pads, 1e9, grips=False)
+    sel = {r[2] for _, r in sink.reports if r[0] == 0x89}
+    assert sel == {5}
+
+
+def test_reboot_feature_report():
+    assert sc.FEATURE_REBOOT[:2] == bytes([0x01, 0x95]) and len(sc.FEATURE_REBOOT) == 64
+    assert sc._hidiocsfeature(64) == 0xC0404806

@@ -240,3 +240,16 @@ Details, EQ curves, THD: `measurements/ldv/LDV_EQ.md`. Raw data: `~/Documents/Pr
 - **Pad clock ≈ 3906 Hz** (×0.9766, PCM and fw tones). Grips exact. → pace pad PCM at 3906/s; likely cause of overruns.
 - PCM dBFS = fw tone dB (≤ 0.1 dB).
 - Untested: fw gain > 0 dB (up to +24), right side, ring-down.
+
+## 11. Haptictest findings (2026-10-01/02, Bazzite + laptop)
+Source: `~/Documents/Claude/Haptictest/` (`CLAUDE.md` §6/§10, `issue_tp_right_push.md`, `sc2_play.py`).
+- **Push selector (`0x87`/`0x89`) ≠ `0x86` target.** Stock fw: 0 grip L, 1 ignored, 2 grips, 3 pad L, **4 grip R**, 5 both pads, 0x80 grips. No right-pad-only push.
+  - Fw disassembly (build `0x69B8A395`, handler `0x22000`; same in `0x6A628345`) + `0x44` tests.
+  - Selector 5 also feeds pad L if pad L was streamed since boot.
+  - **Dawid's controller runs patched fw** (`IBEX_FW_6A628345_tpright.fw`): push = `0x86` table. Steam may reflash stock. → workstation probes at start.
+- **Stopped streams stay configured**; later samples restart them. Only reboot clears: feature report `[0x01, 0x95]` (not `0x90` = updater).
+- `identify`: all 4 targets accepted. `0x83` side 1 = right pad only (felt).
+- 16-bit PCM: `0x86` param 0 = 8 kHz, 1 = 4 kHz. `0x88`: 15 s16 samples per grip (slots at byte 2 / 33). `0x89`: 30 s16 samples.
+- **Pad overruns**: ~1 / 90 ms on both pads, none on grips → pad clock 3906 Hz (§10).
+- **Latency (mic sweep IR)**: grips 27–29 ms, pads 91 ms (with overruns).
+- Mic levels 170 Hz: int-left linear (±1.6 dB), int-right compresses −9.8 dB at 0 dBFS (mic, maybe mounting).

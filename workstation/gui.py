@@ -231,7 +231,8 @@ class Main(QMainWindow):
             f"voices={len(self.e.voice_log)} err={sk.errors}\n"
             f"EQ {'on' if self.e.s.eq else 'off'} depth={self.e.s.eq_depth:.0%} makeup "
             + " ".join(f"{a}={20 * np.log10(g):+.1f}" for a, g in (self.e.eq.gain.items() if self.e.eq else []))
-            + f" | pad clock {self.e.pad_rate_eff:.1f} Hz\n0x44: {st or '-'}")
+            + f" | pad clock {self.e.pad_rate_eff:.1f} Hz | pad push {'per pad (patched fw)' if getattr(sk, 'pr_fixed', False) else 'mono (stock fw)'}"
+            + f"\n0x44: {st or '-'}")
 
     def closeEvent(self, ev):
         self.e.stop()

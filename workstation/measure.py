@@ -7,6 +7,8 @@
   ... measure padpcm       # 0x86 + 0x89/0x87 on pads (untested path)
   ... measure layer        # grip PCM bed + periodic firmware clicks
   ... measure latency      # simultaneity: fw pulse L vs PCM click R, random offsets
+  ... measure probe        # patched fw (right-pad push selector 4)?
+  ... measure reboot       # [0x01 0x95]: clears stream configs that survive a stop
   ... measure stop
 Results append to measure_log.jsonl.
 """
@@ -104,7 +106,8 @@ def cmd_padpcm(sink):
             sink.write(sc.rpt_stream_cfg(tgt, True, sc.fmt(sc.ENC_ULAW, rate)))
             time.sleep(0.05)
             data = tone_ulaw(200, eff, 1.0)
-            fn = (lambda c, t=tgt: sc.rpt_push_partial(t, c)) if rep == "0x89" else (lambda c, t=tgt: sc.rpt_push_full(t, c))
+            tb = sink.push_table  # stock fw: PR → selector 5 (both pads, if PL was streamed since boot)
+            fn = (lambda c, t=tgt: sc.rpt_push_partial(t, c, tb)) if rep == "0x89" else (lambda c, t=tgt: sc.rpt_push_full(t, c, tb))
             stream(sink, fn, data, 61 if rep == "0x89" else 62, eff)
             a = ask(f"{rep} → {tgt}: felt? [pl/pr/none/other]")
             log("padpcm", report=rep, target=tgt, felt=a, rate=rate,
@@ -162,9 +165,20 @@ def cmd_latency(sink, trials=12):
     print("analysis: offset where answers flip from 'r' to 'l' ≈ PCM extra latency")
 
 
+def cmd_probe(sink):
+    print("right-pad push fix (patched fw):", sink.pr_fixed)
+    log("probe", pr_fixed=sink.pr_fixed)
+
+
+def cmd_reboot(sink):
+    """Clears stream configs that survive a stop. Controller is off USB ~1.2 s."""
+    sink.reboot()
+    print("reboot sent; reconnect in ~2 s")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["list", "map", "sweep", "grippcm", "padpcm", "layer", "latency", "stop"])
+    ap.add_argument("cmd", choices=["list", "probe", "reboot", "map", "sweep", "grippcm", "padpcm", "layer", "latency", "stop"])
     ap.add_argument("--dev")
     ap.add_argument("--pad64", action="store_true")
     a = ap.parse_args(argv)
@@ -176,7 +190,8 @@ def main(argv=None):
         if a.cmd != "stop":
             globals()[f"cmd_{a.cmd}"](sink)
     finally:
-        sink.close()  # always stop-all
+        if a.cmd != "reboot":
+            sink.close()  # always stop-all
 
 
 if __name__ == "__main__":

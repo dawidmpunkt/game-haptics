@@ -36,9 +36,14 @@ SIDE_TONE = {PL: 0, PR: 1, "pads": 2, GL: 3, GR: 4, "grips": 5}
 SIDE_PULSE = {PR: 0, PL: 1, "pads": 2, GL: 3, GR: 4, "grips": 5}
 # 0x82 command: pads only
 SIDE_CMD = {PL: 0, PR: 1, "pads": 2}
-# 0x86 stream target / 0x87 / 0x89 target / 0x44 actuator
+# 0x86 stream target / 0x44 actuator
 TARGET = {GL: 0, GR: 1, "grips": 2, PL: 3, PR: 4, "pads": 5}
 TARGET_INV = {v: k for k, v in TARGET.items()}
+# 0x87 / 0x89 push selector ≠ 0x86 target (fw disassembly + 0x44 tests, Haptictest/issue_tp_right_push.md).
+# stock: 4 = right GRIP, 1 = ignored, 5 = both pads, no right-pad-only value.
+# patched fw (IBEX_FW_6A628345_tpright.fw, Steam Controller/optional/tpright-fix): push = 0x86 table.
+PUSH_STOCK = {GL: 0, GR: 4, "grips": 2, PL: 3, PR: 5, "pads": 5}
+PUSH_FIXED = dict(TARGET)
 
 # stream formats: fmt = enc*4 + rate_idx
 ENC_S16, ENC_S8, ENC_ULAW = 0, 1, 2
@@ -102,16 +107,25 @@ def rpt_push_grips(left: bytes, right: bytes) -> bytes:
     return bytes(buf)
 
 
-def rpt_push_partial(target: str, data: bytes) -> bytes:
-    """0x89: one target, explicit length (≤61 bytes). Target enum assumed = 0x86."""
+def rpt_push_partial(target: str, data: bytes, table: dict = PUSH_STOCK) -> bytes:
+    """0x89: explicit length (≤61 bytes). Selector from PUSH_STOCK / PUSH_FIXED (sink.push_table)."""
     assert len(data) <= 61
-    return bytes([0x89, len(data), TARGET[target]]) + data
+    return bytes([0x89, len(data), table[target]]) + data
 
 
-def rpt_push_full(target: str, data: bytes) -> bytes:
-    """0x87: one target, ≤62 bytes."""
+def rpt_push_full(target: str, data: bytes, table: dict = PUSH_STOCK) -> bytes:
+    """0x87: ≤62 bytes."""
     assert len(data) <= 62
-    return bytes([0x87, TARGET[target]]) + data
+    return bytes([0x87, table[target]]) + data
+
+
+# feature report: FIRMWARE_UPDATE_REBOOT (normal reboot, ~1.2 s off USB). Clears stream configs that
+# survive a stop. NOT 0x90 (= updater). Source: Steam Controller/analysis/BOOTLOADER_AND_UPDATE.md
+FEATURE_REBOOT = bytes([0x01, 0x95, 0x00]) + bytes(61)
+
+
+def _hidiocsfeature(n: int) -> int:
+    return (3 << 30) | (n << 16) | (ord("H") << 8) | 0x06
 
 
 # input state reports (0x42 full, 0x45 BLE, 0x47 timestamp). Triggers int16 @ 0x06/0x08
@@ -209,7 +223,31 @@ class HidrawSink(Sink):
         self._run = True
         self._rt = threading.Thread(target=self._reader, daemon=True)
         self._rt.start()
+        self.pr_fixed = self.probe_pr_fix() if link == "usb" else False
+        self.push_table = PUSH_FIXED if self.pr_fixed else PUSH_STOCK
 
+    def probe_pr_fix(self) -> bool:
+        """Patched fw? Configure right pad, push 40 silent s16 packets with selector 4.
+        Patched: right pad (0x44 actuator 4) reports buffer bits within ~10 ms. Stock: they go
+        to the right grip, right pad stays silent. Nothing vibrates either way.
+        Logic from own Haptictest/sc2_play.py tp_right_selector()."""
+        self.status_counts.clear()
+        self.write(rpt_stream_cfg(PR, False))
+        time.sleep(0.01)
+        self.write(rpt_stream_cfg(PR, True, fmt(ENC_S16, 4000)))
+        silent = bytes([0x89, 60, PUSH_FIXED[PR]]) + bytes(60)
+        for _ in range(40):
+            self.write(silent)
+        time.sleep(0.06)
+        self.write(rpt_stream_cfg(PR, False))
+        time.sleep(0.05)
+        return any(self.status_counts.get(f"{PR}:{b}", 0) for b in ("overrun", "need_data", "enough"))
+
+    def reboot(self) -> None:
+        """Feature report 0x01 0x95: normal reboot. Device node goes away; reopen after ~2 s."""
+        import fcntl
+        buf = bytearray(FEATURE_REBOOT)
+        fcntl.ioctl(self.fd, _hidiocsfeature(len(buf)), buf)
     def write(self, rep: bytes) -> None:
         if self.pad and len(rep) < 64:
             rep = rep + bytes(64 - len(rep))
@@ -259,6 +297,8 @@ class LogSink(Sink):
         self.status_counts: dict = {}
         self.errors = 0
         self.trigger = {"l": 0.0, "r": 0.0}
+        self.pr_fixed = True  # dry: assume patched (per-pad PCM)
+        self.push_table = PUSH_FIXED
 
     def write(self, rep: bytes) -> None:
         self.reports.append((time.perf_counter(), rep))

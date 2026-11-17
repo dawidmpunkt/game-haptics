@@ -229,10 +229,13 @@ class HapticEngine:
                 if self.s.grips_pcm:
                     self.sink.write(sc.rpt_push_grips(dsp.ulaw_encode(data[GL]), dsp.ulaw_encode(data[GR])))
             elif self.s.pads_pcm:
-                for a in (PL, PR):
-                    b = dsp.ulaw_encode(data[a])
-                    rep = sc.rpt_push_partial(a, b) if self.s.pad_report == "0x89" else sc.rpt_push_full(a, b)
-                    self.sink.write(rep)
+                tbl = getattr(self.sink, "push_table", sc.PUSH_STOCK)
+                push = sc.rpt_push_partial if self.s.pad_report == "0x89" else sc.rpt_push_full
+                if getattr(self.sink, "pr_fixed", False):
+                    for a in (PL, PR):
+                        self.sink.write(push(a, dsp.ulaw_encode(data[a]), tbl))
+                else:  # stock fw: no right-pad-only push → mono pads via selector 5
+                    self.sink.write(push("pads", dsp.ulaw_encode(0.5 * (data[PL] + data[PR])), tbl))
             st.sent += 1
             st.next_send += period
 

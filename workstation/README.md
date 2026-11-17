@@ -43,7 +43,9 @@ toolbox run -c haptics python3 -m pytest -q
   - makeup = −mean EQ over flat band (signal level, not felt level → A/B match is rough).
   - fw tones/sweeps: gain from the fw curve at the tone frequency.
 - grip content: 35–95 Hz body. pad content ≥ 140 Hz (below = harmonics only).
+- **push selector ≠ 0x86 target** (stock fw: 4 = right grip, 5 = both pads). Startup probe → `sink.pr_fixed`.
+  Patched fw: per-pad PCM. Stock: pads mono via selector 5. `measure probe` / `measure reboot`.
 
 ## Not yet verified on hardware
-pad PCM path (now 3906/s pacing), 0x89 target enum, EQ by feel, latency, Steam coexistence, trigger binding, BT rate (default 1 kHz).
+pad PCM at 3906/s pacing (overruns gone?), µ-law formats (Haptictest used s16 only), push-selector probe, EQ by feel, fw-tone latency, Steam coexistence, trigger binding, BT rate (default 1 kHz).
 Flags if first run fails: `--grip-rate`, `--pad-rate`, `--pad64`, `--dev`.
