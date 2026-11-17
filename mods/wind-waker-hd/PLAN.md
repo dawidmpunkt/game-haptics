@@ -11,7 +11,9 @@ Scope: get events + their data out of the game. Effects, voice slots, output to 
 | Direction + live output | done | `rel` = camera-relative (x right, y up, z ahead); `WWHD_HAPTIC_UDP=127.0.0.1:47800` JSON lines; receiver `catalog/haptic_listen.py` |
 | S3 event table (static, no play-through) | done | `catalog/EVENTS.md`, `event_table.tsv` (34 classes), `vib_table.tsv`, `actors.py` (actor names from decomp headers) |
 | Event model | done | `EVENT_CHAIN.md` |
-| **Next: hook L (Link actions)** | plan to present, then go | `commonProcInit(procId)` EU `023DFDD8` → canonical via `builds.py`; `mCurProc` +0x65F0; 167 named actions |
+| Hook L (Link actions) | done (title smoke, file + UDP) | `commonProcInit` canonical `023DFDD8` (EU `023DFDDC`) → kind 30 `proc`/`prev`/pos; names + groups `catalog/link_procs.py` → `link_proc.tsv` (218 ids, 18 groups); view `v_link_action` (duration = until next change); listener prints `LINK <group> <name>` |
+| Camera tap fix | done | `hook_025E1B44` stores the private listener copies (`kFixInterpEye/Mtx`) after the swap = what the sound engine reads (hint from VR session) |
+| **Next: ladder capture** | waits for user "go" | one save, ladder nearby: walk, roll, ladder → check `v_link_action` |
 | Then | todo | collision hook (C) → animation sounds + actor/size (A) → damage reaction (D), boat (B), environment (K) |
 | Later | todo | `EVENTS.md` v2 (per event: hook address + data field), enemy `CV_` roars → yes, stairs (derived), rumble verified in real play, Windows UDP (Winsock), Quest |
 
@@ -24,7 +26,8 @@ Scope: get events + their data out of the game. Effects, voice slots, output to 
 | catalog / analysis | `game-haptics` worktree `~/Documents/Projects/game-haptics-wwhd-event-tap`, branch `wwhd-event-tap` (pushed): `mods/wind-waker-hd/catalog/` |
 | build | `toolbox run -c fedora-toolbox-42`; new hooks → `python3 tools/recomp/recomp.py <dump>/code/cking.rpx build/gen` (worktree's own gen), then `ninja -C build/linux wwhd haptic_tap_test` |
 | run | `build/linux`: `game` symlink to dump, `save` = copy of main saves; stop test runs with `timeout` / exact PID |
-| known | `mod_manager_test` link error is pre-existing on `mods` |
+| known | `mod_manager_test` link error is pre-existing on `mods`; it stops ninja before `wwhd` links → build `ninja -C build/linux wwhd` alone. New hook = also declare `f_<ADDR>_orig` at the top of `interp.cpp` |
+| VR mod | `wind-waker-quest3-vr-mod` session (branch `vr-waker`): own commits hook none of our addresses; base already hooks `0201EBA0`/`025E1B44` → tap chained inside those (no second hooks) |
 
 ## Facts (decomp, local)
 **Addresses: decomp_eu comments = EU build. Hooks need canonical (USA): `tools/recomp/builds.py` (`by_name('EU').canon_code(a)`).**
@@ -53,7 +56,7 @@ Source: VR-WakerHD `runtime/src/vr/vr_game.cpp` header. GPL-3.0+ → **info only
 | still to read | VR-WakerHD `vr_bow.h`, `vr_sword.h`, `vr_swing.h`, `vr_baton.h` |
 
 ## Live event format (UDP JSON, one line per event)
-`t, step, kind (0 sound, 10 shock, 11 quake, 12 quake custom, 13 stop quake, 20 sound stop), id, pitch, vol, pan, info, flag | pattern, flags, pos, rel, link, caller` — class/name joined on the receiver from `event_table.tsv`.
+`t, step, kind (0 sound, 10 shock, 11 quake, 12 quake custom, 13 stop quake, 20 sound stop, 30 Link action), id, pitch, vol, pan, info, flag | pattern, flags | proc, prev (first event: prev 0 = not yet set), pos, rel, link, caller` — class/name joined on the receiver from `event_table.tsv`.
 
 ## Prior work (searched 2026-11-15/17, don't redo)
 - No haptics mod for WW or any Wii U/Wii/GC/N64/Switch game. Upstream recomp issue #286: HD haptics "not planned".

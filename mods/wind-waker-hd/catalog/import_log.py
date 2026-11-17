@@ -4,7 +4,8 @@
 Usage: import_log.py <log.tsv> <run label> [catalog.sqlite]
 Re-importing the same label replaces that run. Own code.
 kind 0 = JAIZelBasic::seStart core (r4 = id, r5 = pos*, f1..f4 = pitch, volume, pan, dolby per decomp);
-kind 1..6 = mDoAud_* wrappers (raw registers, layout differs per wrapper).
+kind 1..6 = mDoAud_* wrappers (raw registers, layout differs per wrapper);
+kind 30 = Link action change (r4 = new proc, r5 = previous proc; view v_link_action needs link_procs.py first).
 """
 import csv, sqlite3, sys
 from pathlib import Path
@@ -49,6 +50,13 @@ DROP VIEW IF EXISTS v_se_stop;
 CREATE VIEW v_se_stop AS
   SELECT run, t_us, step, px, py, pz, lx, ly, lz, printf('%08X', lr) AS caller
   FROM event WHERE kind = 20;
+DROP VIEW IF EXISTS v_link_action;
+CREATE VIEW v_link_action AS  -- kind 30: Link action change (link_procs.py fills link_proc)
+  SELECT e.run, e.t_us, e.step, e.r4 AS proc, n.name, n.group_, e.r5 AS prev, p.name AS prev_name,
+         (LEAD(e.t_us) OVER (PARTITION BY e.run ORDER BY e.t_us) - e.t_us) / 1000 AS dur_ms,
+         e.px, e.py, e.pz
+  FROM event e LEFT JOIN link_proc n ON n.id = e.r4 LEFT JOIN link_proc p ON p.id = e.r5
+  WHERE e.kind = 30;
 """
 
 

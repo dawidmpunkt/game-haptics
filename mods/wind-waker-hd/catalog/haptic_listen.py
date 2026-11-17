@@ -5,7 +5,7 @@ class from event_table.tsv. Test tool and reference for the effects side. Own co
 Usage: haptic_listen.py [port] [--all] [--seconds N] [--out file.jsonl]
   default: only haptic yes/maybe events; --all shows everything
 JSON fields: t (us), step, kind (0 sound start, 10 shock, 11 quake, 12 quake custom, 13 stop quake,
-20 sound stop), id, pitch, vol, pan, info, flag, pattern, flags, pos, rel (camera: x right, y up,
+20 sound stop, 30 Link action), id, pitch, vol, pan, info, flag, pattern, flags, proc, prev, pos, rel (camera: x right, y up,
 z ahead), link, caller.
 """
 import argparse, csv, json, math, socket, time
@@ -22,6 +22,12 @@ table = {}
 with (Path(__file__).with_name("event_table.tsv")).open() as f:
     for r in csv.DictReader(f, delimiter="\t"):
         table[int(r["hex"], 16)] = r
+
+procs = {}  # Link actions (link_procs.py)
+lp = Path(__file__).with_name("link_proc.tsv")
+if lp.exists():
+    with lp.open() as f:
+        procs = {int(r["id"]): r for r in csv.DictReader(f, delimiter="\t")}
 
 KIND = {10: "SHOCK", 11: "QUAKE", 12: "QUAKE*", 13: "QUAKE_STOP", 20: "SE_STOP"}
 
@@ -55,6 +61,10 @@ while end is None or time.time() < end:
             continue
         print(f'{ev["step"]:7} {r.get("class", "?"):18} {r.get("name", hex(ev["id"])):36} '
               f'vol {ev["vol"]:.2f} {direction(ev["rel"])}')
+    elif ev["kind"] == 30:
+        p, q = procs.get(ev["proc"], {}), procs.get(ev["prev"], {})
+        print(f'{ev["step"]:7} {"LINK " + p.get("group", "?"):18} {p.get("name", hex(ev["proc"])):36} '
+              f'(from {q.get("name", hex(ev["prev"]))})')
     else:
         print(f'{ev["step"]:7} {KIND.get(ev["kind"], ev["kind"]):18} '
               f'pattern {ev.get("pattern", "-")} flags {ev.get("flags", "-")} caller {ev["caller"]}')

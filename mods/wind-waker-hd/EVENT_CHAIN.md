@@ -20,7 +20,7 @@ Game event → hook (source) → data → effect (effects chat). Details: `PLAN.
 | Rhythm inside the action (rungs, climbing grips, steps) | impulse | A (animation sounds) | per step |
 | Stairs / slope | derived | A + height change + ground | up/down, material |
 
-### Link actions (hook L: `commonProcInit(procId)`, EU `023DFDD8`, current action `mCurProc` +0x65F0; 167 named actions)
+### Link actions (hook L, done: `commonProcInit(proc)` canonical `023DFDD8` / EU `023DFDDC`, previous action `mCurProc` +0x65F0; 218 ids, groups in `catalog/link_proc.tsv`)
 | Group | Actions (excerpt) |
 |---|---|
 | Ladder | `LadderUpStart/Move/UpEnd`, `LadderDownStart/End` |
