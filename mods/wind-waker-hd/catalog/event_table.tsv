@@ -369,7 +369,6 @@ hex	name	group	class	haptic	spatial	context
 1084	JA_SE_ATM_RAIN_ROOM	ATM	rain_weather	yes	1	
 1086	JA_SE_ATM_RAIN_ROOM_HARD	ATM	rain_weather	yes	1	
 706D	JA_SE_ATM_VS_GANON_RAIN	ATM	rain_weather	yes	1	
-58E2	JA_SE_CM_BST_HAND_STRAIN	CM	rain_weather	yes	1	d_a_bst_hana.cpp:hana_demo
 69F6	JA_SE_OBJ_THUNDER_FAR	OBJ	rain_weather	yes	1	d/d_ky_thunder.cpp:dThunder_c::execute,d/d_ky_thunder.cpp:dThunder_Create
 3808	JA_SE_LK_INTO_WATER	LK	swim_water	maybe	0	
 3809	JA_SE_LK_OUTOF_WATER	LK	swim_water	maybe	0	
@@ -522,6 +521,7 @@ hex	name	group	class	haptic	spatial	context
 58DB	JA_SE_CM_BST_HAND_RELEASE	CM	enemy_other	no	1	
 58DA	JA_SE_CM_BST_HAND_SHAKE	CM	enemy_other	no	1	
 7037	JA_SE_CM_BST_HAND_SLEEPING	CM	enemy_other	no	1	
+58E2	JA_SE_CM_BST_HAND_STRAIN	CM	enemy_other	no	1	d_a_bst_hana.cpp:hana_demo
 7036	JA_SE_CM_BST_HAND_WORKING	CM	enemy_other	no	1	
 58D7	JA_SE_CM_BST_HEAD_EYE_OPEN	CM	enemy_other	no	1	d_a_bst_execute.cpp:main_cont
 7039	JA_SE_CM_BST_HEAD_SLEEPING	CM	enemy_other	no	1	
