@@ -15,7 +15,7 @@ For each: research first (waveform shape, state of research, other implementatio
   - replaces most y/n prompts in `measure`
 
 ## 1a. Hardware checks left (rest answered by Haptictest, see `devices/steam-controller-2026/RESEARCH.md` §11)
-- [ ] **NEXT** pad PCM at 3906/s (`measure padpcm`, ~30 s): overruns gone, latency down? Only check that tests something new
+- [x] ~~pad PCM overruns at 3906/s~~ dropped 2026-11-17: no decision depends on it; real games will show it. No repeat tests of Haptictest results
 - [ ] (low) µ-law formats (only s16 tested; matters for Puck/BT bandwidth)
 - [x] push-selector probe on hardware (`measure probe`): works, detected **stock fw** (Steam reflashed, 2026-11-17) → mono pad PCM. Staying on stock for now
 - [x] `0x83` side map: all 6 codes confirmed by feel (2026-11-17)
@@ -44,7 +44,10 @@ For each: research first (waveform shape, state of research, other implementatio
 - [ ] DualSense (reference / comparison)
 
 ## 4. Game integration
-- [ ] Wind Waker (decomp) → event hooks. **Separate chat.**
+- [x] Wind Waker event tap → `mods/wind-waker-hd/bridge.py` (UDP 47800 → `HapticEngine.play`, map `bridge_map.tsv`), branch `wwhd-event-tap`, **separate chat** owns it
+- [x] per-play gain `play(..., gain=)` + presets sword_swing, ground_rumble, boat, climb_hang, swim (main @f625141)
+- [ ] **NEXT** WWHD session: merge main, add 5 map rows, distance gain `clamp(500/max(d,500), 0.15, 1)` → then play WW and judge the feel
+- [ ] still no preset: enemy_attack, hookshot_grapple, door_gate
 - [ ] bridge: virtual DualSense → SC (sc2ds idea, own impl.)
 - [ ] trigger haptics (bow, charge) via decomp/mod hooks
 
