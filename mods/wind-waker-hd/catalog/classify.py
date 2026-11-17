@@ -45,7 +45,7 @@ RULES = [
     ("impact_object",    "maybe", r"BOUND|LANDING|DROP|THUD|ROCK|POT|BARREL|TREE"),
     ("object_impact",    "maybe", r"^OBJ_.*(FALL|LAND|SPRING|PUT_STONE)"),
     ("object_switch",    "maybe", r"^OBJ_.*(_SW_|SW_ON|SW_OFF|TOGE|STAIR|BRIDGE_O)"),
-    ("rain_weather",     "yes",   r"RAIN|THUNDER|KAMINARI|LIGHTNING|STORM|HAIL"),
+    ("rain_weather",     "yes",   r"(^|_)(RAIN|THUNDER|KAMINARI|LIGHTNING|STORM|HAIL)"),
     ("wind",             "maybe", r"WIND|KAZE|TORNADO|CYCLONE"),
     ("boat",             "yes",   r"^SHIP|BOAT|SAIL|RUDDER|CRUISE"),
     ("water_sea",        "maybe", r"WATER|SEA|WAVE|SPLASH|WATERFALL|SEASHORE|SWIM|GEYSER|W_UP|W_OUT"),
