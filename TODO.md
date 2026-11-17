@@ -15,12 +15,12 @@ For each: research first (waveform shape, state of research, other implementatio
   - replaces most y/n prompts in `measure`
 
 ## 1a. Hardware checks left (rest answered by Haptictest, see `devices/steam-controller-2026/RESEARCH.md` §11)
-- [ ] pad PCM at 3906/s: overruns gone, latency down?
-- [ ] µ-law formats (only s16 tested)
+- [ ] **NEXT** pad PCM at 3906/s (`measure padpcm`, ~30 s): overruns gone, latency down? Only check that tests something new
+- [ ] (low) µ-law formats (only s16 tested; matters for Puck/BT bandwidth)
 - [x] push-selector probe on hardware (`measure probe`): works, detected **stock fw** (Steam reflashed, 2026-11-17) → mono pad PCM. Staying on stock for now
 - [x] `0x83` side map: all 6 codes confirmed by feel (2026-11-17)
-- [ ] layering (PCM + fw voice), fw-tone latency, `0x81`/`0x82` voices
-- [ ] Puck / BT, Steam running in parallel
+- [ ] (optional) layering (PCM + fw voice), fw-tone latency (PCM latency known: grips 27–29 ms, pads 91 ms); `0x81` unclear, `0x82` = stop all
+- [ ] (later, with Quest) Puck / BT, Steam running in parallel
 
 ## 1c. LDV follow-ups (`measurements/ldv/LDV_EQ.md`)
 - [ ] perceptual EQ target (threshold curve: Morioka & Griffin handles, Verrillo). source it
