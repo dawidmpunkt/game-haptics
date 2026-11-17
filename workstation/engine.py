@@ -105,8 +105,8 @@ class HapticEngine:
         """Call after changing eq_depth / eq_level (fits PEQ, ~0.2 s)."""
         self.eq = EqChain(self.curves, SR, self.s.eq_level, self.s.eq_depth)
 
-    def play(self, preset: dict, seed=None) -> EffectInst:
-        e = EffectInst(preset, seed, self.s.pos_override)
+    def play(self, preset: dict, seed=None, gain: float = 1.0) -> EffectInst:
+        e = EffectInst(preset, seed, self.s.pos_override, gain)
         with self.lock:
             self.effects.append(e)
         return e

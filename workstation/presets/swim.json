@@ -1,0 +1,10 @@
+{
+ "name": "swim",
+ "desc": "soft strokes ~0.8 Hz in the grips, held (own design)",
+ "layers": [
+  {"gen": "swell", "p": {"freq": 50, "noise": 0.5, "lp": 90}, "pos": {"x": 0, "y": 0.1}, "spread": 0.5,
+   "dur": null, "env": {"a": 0.3, "r": 0.5}, "gain_db": -16},
+  {"gen": "tone", "p": {"freq": 55, "am_hz": 0.8, "am_depth": 0.9}, "pos": {"x": 0, "y": 0},
+   "spread": 0.5, "dur": null, "env": {"a": 0.3, "r": 0.5}, "gain_db": -12}
+ ]
+}

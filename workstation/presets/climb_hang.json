@@ -1,0 +1,8 @@
+{
+ "name": "climb_hang",
+ "desc": "one soft grab tick in the grips (own design)",
+ "layers": [
+  {"gen": "tone", "p": {"freq": 90}, "pos": {"x": 0, "y": 0.1}, "spread": 0.3,
+   "dur": 0.04, "env": {"a": 0.003, "r": 0.02}, "gain_db": -8}
+ ]
+}

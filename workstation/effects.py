@@ -246,8 +246,9 @@ class LayerInst:
 class EffectInst:
     """A playing effect. render() → per-actuator blocks + due voice commands."""
 
-    def __init__(self, preset: dict, seed=None, pos_override=None):
+    def __init__(self, preset: dict, seed=None, pos_override=None, gain: float = 1.0):
         self.preset = preset
+        self.gain = gain  # per-play scale (e.g. distance attenuation from a game bridge)
         self.rng = np.random.default_rng(seed)
         self.layers = [LayerInst(l, self.rng) for l in preset["layers"]]
         self.t = 0.0
@@ -292,6 +293,11 @@ class EffectInst:
                 for a in ACTUATORS:
                     out[a] += mono * g[a]
         self.t += n / SR
+        if self.gain != 1.0:
+            for a in ACTUATORS:
+                out[a] *= self.gain
+            gdb = 20 * math.log10(max(self.gain, 1e-6))
+            voices = [(t, k, g, db_ + gdb, sp) for t, k, g, db_, sp in voices]
         return out, voices
 
     def _due_voices(self, L, lt, n, drive, g):
