@@ -18,7 +18,10 @@ world sounds use the camera-relative direction as a left/right balance on top of
 else plays as designed. bridge_map "y" = optional height override (empty = the preset's positions).
 --dedupe on|direction|off: the same preset within --dedupe-ms plays once (direction: only from the same side).
 Volume: seStart's vol is 1.0 for all sounds -> gain from the distance instead (curve by the SC session).
-A Link action's held effect (spin charge, pushing) ends with the next action. Preset "-" = no effect. Own code.
+A Link action's held effect (spin charge, pushing) ends with the next action. Preset "-" = no effect.
+Onboard gate (user 2026-11-18: "boat haptics only when Link is on a boat sailing"): presets in ONBOARD play only while
+Link's current action is in the "boat" group (SHIP_*); all their sounds share one held effect; leaving the group
+releases it. --log FILE writes every received event (JSON lines, + sound name) for checking against the game. Own code.
 """
 import argparse, csv, json, math, socket, sys, time
 from pathlib import Path
@@ -28,6 +31,7 @@ CATALOG = HERE / "catalog"
 REPO = HERE.parents[1]  # game-haptics root (workstation/)
 
 VIB_KEY = {10: "vib:shock", 11: "vib:quake", 12: "vib:quake_custom"}
+ONBOARD = {"boat": "boat"}  # preset -> Link action group that must be current
 
 
 def load_tables(catalog=CATALOG):
@@ -65,6 +69,7 @@ class Router:
         self.holds = {}         # tag -> last seen (wall time)
         self.last_play = {}     # preset -> (wall time, pan)
         self.timers = []        # (due, tag): releases of one-shot plays
+        self.link_group = None  # group of Link's current action (None until the first action event)
 
     def key(self, ev):
         k = ev["kind"]
@@ -90,7 +95,9 @@ class Router:
                 out.append(("release", tag))
             return out
         if ev["kind"] == 30:  # a new Link action ends the held effect of the previous one
-            for tag in [t for t in self.holds if t.startswith("act:")]:
+            self.link_group = self.procs.get(ev["proc"], (None, None))[1]
+            for tag in [t for t in self.holds if t.startswith("act:")
+                        or (t.startswith("onboard:") and ONBOARD[t[8:]] != self.link_group)]:
                 del self.holds[tag]
                 out.append(("release", tag))
         key, world = self.key(ev)
@@ -98,8 +105,11 @@ class Router:
         if not row or row["preset"] == "-":  # "-" = explicitly no effect
             return out
         tag = key
+        need = ONBOARD.get(row["preset"])
+        if need and self.link_group != need:  # e.g. boat sounds while Link is not on his boat
+            return out
         if ev["kind"] == 0:
-            tag = f"{key}#{ev['id']:X}"
+            tag = f"onboard:{row['preset']}" if need else f"{key}#{ev['id']:X}"
             prev, self.last_step[ev["id"]] = self.last_step.get(ev["id"]), ev["step"]
             if prev is not None and 0 <= ev["step"] - prev <= 2:  # loop re-send
                 if tag in self.holds:
@@ -137,7 +147,8 @@ class Router:
     def tick(self, now):
         out = [("release", t) for d, t in self.timers if d <= now]
         self.timers = [(d, t) for d, t in self.timers if d > now]
-        for tag in [t for t, seen in self.holds.items() if t.startswith("snd:") and now - seen > self.hold_gap_s]:
+        for tag in [t for t, seen in self.holds.items()
+                    if t.startswith(("snd:", "onboard:")) and now - seen > self.hold_gap_s]:
             del self.holds[tag]
             out.append(("release", tag))
         return out
@@ -218,6 +229,7 @@ def main(argv=None):
     ap.add_argument("--pad-eq-cap", type=float, nargs="?", const=140.0, default=0.0, metavar="HZ",
                     help="no pad EQ boost below HZ (default off; bare flag = 140 Hz): lower pad peaks, -1..-3 dB on pads")
     ap.add_argument("-v", action="store_true", help="print every play/release")
+    ap.add_argument("--log", help="append every received event (JSON lines, with the sound name) to this file")
     a = ap.parse_args(argv)
     if a.probe:
         return 0 if probe(a.probe, a.dev, a.dry) else 1
@@ -232,6 +244,7 @@ def main(argv=None):
     s.bind(("127.0.0.1", a.port))
     s.settimeout(0.02)
     live, n_ev, n_play = {}, 0, 0
+    logf = open(a.log, "a") if a.log else None
     print(f"bridge: UDP {a.port} -> {getattr(sink, 'path', 'dry')}, {len(mapping)} mappings, pan {a.pan_law}, "
           f"dedupe {a.dedupe}, pad EQ cap {a.pad_eq_cap or 'off'}")
     try:
@@ -241,6 +254,10 @@ def main(argv=None):
             try:
                 ev = json.loads(s.recv(4096))
                 n_ev += 1
+                if logf:
+                    c = sounds.get(ev.get("id")) if ev.get("kind") == 0 else None
+                    pr = procs.get(ev.get("proc")) if ev.get("kind") == 30 else None
+                    logf.write(json.dumps(dict(ev, t=round(now, 3), name=(c or pr or [None])[-1 if c else 0])) + "\n")
                 acts += router.route(ev, now)
             except socket.timeout:
                 pass
@@ -249,6 +266,8 @@ def main(argv=None):
         pass
     finally:
         eng.stop()
+        if logf:
+            logf.close()
         print(f"bridge: {n_ev} events, {n_play} plays, write errors {sink.errors}")
         sink.close()
     return 0

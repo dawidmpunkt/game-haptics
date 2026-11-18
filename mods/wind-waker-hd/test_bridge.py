@@ -56,8 +56,10 @@ def test_each_mapped_event_plays_its_preset():
             ev = {"kind": 30, "proc": proc_id(key), "prev": 4, "step": 100}
         else:
             ev = {"kind": {v: k for k, v in bridge.VIB_KEY.items()}[key], "step": 100}
+        if row["preset"] in bridge.ONBOARD:  # boat sounds need Link on his boat first
+            r.route({"kind": 30, "proc": proc_id("act:SHIP_STEER"), "prev": 4, "step": 99}, -1.0)
         acts = r.route(ev, 0.0)
-        assert [(a[0], a[2]["preset"]) for a in acts] == [("play", row["preset"])], key
+        assert [(a[0], a[2]["preset"]) for a in acts if a[0] == "play"] == [("play", row["preset"])], key
 
 
 def test_ladder_rungs_each_play():
@@ -175,3 +177,21 @@ def test_dedupe_modes():
 
 def test_map_y_is_optional():
     assert MAP["act:slide"]["y"] == 0.3 and MAP["snd:explosion"]["y"] is None
+
+
+def test_boat_only_while_link_on_boat_sailing():
+    r = router()
+    go, wave, pirate = by_name("JA_SE_SHIP_GO_NORMAL"), by_name("JA_SE_SHIP_WAVE_S"), by_name("JA_SE_OBJ_PIRATE_CRUISE")
+    assert r.route(snd(go, step=1), 0.0) == []  # Link not on the boat
+    assert r.route(snd(pirate, step=2, rel=[0.0, 0.0, 500.0]), 0.1) == []  # other ship: never
+    r.route({"kind": 30, "proc": proc_id("act:SHIP_STEER"), "prev": 4, "step": 3}, 1.0)
+    acts = r.route(snd(go, step=10), 1.1)
+    assert [(a[0], a[1]) for a in acts] == [("play", "onboard:boat")]
+    assert r.route(snd(wave, step=11), 1.15) == []  # second sailing sound keeps the same effect
+    assert r.route(snd(pirate, step=12, rel=[0.0, 0.0, 500.0]), 1.2) == []
+    acts = r.route({"kind": 30, "proc": proc_id("act:SHIP_GET_OFF"), "prev": 0, "step": 20}, 2.0)
+    assert ("release", "onboard:boat") not in acts  # SHIP_GET_OFF is still in the boat group
+    wait = next(i for i, (n, _) in PROCS.items() if n == "WAIT")
+    acts = r.route({"kind": 30, "proc": wait, "prev": 0, "step": 30}, 2.5)
+    assert ("release", "onboard:boat") in acts  # off the boat
+    assert r.route(snd(go, step=40), 2.6) == []

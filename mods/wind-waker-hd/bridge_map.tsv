@@ -35,7 +35,11 @@ snd:JA_SE_OBJ_THUNDER_FAR	thunder_bolt	once		2.20
 snd:ground_rumble	ground_rumble	hold		0.00
 snd:mechanism	machinery	hold		0.00
 snd:door_gate	machinery	hold		0.00
-snd:boat	boat	hold		0.00
+snd:boat	-	hold		0.00
+# own boat while sailing (onboard gate in bridge.py: only while Link's action group is boat); other ships, sail/rudder one-shots: none
+snd:JA_SE_SHIP_GO_NORMAL	boat	hold		0.00
+snd:JA_SE_SHIP_WAVE_L	boat	hold		0.00
+snd:JA_SE_SHIP_WAVE_S	boat	hold		0.00
 snd:wind	wind_sweep	hold		0.00
 snd:water_sea	ambience_room	hold		0.00
 snd:fire	ambience_room	hold		0.00
