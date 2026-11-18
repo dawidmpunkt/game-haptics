@@ -19,6 +19,9 @@ ducked per actuator (engine). Preset "review": false hides test/superseded prese
 Direction (bridge, external sources): EffectInst.pan -1..1 = left/right balance on top of the layers' own positions
 (grains and firmware voices too); preset "directional": "sweep" (+ "sweep_from": "left"|"right", default left) instead
 mirrors the layers' x when the source is on the other side and centres x for sources ahead/behind.
+Preset "floor": true | {"lp_near", "lp_far", "attack_far_ms"}: structure-borne source (stomp, quake): grips only,
+and with distance (bridge gain 1 -> 0.15) a low-pass closes and the attack softens, on top of the gain.
+Position and layer gain changes ramp linearly over each 10 ms block (no zipper steps).
 """
 from __future__ import annotations
 
@@ -159,6 +162,11 @@ class Grains(Gen):
         for _ in range(k):
             w, _, pos = self._grain(drive)
             self.active.append([w, 0, int(self.rng.integers(0, n)), pos])  # wave, idx, delay, gains
+        self._mix_active(out, n)
+        return out
+
+    def _mix_active(self, out, n):
+        """Mix running grains [wave, idx, delay-in-block, gains] into out (shared with Hits)."""
         keep = []
         for g in self.active:
             w, idx, delay, pos = g
@@ -172,6 +180,82 @@ class Grains(Gen):
             if g[1] < len(w):
                 keep.append(g)
         self.active = keep
+
+
+class Hits(Grains):
+    """Impact hits: exponential pitch drop per hit, noise click that decays 3x faster than the body, optional
+    inharmonic partial (own height: e.g. body on the grips, partial on the pads), optional doublet (lub-dub),
+    one-shots ("at") or a rhythm ("rate" with jitter).
+    p: freq, f_end (Hz, exp glide over dur), dur, attack, decay (s, 1/e time constant), noise (0..1 share),
+    noise_lp (Hz, default min(3*freq, 250)), partial (ratio, 0 = off), partial_gain (0.25), partial_attack (s, raised cosine, 0.008), partial_y (height of the
+    partial; null = mixed into the hit), at [s...] | rate (/s, drive/curve ok) + jitter (0..1 of the period),
+    doublet_s (0 = off), doublet_gain (0.7), gain_jitter [lo, hi] dB ([-1.4, 0]), x (number | [lo, hi]), y.
+    Grain formulas (glide f*exp(kt), env min(1,t/a)*exp(-t/decay), 2 ms tail, noise LP + 3x decay, partial 1.6x
+    decay, doublet +0.18 s x0.7, jitter (r-0.5)*j/rate, amp 0.85..1) ported from Jellybit/DualSense-Haptic-Designer
+    (MIT, Copyright (c) 2026 Jellybit), src/renderer/src/haptics/dsp.ts GrainVoice + designer/clips/model.ts
+    renderClip/CLIP_PRESETS, read 2026-11-18. Partial on a separate actuator height = own idea."""
+
+    def __init__(self, p, rng):
+        super().__init__(p, rng)
+        self.pending = sorted((float(t), 0.0) for t in p.get("at", []))  # (layer time, extra gain dB)
+        self.next_t = 0.0 if p.get("rate") else None
+
+    def _hit(self, drive, gdb):
+        P = lambda k, d: self.P(k, drive, d)
+        f0 = P("freq", 110)
+        f1, dur = P("f_end", f0), P("dur", 0.12)
+        m = max(2, int(SR * dur))
+        t = np.arange(m) / SR
+        k = math.log(max(f1, 1) / max(f0, 1)) / dur
+        ph = 2 * np.pi * np.cumsum(f0 * np.exp(k * t)) / SR
+        dec = max(P("decay", 0.035), 1e-4)
+        env = np.minimum(1, t / max(P("attack", 0.002), 1e-4)) * np.exp(-t / dec)
+        env *= np.minimum(1, (dur - t) / 0.002)
+        body = np.sin(ph)
+        nz = P("noise", 0)
+        if nz:
+            from scipy.signal import butter, sosfilt
+            lp = min(P("noise_lp", min(3 * f0, 250)), 0.45 * SR)
+            click = sosfilt(butter(2, lp, "low", fs=SR, output="sos"), self.rng.uniform(-1, 1, m)) * np.exp(-3 * t / dec)
+            body = body * (1 - nz) + click * nz * 2
+        g = dsp.db(gdb + self.rng.uniform(*self.p.get("gain_jitter", [-1.4, 0])))
+        xr = self.p.get("x", 0)
+        x = self.rng.uniform(*xr) if isinstance(xr, list) else xr
+        y = self.p.get("y", 0)
+        waves = []
+        pr, pg, py = P("partial", 0), P("partial_gain", 0.25), self.p.get("partial_y")
+        if pr:
+            pa = max(P("partial_attack", 0.008), 1e-4)  # softer onset: a 2 ms start splatters >300 Hz on the pads
+            part = np.sin(ph * pr) * np.exp(-t * 1.6 / dec) * pg * (0.5 - 0.5 * np.cos(np.pi * np.minimum(1, t / pa)))
+            part /= np.maximum(np.minimum(1, t / max(P("attack", 0.002), 1e-4)), 1e-6)  # env's attack applied once
+            if py is None:
+                body = body * (1 - pg) + part
+            else:
+                waves.append((part * env * g, gains(x, py)))
+        waves.append((body * env * g, gains(x, y)))
+        return waves
+
+    def render_multi(self, t0, n, drive):
+        out = {a: np.zeros(n) for a in ACTUATORS}
+        t1 = t0 + n / SR
+        rate = self.P("rate", drive, 0)
+        while rate and self.next_t is not None and self.next_t < t1:
+            self.pending.append((self.next_t, 0.0))
+            jit = self.P("jitter", drive, 0)
+            self.next_t += (1 + (self.rng.uniform() - 0.5) * jit) / rate
+        self.pending.sort()
+        keep = []
+        for th, gdb in self.pending:
+            if th >= t1:
+                keep.append((th, gdb))
+                continue
+            for w, pos in self._hit(drive, gdb):
+                self.active.append([w, 0, int(min(max(th - t0, 0) * SR, n - 1)), pos])
+            ds = self.P("doublet_s", drive, 0)
+            if ds and gdb == 0.0:
+                keep.append((th + ds, 20 * math.log10(max(self.P("doublet_gain", drive, 0.7), 1e-3))))
+        self.pending = keep
+        self._mix_active(out, n)
         return out
 
 
@@ -256,7 +340,7 @@ class Sweep(Gen):
 
 
 GENS = {"tone": Tone, "noise": Noise, "grains": Grains, "swell": Swell,
-        "engine": Engine, "pulses": Pulses, "sweep": Sweep}
+        "engine": Engine, "pulses": Pulses, "sweep": Sweep, "hits": Hits}
 VOICES = ("click", "strong", "pulse", "tone", "sweep")
 
 
@@ -273,6 +357,15 @@ def balance(pan: float, law: str = "equal_power") -> tuple[float, float]:
         return min(1.0, 1.0 - p), min(1.0, 1.0 + p)
     th = (p + 1) * math.pi / 4
     return math.sqrt(2) * math.cos(th), math.sqrt(2) * math.sin(th)
+
+def _ramp(prev, cur, n):
+    """Linear ramp prev -> cur over one block (scalar when unchanged). Stops 10 ms zipper steps when a path moves,
+    a GUI slider/mute changes a layer gain. Idea: 10 ms parameter smoothing in Jellybit/DualSense-Haptic-Designer
+    (MIT) dsp.ts ContinuousVoice (one-pole there; linear per block here, own choice)."""
+    if prev is None or prev == cur:
+        return cur
+    return prev + (cur - prev) * np.arange(1, n + 1) / n
+
 
 def env_gain(t: np.ndarray, env: dict, dur, released_at) -> np.ndarray:
     """ADSR. shape "cos": raised-cosine attack/release instead of linear ramps (no slope corners at start/end;
@@ -332,6 +425,7 @@ class LayerInst:
         self.rng = rng
         self.duck = spec.get("duck")  # {"by": 1-based layer, ...}; resolved in EffectInst
         self.ducker = None
+        self.g_prev, self.gain_prev = None, None  # last block's position gains / layer gain (ramps)
 
     def done(self, t, released_at) -> bool:
         r = self.env.get("r", 0.05)
@@ -355,6 +449,9 @@ class EffectInst:
                 L.ducker = Ducker(L.duck, key.gain * dsp.db(L.duck.get("ref_db", -6)), 80 / SR)
         self.pan, self.pan_law, self.y_override = None, "equal_power", None  # set by the bridge
         self.directional = preset.get("directional")
+        fl = preset.get("floor")
+        self.floor = ({} if fl is True else dict(fl)) if fl else None
+        self.floor_zi = None
         self.sweep_from = preset.get("sweep_from", "left")
         self.priority = preset.get("priority", 0)
         self.duck_others = preset.get("duck_others")
@@ -391,6 +488,8 @@ class EffectInst:
             if not self.pos_override:
                 if self.y_override is not None:  # bridge_map "y" column (height only)
                     y = self.y_override
+                if self.floor is not None:
+                    y = 0.0  # structure-borne: through the grips (hands on the "wall")
                 if self.pan is not None and self.directional == "sweep":
                     if abs(self.pan) < SWEEP_CENTRE:
                         x = 0.0
@@ -407,12 +506,16 @@ class EffectInst:
                 if not spatial:  # collapse to equal distribution
                     s = sum(multi.values()) * 0.5
                     multi = {a: s for a in ACTUATORS}
-                parts[i] = {a: multi[a] * e * L.gain for a in ACTUATORS}
+                gr = _ramp(L.gain_prev, L.gain, n)
+                parts[i] = {a: multi[a] * e * gr for a in ACTUATORS}
                 peaks[i] = max(float(np.max(np.abs(v))) for v in parts[i].values())
             else:
-                mono = L.gen.render(max(lt[0], 0), n, drive) * e * L.gain
-                parts[i] = {a: mono * g[a] for a in ACTUATORS}
+                mono = L.gen.render(max(lt[0], 0), n, drive) * e * _ramp(L.gain_prev, L.gain, n)
+                gp = L.g_prev or g
+                parts[i] = {a: mono * _ramp(gp[a], g[a], n) for a in ACTUATORS}
+                L.g_prev = g
                 peaks[i] = float(np.max(np.abs(mono)))
+            L.gain_prev = L.gain
         for i, L in enumerate(self.layers):  # sidechain after all keys are rendered (key = pre-duck level)
             if L.ducker is not None:
                 dg = L.ducker.step(peaks[L.duck_key], n)
@@ -424,6 +527,8 @@ class EffectInst:
             if self.layer_rec is not None:
                 for a in ACTUATORS:
                     self.layer_rec[i][a].append(parts[i][a] * self.gain if parts[i] is not None else np.zeros(n))
+        if self.floor is not None:
+            self._floor(out, t0, n)
         self.t += n / SR
         if self.pan is not None and self.directional != "sweep" and spatial:
             wl, wr = balance(self.pan, self.pan_law)
@@ -437,6 +542,28 @@ class EffectInst:
             gdb = 20 * math.log10(max(self.gain, 1e-6))
             voices = [(t, k, g, db_ + gdb, sp) for t, k, g, db_, sp in voices]
         return out, voices
+
+    def _floor(self, out, t0, n):
+        """Distance for structure-borne sources [own idea, user 2026-11-18: floor shakes, felt through a wall]:
+        high frequencies die faster along a floor, so far = duller and softer onset. near = bridge gain mapped
+        0.15..1 -> 0..1 (gain 1 = GUI / near). lp_near 250 Hz (grip top: no change), lp_far 70 Hz,
+        attack_far_ms 40 (linear fade-in from the effect start). Gait dataset (Chakraborty et al. 2025, Sci Data
+        12:1617): footstep floor vibration mostly 0-250 Hz."""
+        from scipy.signal import butter, sosfilt
+        near = min(1.0, max(0.0, (self.gain - 0.15) / 0.85))
+        f = self.floor
+        if near < 1.0:
+            fc = f.get("lp_far", 70.0) + (f.get("lp_near", 250.0) - f.get("lp_far", 70.0)) * near
+            sos = butter(2, fc, "low", fs=SR, output="sos")
+            if self.floor_zi is None:
+                self.floor_zi = {a: np.zeros((sos.shape[0], 2)) for a in ACTUATORS}
+            for a in ACTUATORS:
+                out[a], self.floor_zi[a] = sosfilt(sos, out[a], zi=self.floor_zi[a])
+        att = f.get("attack_far_ms", 40.0) / 1000 * (1 - near)
+        if att > 0 and t0 < att:
+            r = np.minimum(1, (t0 + np.arange(n) / SR) / att)
+            for a in ACTUATORS:
+                out[a] *= r
 
     def _due_voices(self, L, lt, n, drive, g):
         res = []

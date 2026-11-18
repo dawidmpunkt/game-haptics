@@ -1,0 +1,22 @@
+{
+ "desc": "low-health heartbeat: one lub-dub (thump 110->50 Hz, 2nd beat +0.18 s x0.7), grips; one per game alarm beep (Jellybit DualSense-Haptic-Designer (MIT) material/clip numbers: Heartbeat)",
+ "layers": [
+  {
+   "gen": "hits",
+   "p": {
+    "freq": 110,
+    "f_end": 50,
+    "dur": 0.12,
+    "decay": 0.035,
+    "doublet_s": 0.18,
+    "doublet_gain": 0.7,
+    "y": 0,
+    "at": [
+     0
+    ]
+   },
+   "dur": 0.35,
+   "gain_db": -3
+  }
+ ]
+}

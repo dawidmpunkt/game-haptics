@@ -1,0 +1,24 @@
+{
+ "desc": "metal, grips only: 62 Hz body + partial x2.76 = 171 Hz, both on the grips",
+ "layers": [
+  {
+   "gen": "hits",
+   "p": {
+    "freq": 62,
+    "f_end": 60,
+    "dur": 0.3,
+    "decay": 0.09,
+    "noise": 0.1,
+    "partial": 2.76,
+    "partial_gain": 0.35,
+    "at": [
+     0
+    ],
+    "y": 0,
+    "partial_y": 0
+   },
+   "dur": 0.35,
+   "gain_db": -3
+  }
+ ]
+}

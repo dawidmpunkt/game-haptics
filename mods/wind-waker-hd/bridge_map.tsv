@@ -17,7 +17,7 @@ snd:bow_arrow	bow_release	once		0.10
 snd:hookshot_grapple	projectile_r_to_l	once		0.45
 snd:explosion	explosion	once		1.20
 # --- sounds: impacts, steps, body
-snd:enemy_heavy_step	step_gravel	once		0.10
+snd:enemy_heavy_step	stomp_floor	once		0.10
 snd:land_fall	step_gravel	once		0.10
 snd:break_crash	step_gravel	once		0.10
 snd:impact_object	step_gravel	once		0.10
@@ -79,3 +79,7 @@ act:swim	swim	hold		0.00
 vib:shock	parry_perfect	once		0.10
 vib:quake	ground_rumble	hold		0.00
 vib:quake_custom	ground_rumble	hold		0.00
+# low-health alarm (ui sound, one per beep) -> lub-dub
+snd:JA_SE_ALMOST_DIE_ALERM_1	heartbeat	once		0.30
+snd:JA_SE_ALMOST_DIE_ALERM_2	heartbeat	once		0.30
+snd:JA_SE_ALMOST_DIE_ALERM_3	heartbeat	once		0.30

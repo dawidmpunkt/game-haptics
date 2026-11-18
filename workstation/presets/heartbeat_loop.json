@@ -1,0 +1,27 @@
+{
+ "desc": "heartbeat as a held rhythm, 72 bpm (drive: 60..120 bpm), for testing the rate mode",
+ "layers": [
+  {
+   "gen": "hits",
+   "p": {
+    "freq": 110,
+    "f_end": 50,
+    "dur": 0.12,
+    "decay": 0.035,
+    "doublet_s": 0.18,
+    "doublet_gain": 0.7,
+    "y": 0,
+    "rate": [
+     "drive",
+     1.0,
+     2.0
+    ]
+   },
+   "env": {
+    "a": 0.01,
+    "r": 0.3
+   },
+   "gain_db": -3
+  }
+ ]
+}

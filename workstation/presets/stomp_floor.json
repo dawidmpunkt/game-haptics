@@ -1,0 +1,42 @@
+{
+ "desc": "big enemy stomp, structure-borne (floor): 80->38 Hz thump + noise, grips; with distance duller + softer onset (\"floor\", own idea)",
+ "floor": true,
+ "layers": [
+  {
+   "gen": "hits",
+   "p": {
+    "at": [
+     0
+    ],
+    "freq": 80,
+    "f_end": 38,
+    "dur": 0.3,
+    "decay": 0.09,
+    "noise": 0.35,
+    "noise_lp": 200,
+    "y": 0
+   },
+   "dur": 0.35,
+   "gain_db": 0
+  },
+  {
+   "gen": "noise",
+   "p": {
+    "lp": 90,
+    "hp": 30
+   },
+   "pos": {
+    "x": 0,
+    "y": 0
+   },
+   "dur": 0.5,
+   "env": {
+    "a": 0.02,
+    "d": 0.15,
+    "s": 0.2,
+    "r": 0.2
+   },
+   "gain_db": -10
+  }
+ ]
+}

@@ -152,10 +152,14 @@ class Main(QMainWindow):
         self.padcap = QCheckBox("Pad EQ low cap 140 Hz")  # A/B, VIBRATION_SOURCES.md §8 round 4 (default off)
         self.padcap.setChecked(bool(eng.s.eq_pad_low_cap_hz))
         self.padcap.toggled.connect(self.set_padcap)
-        for w in (b_play, b_layer, b_rel, b_stop, self.rep, self.padcap):
+        self.dist = QComboBox(toolTip="Play as a world source at this distance (bridge gain curve "
+                                      "500/d, 0.15..1); \"floor\" presets also get duller + softer")
+        for d in (500, 1000, 2000, 3000):
+            self.dist.addItem(f"dist {d}", d)
+        for w in (b_play, b_layer, b_rel, b_stop, self.rep, self.padcap, self.dist):
             w.setFocusPolicy(Qt.NoFocus)
         buttons = QHBoxLayout()
-        for w in (b_play, b_layer, b_rel, b_stop, self.rep, self.padcap):
+        for w in (b_play, b_layer, b_rel, b_stop, self.rep, self.padcap, self.dist):
             buttons.addWidget(w)
 
         form = QFormLayout()
@@ -251,7 +255,8 @@ class Main(QMainWindow):
     def start(self, preset, label, keep=False):
         if self.inst and not keep:
             self.inst.release()
-        self.inst = self.e.play(preset)
+        d = self.dist.currentData()
+        self.inst = self.e.play(preset, gain=min(1.0, max(0.15, 500.0 / max(d, 500.0))))  # = bridge curve
         self.repeat_at = None
         self.playing = label
         self.release_at = None if is_held(preset) else time.monotonic() + voice_end(preset)

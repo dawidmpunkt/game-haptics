@@ -1,0 +1,32 @@
+{
+ "desc": "held running rhythm: taps 170->140 Hz at 7/s (drive 4..9/s), 10 % jitter, slight L/R scatter (rhythm/jitter/scatter from Jellybit DualSense-Haptic-Designer (MIT) Footsteps; tap lowered + softened: their 230 Hz / 7 ms tap = -8 dB >300 Hz here)",
+ "layers": [
+  {
+   "gen": "hits",
+   "p": {
+    "rate": [
+     "drive",
+     4,
+     9
+    ],
+    "jitter": 0.1,
+    "freq": 170,
+    "f_end": 140,
+    "dur": 0.03,
+    "attack": 0.003,
+    "decay": 0.012,
+    "noise": 0.15,
+    "x": [
+     -0.15,
+     0.15
+    ],
+    "y": 0.9
+   },
+   "env": {
+    "a": 0.01,
+    "r": 0.2
+   },
+   "gain_db": 0
+  }
+ ]
+}

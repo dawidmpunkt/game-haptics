@@ -243,3 +243,76 @@ def test_limiter_peaks_meter():
     eng.play(pre, seed=1, gain=8.0)
     eng.render_offline(0.5)
     assert max(v for v in eng.limiter_peaks().values() if v is not None) > 0
+
+
+# --- hits generator, floor, ramps (2026-11-18 round 5) -------------------------------------------
+from workstation.effects import SR, EffectInst, Hits
+
+
+def _render(preset, secs, gain=1.0, seed=3):
+    e = EffectInst(preset, seed=seed, gain=gain)
+    blocks = [e.render(80, 0.5)[0] for _ in range(int(secs * SR / 80))]
+    return {a: np.concatenate([b[a] for b in blocks]) for a in sc.ACTUATORS}
+
+
+def _onsets(x, thr=0.05, gap_s=0.05):
+    """Hit onset times: first sample above thr after >= gap_s below it (envelope = |x|)."""
+    above, out, last = np.abs(x) > thr, [], -1e9
+    for i in np.nonzero(above)[0]:
+        if i - last > gap_s * SR:
+            out.append(i / SR)
+        last = i
+    return out
+
+
+def _zc_freq(x):
+    z = np.nonzero(np.diff(np.signbit(x)))[0]
+    return SR / np.mean(np.diff(z)) / 2 if len(z) > 2 else 0.0
+
+
+def test_hits_pitch_drop_and_onsets():
+    h = Hits({"at": [0.0], "freq": 110, "f_end": 50, "dur": 0.12, "decay": 1.0, "gain_jitter": [0, 0], "y": 0},
+             np.random.default_rng(0))
+    x = np.concatenate([h.render_multi(i * 0.01, 80, 0)["grip_l"] for i in range(13)])
+    assert _zc_freq(x[:240]) > 90 and _zc_freq(x[720:960]) < 65  # exponential glide 110 -> 50 Hz
+    pre = {"layers": [{"gen": "hits", "p": {"at": [0.05], "freq": 110, "f_end": 50, "dur": 0.12, "decay": 0.035,
+                                            "doublet_s": 0.18, "doublet_gain": 0.7, "gain_jitter": [0, 0], "y": 0},
+                       "dur": 0.5}]}
+    g = np.abs(_render(pre, 0.5)["grip_l"])
+    on = _onsets(g, gap_s=0.03)
+    assert len(on) == 2 and abs(on[0] - 0.05) < 0.005 and abs(on[1] - 0.23) < 0.005
+    pk = [g[int(t * SR):int(t * SR) + 200].max() for t in on]
+    assert 0.6 < pk[1] / pk[0] < 0.8
+
+
+def test_hits_partial_on_pads_and_rate():
+    pre = {"layers": [{"gen": "hits", "p": {"at": [0], "freq": 95, "f_end": 95, "dur": 0.3, "decay": 0.2,
+                                            "partial": 2.76, "partial_gain": 0.35, "y": 0, "partial_y": 1,
+                                            "gain_jitter": [0, 0]}, "dur": 0.35}]}
+    o = _render(pre, 0.3)
+    assert abs(_zc_freq(o["grip_l"]) - 95) < 6 and abs(_zc_freq(o["pad_l"]) - 262) < 15  # generic test values
+    pre = {"layers": [{"gen": "hits", "p": {"rate": 4, "freq": 150, "dur": 0.03, "decay": 0.01, "y": 0}}]}
+    onsets = len(_onsets(_render(pre, 2.0)["grip_l"], gap_s=0.08))
+    assert 7 <= onsets <= 9  # 4/s over 2 s, first at t=0
+
+
+def test_floor_grips_only_duller_and_softer_far():
+    pre = {"floor": True, "layers": [{"gen": "noise", "p": {"lp": 250, "hp": 20}, "pos": {"x": 0, "y": 1}, "dur": 0.4,
+                                      "env": {"a": 0.001}}]}
+    near, far = _render(pre, 0.4, 1.0), _render(pre, 0.4, 0.15)
+    assert np.max(np.abs(near["pad_l"])) < 1e-9  # y forced to the grips
+    def hf(x):
+        sp = np.abs(np.fft.rfft(x)); f = np.fft.rfftfreq(len(x), 1 / SR)
+        return sp[f > 150].sum() / sp.sum()
+    assert hf(far["grip_l"]) < 0.5 * hf(near["grip_l"])
+    head = slice(0, int(0.01 * SR))
+    assert np.max(np.abs(far["grip_l"][head])) < 0.4 * np.max(np.abs(near["grip_l"][head])) * 0.15 + 1e-9
+
+
+def test_layer_gain_change_is_ramped():
+    pre = {"layers": [{"gen": "tone", "p": {"freq": 100}, "pos": {"x": 0, "y": 0}}]}
+    e = EffectInst(pre, seed=1)
+    e.render(80, 0.5)
+    e.layers[0].gain = 0.0  # GUI mute
+    x = e.render(80, 0.5)[0]["grip_l"]
+    assert np.max(np.abs(x[:10])) > 0.1 and np.max(np.abs(x[-5:])) < 0.1  # fades over the block, no hard cut

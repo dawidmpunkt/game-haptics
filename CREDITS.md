@@ -1,7 +1,8 @@
 # Credits
 
 ## Code
-No third-party code. µ-law = own implementation of ITU-T G.711.
+µ-law = own implementation of ITU-T G.711.
+- Jellybit/DualSense-Haptic-Designer, https://github.com/Jellybit/DualSense-Haptic-Designer (master, read 2026-11-18), MIT, Copyright (c) 2026 Jellybit: grain formulas + clip/material numbers ported to Python in `workstation/effects.py` `Hits` (from `src/renderer/src/haptics/dsp.ts` GrainVoice, `src/renderer/src/designer/clips/model.ts`); ideas: 10 ms param smoothing (`_ramp`), per-channel clip warning (GUI limiter line). MIT notice: see `THIRD_PARTY_LICENSES.md`.
 
 ## Protocol knowledge / ideas
 - iczero/steam-controller-stuff, mwdmwd/sc26re: haptic report RE

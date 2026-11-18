@@ -1,0 +1,24 @@
+{
+ "desc": "metal: 85 Hz body on the grips, inharmonic partial x2.76 = 235 Hz on the pads (ratio from Jellybit DualSense-Haptic-Designer (MIT) material/clip numbers: metal; split over actuators = own idea) (body 85 Hz: a 262 Hz partial's decay skirt reached >300 Hz, -10 dB after the pad EQ)",
+ "layers": [
+  {
+   "gen": "hits",
+   "p": {
+    "freq": 85,
+    "f_end": 83,
+    "dur": 0.3,
+    "decay": 0.09,
+    "noise": 0.1,
+    "partial": 2.76,
+    "partial_gain": 0.35,
+    "at": [
+     0
+    ],
+    "y": 0,
+    "partial_y": 1
+   },
+   "dur": 0.35,
+   "gain_db": -3
+  }
+ ]
+}

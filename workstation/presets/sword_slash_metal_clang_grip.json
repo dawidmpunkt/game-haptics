@@ -1,0 +1,112 @@
+{
+ "desc": "variant of sword_slash_metal: ring (layer 3) = metal hit with inharmonic partial x2.76 on the grips (replaces the 110 Hz tone)",
+ "layers": [
+  {
+   "gen": "noise",
+   "p": {
+    "hp": [
+     "curve",
+     [
+      [
+       0,
+       85
+      ],
+      [
+       0.1,
+       110
+      ],
+      [
+       0.22,
+       90
+      ]
+     ]
+    ],
+    "lp": [
+     "curve",
+     [
+      [
+       0,
+       130
+      ],
+      [
+       0.1,
+       160
+      ],
+      [
+       0.22,
+       135
+      ]
+     ]
+    ]
+   },
+   "pos": {
+    "x": 0,
+    "y": 1.0
+   },
+   "dur": 0.08,
+   "env": {
+    "a": 0.06,
+    "r": 0.14,
+    "shape": "cos"
+   },
+   "gain_db": -6.0,
+   "start": 0.195
+  },
+  {
+   "gen": "tone",
+   "p": {
+    "freq": [
+     "curve",
+     [
+      [
+       0,
+       80
+      ],
+      [
+       0.12,
+       110
+      ],
+      [
+       0.3,
+       75
+      ]
+     ]
+    ],
+    "am_hz": 11,
+    "am_depth": 0.5
+   },
+   "pos": {
+    "x": 0,
+    "y": 0.2
+   },
+   "start": 0.06,
+   "dur": 0.1,
+   "env": {
+    "a": 0.08,
+    "r": 0.14,
+    "shape": "cos"
+   },
+   "gain_db": -6
+  },
+  {
+   "gen": "hits",
+   "p": {
+    "freq": 62,
+    "f_end": 60,
+    "dur": 0.3,
+    "decay": 0.09,
+    "noise": 0.1,
+    "partial": 2.76,
+    "partial_gain": 0.35,
+    "at": [
+     0
+    ],
+    "y": 0,
+    "partial_y": 0
+   },
+   "start": 0.16,
+   "dur": 0.35,
+   "gain_db": -8
+  }
+ ]
+}

@@ -171,3 +171,14 @@ User: "layers cancel each other out … gating to lift out individual layers (bo
 [5] "Mechanical vibration influences the perception of electrovibration" (masking strongest at equal frequency) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5852143/
 [6] Giannoulis, Massberg, Reiss, "Digital Dynamic Range Compressor Design — A Tutorial and Analysis", JAES 60(6), 2012
 [7] Meta haptics best practices https://developers.meta.com/horizon/design/haptics-best-practices/
+
+## 9. Impact hits, floor, smoothing (round 5, 2026-11-18)
+Sources checked (user links): Jellybit/DualSense-Haptic-Designer (MIT) = useful; prompt-to-touch (text → GPT-4o → AudioLDM2 audio, no license) = idea only; Zenodo 7796211 (WatchID, smartwatch accelerometer 50 Hz) = no; mshivam019/ww-ps5 (PS5 port of ZeldaWWHDRecomp, SDL rumble passthrough, MPL-2.0) = no new hooks; Chakraborty et al. 2025 [8] = floor-borne reference (user: floor shaking felt through a wall *is* vibrotactile).
+- **`hits` generator** (formulas from Jellybit `dsp.ts` GrainVoice / `clips/model.ts`): exp. pitch drop per hit, noise click decaying 3× faster than the body, inharmonic partial (metal ×2.76, glass ×2.4), doublet (+0.18 s ×0.7), rate + jitter rhythm, amp 0.85–1. Own: partial on its own height (body grips, partial pads), raised-cosine partial attack (8 ms; 2 ms splattered >300 Hz).
+- Jellybit's numbers are for a DualSense at 48 kHz: tap 230 Hz / 7 ms decay = −8 dB >300 Hz on our pads → `footsteps_run` uses 170→140 Hz / 12 ms (−21 dB). Metal partial 262 Hz: decay skirt + pad EQ → −10 dB; body 85 Hz → partial 235 Hz (−18 dB, ≈ −49 dBFS abs.).
+- **floor** (own idea): structure-borne sources play on the grips; with distance (bridge gain 1→0.15) LP 250→70 Hz and attack 0→40 ms, on top of the gain. Basis: footstep floor vibration mostly 0–250 Hz [8]; high frequencies attenuate faster in structures (general wave damping, not measured here).
+- **Ramps** (idea: Jellybit 10 ms param smoothing): position + layer gain ramp linearly per 10 ms block (paths, GUI mute/intensity).
+- **Limiter meter** in the GUI (idea: Jellybit "Clips" marker): peak vs knee per actuator.
+- Not taken: Jellybit's tanh-only output, its 28 Hz explosion floor (below the grips), prompt-to-touch audio generation.
+
+[8] Chakraborty, Chandan, Anchal, Mukhopadhyay, Kar, "A Structural Vibration-based Dataset for Human Gait Recognition", Sci Data 12:1617 (2025), CC BY-NC-ND 4.0, https://pmc.ncbi.nlm.nih.gov/articles/PMC12501299/

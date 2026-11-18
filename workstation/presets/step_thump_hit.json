@@ -1,0 +1,21 @@
+{
+ "desc": "heavy step: thump 110->50 Hz pitch drop + short noise click, grips (Jellybit DualSense-Haptic-Designer (MIT) material/clip numbers: thumpGrain)",
+ "layers": [
+  {
+   "gen": "hits",
+   "p": {
+    "at": [
+     0
+    ],
+    "freq": 110,
+    "f_end": 50,
+    "dur": 0.12,
+    "decay": 0.035,
+    "noise": 0.25,
+    "y": 0
+   },
+   "dur": 0.15,
+   "gain_db": -2
+  }
+ ]
+}

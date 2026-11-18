@@ -1,0 +1,21 @@
+{
+ "desc": "stone/gravel step: 150->110 Hz, very short, noisy, between grips and pads (Jellybit DualSense-Haptic-Designer (MIT) material/clip numbers: stone)",
+ "layers": [
+  {
+   "gen": "hits",
+   "p": {
+    "at": [
+     0
+    ],
+    "freq": 150,
+    "f_end": 110,
+    "dur": 0.05,
+    "decay": 0.012,
+    "noise": 0.5,
+    "y": 0.5
+   },
+   "dur": 0.08,
+   "gain_db": -1
+  }
+ ]
+}
