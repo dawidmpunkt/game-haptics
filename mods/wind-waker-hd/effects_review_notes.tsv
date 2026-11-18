@@ -39,6 +39,8 @@ old comment: haptics feel good. audible content is annoying -> retspl"	2026-11-1
 explosion	3	OK	"good now
 
 old comment: haptics feel good (could be maybe more intense). audible content is annoying -> retspl"	2026-11-18 13:20
+footsteps_run		Change	"feels ok. needs to be adjusted to links running speed. tuned: L1 -9 dB
+written to preset 2026-11-18 22:52: L1 -9 dB"	2026-11-18 22:52
 ground_rumble		OK		2026-11-18 13:20
 ground_rumble	1	OK	"good now
 
@@ -55,6 +57,9 @@ ground_rumble_am25	2	OK		2026-11-18 13:27
 ground_rumble_am75		Change	see above... unexpectedly, this feels less alive/dynamiv	2026-11-18 13:27
 ground_rumble_am75	1	Change		2026-11-18 13:27
 ground_rumble_am75	2	Change		2026-11-18 13:27
+heartbeat		OK	feels good	2026-11-18 22:53
+heartbeat	1	OK		2026-11-18 22:53
+heartbeat_loop		OK	feels good.	2026-11-18 22:54
 hit_left		OK	"good now. 
 
 old comment: hi freq annoying"	2026-11-18 13:28
@@ -109,6 +114,12 @@ step_metal	1	OK	interesting	2026-11-18 10:37
 step_metal	2	OK	"good now. 
 
 old comment: interesting, but hi freq annoying (try to shift to low freq, large metal plate or something?)"	2026-11-18 13:33
+step_metal_hit		OK		2026-11-18 22:55
+step_metal_hit	1	OK		2026-11-18 22:55
+step_metal_hit_grip		OK		2026-11-18 22:55
+step_stone_hit		OK	written to preset 2026-11-18 22:56: L1 +4 dB	2026-11-18 22:56
+step_thump_hit		OK	written to preset 2026-11-18 22:57: L1 +4 dB	2026-11-18 22:57
+step_wood_hit		OK	written to preset 2026-11-18 22:57: L1 +4 dB	2026-11-18 22:57
 swim		OK	"ok. 
 old comment: check intensity and check if layer 3 is worth it (increas its intensity?)
 
@@ -135,6 +146,8 @@ sword_slash_metal	1	OK	"ok.
 old comment: almost unnnoticeable (maybe more intense for testing or get rid of?)"	2026-11-18 16:47
 sword_slash_metal	2	OK		2026-11-18 16:11
 sword_slash_metal	3	OK		2026-11-18 16:11
+sword_slash_metal_clang		OK		2026-11-18 22:58
+sword_slash_metal_clang_grip		OK		2026-11-18 22:58
 sword_swing		OK	"ok.
 
 old comment: feels good
