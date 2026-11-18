@@ -7,6 +7,8 @@ List = effects_review.tsv (run effects_review.py first); presets/engine = workst
 HapticEngine; same calls as workstation/gui.py). Verdicts -> effects_review_notes.tsv (preset, layer, review,
 notes, updated); layer "" = whole effect. Keys: Space play effect, Shift+Space play on top (keeps the running effect: priority/ducking test), L play selected layer, Up/Down move,
 Esc release (held effects end), Shift+Esc hard stop, R repeat. Own code.
+Layer panel (per effect): tick = layer plays, intensity (live), delay / phase / AM phase (next play; Repeat loops);
+tuning line goes into the effect's note; "Write to preset" bakes it into the preset JSON (review_tuning.py).
 """
 from __future__ import annotations
 
@@ -19,11 +21,13 @@ sys.path.insert(0, str(REPO))
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QLabel,
-                               QMainWindow, QPlainTextEdit, QPushButton, QSplitter, QTreeWidget,
-                               QTreeWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFormLayout, QGridLayout, QHBoxLayout, QLabel,
+                               QMainWindow, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea, QSlider,
+                               QSplitter, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
-from workstation import sc2026 as sc
+sys.path.insert(0, str(HERE))
+import review_tuning as rt
+from workstation import dsp, sc2026 as sc
 from workstation.effects import load_presets
 from workstation.engine import HapticEngine
 
@@ -106,7 +110,10 @@ class Main(QMainWindow):
         super().__init__()
         self.e, self.presets, self.table, self.notes = eng, presets, table, notes
         self.inst = None          # playing EffectInst
-        self.last = None          # (preset dict, label) for repeat
+        self.last = None          # (kind, name, layer index) for repeat (rebuilt -> picks up tuning)
+        self.tune = {}            # preset -> review_tuning list (session)
+        self.panel_name = None
+        self.inst_name, self.inst_map = None, {}
         self.repeat_at = None
         self.setWindowTitle(f"WWHD effect review — {sink_desc}")
 
@@ -152,8 +159,17 @@ class Main(QMainWindow):
         form.addRow("Review", self.verdict)
         form.addRow("Notes", self.note)
         self.status = QLabel()
+        self.tune_host = QWidget()
+        self.tune_grid = QGridLayout(self.tune_host)
+        scroll = QScrollArea(widgetResizable=True)
+        scroll.setWidget(self.tune_host)
+        scroll.setMaximumHeight(230)
+        scroll.setFocusPolicy(Qt.NoFocus)
         right = QVBoxLayout()
         right.addWidget(self.info, 1)
+        right.addWidget(QLabel("<b>Layers</b> — tick / intensity: live (re-ticking a firmware-voice layer: next play) · "
+                               "delay / phase: next play (Repeat R loops)"))
+        right.addWidget(scroll)
         right.addLayout(buttons)
         right.addLayout(form)
         right.addWidget(self.status)
@@ -194,6 +210,8 @@ class Main(QMainWindow):
         if not item:
             return
         name, layer = self.key(item)
+        if name != self.panel_name:
+            self.build_panel(name)
         rows = self.table[name]
         lines = [f"<b>{name}</b>" + (" — <i>held: plays until Esc</i>" if name in self.presets
                                      and is_held(self.presets[name]) else "")]
@@ -227,27 +245,166 @@ class Main(QMainWindow):
         if self.inst and not keep:
             self.inst.release()
         self.inst = self.e.play(preset)
-        self.last = (preset, label)
         self.repeat_at = None
         self.playing = label
         self.release_at = None if is_held(preset) else time.monotonic() + voice_end(preset)
 
+    def tune_for(self, name):
+        return self.tune.setdefault(name, rt.default_tune(self.presets[name]))
+
+    def _play(self, kind, name, i=None):
+        t = self.tune_for(name)
+        if kind == "layer":
+            tuned, m = rt.apply(self.presets[name], t, keep_all=True)
+            pre, label, imap = solo(tuned, m[i]), f"{name} layer {i + 1}", {i: 0}
+        else:
+            pre, imap = rt.apply(self.presets[name], t, keep_off_pcm=True)
+            label = name + (" (on top)" if kind == "top" else "")
+        self.start(pre, label, keep=kind == "top")
+        self.inst_name, self.inst_map = name, imap
+        for j in imap:
+            if not t[j]["on"]:
+                self.live(name, j)  # unticked = muted (live re-tick), also in solo
+        self.last = (kind, name, i)
+
     def play_effect(self):
         k = self.key()
         if k and k[0] in self.presets:
-            self.start(self.presets[k[0]], k[0])
+            self._play("effect", k[0])
 
     def play_on_top(self):
         k = self.key()
         if k and k[0] in self.presets:
-            self.start(self.presets[k[0]], k[0] + " (on top)", keep=True)
+            self._play("top", k[0])
 
     def play_layer(self):
         k = self.key()
-        if not (k and k[0] in self.presets):
+        if k and k[0] in self.presets:
+            self._play("layer", k[0], int(k[1] or 1) - 1)
+
+    # --- layer tuning panel ------------------------------------------------------------
+    def build_panel(self, name):
+        while self.tune_grid.count():
+            w = self.tune_grid.takeAt(0).widget()
+            if w:
+                w.setParent(None)  # detach now (deleteLater alone leaves it visible until the event loop runs)
+                w.deleteLater()
+        self.panel_name = name
+        if name not in self.presets:
             return
-        i = int(k[1] or 1) - 1
-        self.start(solo(self.presets[k[0]], i), f"{k[0]} layer {i + 1}")
+        P, t = self.presets[name], self.tune_for(name)
+        for col, h in enumerate(("layer", "intensity", "", "delay", "", "phase", "", "AM phase", "")):
+            self.tune_grid.addWidget(QLabel(f"<i>{h}</i>"), 0, col)
+
+        def slider(lo, hi, v, fmt, cb):
+            s_, lab = QSlider(Qt.Horizontal), QLabel()
+            s_.setRange(lo, hi)
+            s_.setValue(int(round(v)))
+            s_.setFocusPolicy(Qt.NoFocus)
+            s_.setMinimumWidth(90)
+            lab.setText(fmt(s_.value()))
+            lab.setMinimumWidth(48)
+            s_.valueChanged.connect(lambda x: (lab.setText(fmt(x)), cb(x)))
+            return s_, lab
+
+        for i, L in enumerate(P["layers"]):
+            r, ti = i + 1, t[i]
+            cb = QCheckBox(f"L{i + 1} {L.get('gen') or L.get('voice')}")
+            cb.setChecked(ti["on"])
+            cb.setFocusPolicy(Qt.NoFocus)
+            cb.toggled.connect(lambda on, i=i: self.set_tune(name, i, "on", on))
+            self.tune_grid.addWidget(cb, r, 0)
+            widgets = [slider(-20, 10, ti["gain_db"], lambda x: f"{x:+d} dB",
+                              lambda x, i=i: self.set_tune(name, i, "gain_db", float(x))),
+                       slider(0, 40, ti["delay_ms"] / 5, lambda x: f"+{5 * x} ms",
+                              lambda x, i=i: self.set_tune(name, i, "delay_ms", 5.0 * x))]
+            if rt.has_phase(L):
+                ph = ti["phase"] if ti["phase"] is not None else L.get("p", {}).get("phase", 0.0)
+                widgets.append(slider(0, 100, 100 * ph, lambda x: f"{x / 100:.2f}",
+                                      lambda x, i=i: self.set_tune(name, i, "phase", x / 100)))
+            else:
+                widgets.append(None)
+            if rt.has_am(L):
+                ap = ti["am_phase"] if ti["am_phase"] is not None else L.get("p", {}).get("am_phase", 0.0)
+                widgets.append(slider(0, 100, 100 * ap, lambda x: f"{x / 100:.2f}",
+                                      lambda x, i=i: self.set_tune(name, i, "am_phase", x / 100)))
+            for c, wl in enumerate(widgets):
+                if wl:
+                    self.tune_grid.addWidget(wl[0], r, 1 + 2 * c)
+                    self.tune_grid.addWidget(wl[1], r, 2 + 2 * c)
+        b_reset, b_write = QPushButton("Reset layers"), QPushButton("Write to preset")
+        for b in (b_reset, b_write):
+            b.setFocusPolicy(Qt.NoFocus)
+        b_reset.clicked.connect(lambda: self.reset_tune(name))
+        b_write.clicked.connect(lambda: self.write_tune(name))
+        row = len(P["layers"]) + 1
+        self.tune_grid.addWidget(b_reset, row, 0)
+        self.tune_grid.addWidget(b_write, row, 1, 1, 3)
+
+    def set_tune(self, name, i, k, v):
+        self.tune_for(name)[i][k] = v
+        if k in ("on", "gain_db"):
+            self.live(name, i)
+        self.tune_note(name)
+
+    def live(self, name, i):
+        """Intensity / mute on the running instance (PCM gain; voice layers via their spec gain_db)."""
+        if not (self.inst and self.inst_name == name and i in self.inst_map):
+            return
+        t, base = self.tune_for(name)[i], self.presets[name]["layers"][i]
+        db_ = base.get("gain_db", 0) + t["gain_db"]
+        L = self.inst.layers[self.inst_map[i]]
+        if L.voice:  # firmware voices: no "silent" gain -> stop / restore triggers
+            L.spec["gain_db"] = db_
+            L.voice_times = [x for x in base.get("at", [])] if t["on"] else []
+            L.spec["rate"] = base.get("rate", 0) if t["on"] else 0
+        else:
+            L.gain = dsp.db(db_) if t["on"] else 0.0
+
+    def tune_note(self, name, line=None, prefix="tuned:"):
+        k = (name, "")
+        n = self.notes.get(k) or {"preset": name, "layer": "", "review": "To review", "notes": ""}
+        line = rt.note_line(self.tune_for(name)) if line is None else line
+        text = rt.merge_note(n["notes"], line, prefix)
+        if text == n["notes"]:
+            return
+        self.notes[k] = dict(n, notes=text, updated=time.strftime("%Y-%m-%d %H:%M"))
+        save_notes(self.notes)
+        if self.key() == k:
+            self.note.blockSignals(True)
+            self.note.setPlainText(text)
+            self.note.blockSignals(False)
+        for j in range(self.tree.topLevelItemCount()):
+            if self.tree.topLevelItem(j).data(0, Qt.UserRole) == k:
+                self.refresh_item(self.tree.topLevelItem(j))
+
+    def reset_tune(self, name):
+        self.tune[name] = rt.default_tune(self.presets[name])
+        self.tune_note(name)
+        if self.inst and self.inst_name == name:
+            for i in self.inst_map:
+                self.live(name, i)
+        self.build_panel(name)
+
+    def write_tune(self, name, confirm=True):
+        line = rt.note_line(self.tune_for(name))
+        if not line:
+            return
+        path = REPO / "workstation" / "presets" / f"{name}.json"
+        if confirm and QMessageBox.question(self, "Write to preset", f"Write into {path.name}?\n{line}\n"
+                                            "(unticked layers stay in the file)") != QMessageBox.Yes:
+            return
+        new = rt.write_preset(path, self.tune_for(name))
+        new.setdefault("name", name)
+        self.presets[name] = new
+        for r in self.table.get(name, []):
+            r["gain_db"] = new["layers"][int(r["layer"]) - 1].get("gain_db", "")
+        stamp = f"written to preset {time.strftime('%Y-%m-%d %H:%M')}"
+        self.tune_note(name, "")  # drop the tuned: line, keep a dated history line
+        self.tune_note(name, f"{stamp}: {line[len('tuned: '):]}", prefix=stamp)
+        self.tune[name] = rt.default_tune(new)
+        self.build_panel(name)
+        self.show_item(self.tree.currentItem())
 
     def release(self):
         self.last = None  # stops repeat too
@@ -269,7 +426,7 @@ class Main(QMainWindow):
             if self.rep.isChecked() and self.last:
                 self.repeat_at = now + REPEAT_GAP
         if self.repeat_at and now >= self.repeat_at and self.last and self.rep.isChecked():
-            self.start(*self.last)
+            self._play(*self.last)
         sk = self.e.sink
         sent = len(getattr(sk, "reports", [])) if isinstance(sk, sc.LogSink) else self.e.grips.sent + self.e.pads.sent
         playing = getattr(self, "playing", "-") if self.inst else "-"

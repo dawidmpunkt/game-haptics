@@ -66,7 +66,9 @@ latency_fw_click		Change	nothing happening here	2026-11-18 10:30
 latency_fw_click	1	Change	still nothing happening here. what is supposed to happen?	2026-11-18 13:29
 latency_pcm_click		OK		2026-11-18 10:30
 latency_pcm_click	1	OK		2026-11-18 10:30
-machinery		Change	hi freq annoying. else very nice	2026-11-18 10:31
+machinery		OK	"ok.
+
+old comment: hi freq annoying. else very nice"	2026-11-18 16:08
 machinery	1	OK	"good now. 
 
 old comment: hi freq annoying. else very nice"	2026-11-18 13:29
@@ -105,31 +107,67 @@ step_metal	1	OK	interesting	2026-11-18 10:37
 step_metal	2	OK	"good now. 
 
 old comment: interesting, but hi freq annoying (try to shift to low freq, large metal plate or something?)"	2026-11-18 13:33
-swim		Change	"almost good now. check for layer cancelling. layer 2 should be more prominent (maybe shift the phase a bit?)
+swim		Change	"check intensity and check if layer 3 is worth it (increas its intensity?)
 
-old comment: get rid of hi freq"	2026-11-18 13:36
-swim	1	Change	"almost good now. check if this layer cancels layer 2
+old comment: almost good now. check for layer cancelling. layer 2 should be more prominent (maybe shift the phase a bit?)
 
-old comment: get rid of hi freq"	2026-11-18 13:35
+old comment: get rid of hi freq"	2026-11-18 16:10
+swim	1	Change	"its good. can be a little bit less intense. 
+
+old comment: almost good now. check if this layer cancels layer 2
+
+old comment: get rid of hi freq"	2026-11-18 16:10
 swim	2	OK	good	2026-11-18 10:38
-sword_swing		Change	"still a little to ""buzzy/harsch"". it is more a buzz/than a whoosh. maybe fade-in/fade-out? how can we ""soften"" this? old comment: 
-ok. a little much high freq."	2026-11-18 13:38
-sword_swing	1	Change	"still a little to ""buzzy/harsch"". it is more a buzz/than a whoosh. maybe fade-in/fade-out? how can we ""soften"" this? old comment:
+swim	3	Change	barely noticeable.	2026-11-18 16:09
+sword_slash_metal		Change	good. check layer 1	2026-11-18 16:12
+sword_slash_metal	1	Change	almost unnnoticeable (maybe more intense for testing or get rid of?)	2026-11-18 16:11
+sword_slash_metal	2	OK		2026-11-18 16:11
+sword_slash_metal	3	OK		2026-11-18 16:11
+sword_swing		Change	"feels good
 
-ok. a little much high freq."	2026-11-18 13:38
-thunder		Change	"ok now. check, if layers cancel each other out. maybe a tiny, tiny gap (gate?) between the Bolt effect and the afterrumble to percieve the sequence.
+old comment: still a little to ""buzzy/harsch"". it is more a buzz/than a whoosh. maybe fade-in/fade-out? how can we ""soften"" this? old comment: 
+ok. a little much high freq."	2026-11-18 16:13
+sword_swing	1	Change	"now it is unnoticeable. check if needed or adjust intensity.
+
+old comment: still a little to ""buzzy/harsch"". it is more a buzz/than a whoosh. maybe fade-in/fade-out? how can we ""soften"" this? old comment:
+
+ok. a little much high freq."	2026-11-18 16:12
+sword_swing	2	OK		2026-11-18 16:12
+sword_swing_tone_soft		Change	"too buzzy. try to ""soften"" it. fade-in/out feels nice"	2026-11-18 16:14
+sword_swing_tone_soft	1	Change	see comment of effect	2026-11-18 16:14
+thunder		OK	"good. (gap might be a little too long, but not worth the change right now).
+
+old comment
+
+ok now. check, if layers cancel each other out. maybe a tiny, tiny gap (gate?) between the Bolt effect and the afterrumble to percieve the sequence.
 
 thunder might be split into environment thunder (permanent in the environment) and separatebolts.
 
-old comment: interesting idea. high freq. annoying. try to mimic single thunder bolts (single events throughout effect). maybe start the effect with a single bolt)"	2026-11-18 13:40
+old comment: interesting idea. high freq. annoying. try to mimic single thunder bolts (single events throughout effect). maybe start the effect with a single bolt)"	2026-11-18 16:16
 thunder	1	OK	"ok now. 
 
 old comment: interesting idea. high freq. annoying."	2026-11-18 13:42
 thunder	2	OK		2026-11-18 13:38
 thunder	3	OK		2026-11-18 13:38
-wind_sweep		Change	"better. feels a little off still. fades work nice, but the effect is a bit to ""harsh/grainy"". needs to feels softer. 
+thunder_ambient		Change	overall too weak	2026-11-18 16:19
+thunder_ambient	1	Change	intensity too low. thunder level 2 does a good job. maybe the same layer with a litte less intensity.	2026-11-18 16:19
+thunder_ambient	2	Change	"i feel almost nothing. maybe ""thunder"" level 3 but limited/less dynamic (intensity of that one is fine else, but maximum dynamic is too much for ambient)"	2026-11-18 16:18
+thunder_bolt		Change	good, gap might be a tiny bit too long. shorten it a tiny bit	2026-11-18 16:20
+thunder_bolt	1	OK		2026-11-18 16:20
+thunder_bolt	2	OK		2026-11-18 16:20
+wind_sweep		OK	"ok, lets try it as an enemy attack
 
-old comment: interesting idea. high freq. annoying. feels like it is clipping."	2026-11-18 13:44
-wind_sweep	1	Change	"better. feels a little off still. fades work nice, but the effect is a bit to ""harsh/grainy"". needs to feels softer. 
+old comment:
+better. feels a little off still. fades work nice, but the effect is a bit to ""harsh/grainy"". needs to feels softer. 
 
-old comment: interesting idea. high freq. annoying. feels like it is clipping."	2026-11-18 13:44
+old comment: interesting idea. high freq. annoying. feels like it is clipping."	2026-11-18 16:22
+wind_sweep	1	OK	"ok, lets try it
+
+old comment:
+
+better. feels a little off still. fades work nice, but the effect is a bit to ""harsh/grainy"". needs to feels softer. 
+
+old comment: interesting idea. high freq. annoying. feels like it is clipping."	2026-11-18 16:21
+wind_sweep	2	OK		2026-11-18 16:22
+wind_sweep_noise		OK	could be fine with a lower amplitude	2026-11-18 16:23
+wind_sweep_noise	1	OK		2026-11-18 16:23

@@ -1,13 +1,15 @@
 {
  "name": "sword_swing_tone_soft",
- "desc": "comparison: previous tonal sweep 220->140 Hz, longer with cos fades",
+ "desc": "comparison: tonal sweep 220->140 Hz with cos fades + 11 Hz flutter (AM 0.5)",
  "layers": [
   {
    "gen": "sweep",
    "p": {
     "f0": 220,
     "f1": 140,
-    "dur": 0.2
+    "dur": 0.2,
+    "am_hz": 11,
+    "am_depth": 0.5
    },
    "pos": {
     "x": 0,

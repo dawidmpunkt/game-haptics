@@ -56,15 +56,25 @@ class Gen:
     def render(self, t0: float, n: int, drive: float) -> np.ndarray:
         raise NotImplementedError
 
+    def _am(self, y, n, drive):
+        """Optional AM, p: am_hz, am_depth, am_phase (0..1 of the AM period). Shared by Tone and Sweep."""
+        am, depth = self.P("am_hz", drive, 0), self.P("am_depth", drive, 0)
+        if am and depth:
+            if not hasattr(self, "amph"):  # layer shift (review 2026-11-18)
+                self.amph = 2 * np.pi * float(val(self.p.get("am_phase", 0.0), 0.0))
+            aph = self.amph + 2 * np.pi * am / SR * np.arange(1, n + 1)
+            self.amph = float(aph[-1] % (2 * np.pi))
+            y *= 1 - depth * 0.5 * (1 + np.sin(aph))
+        return y
+
 
 class Tone(Gen):
-    """Sine (or saw) with optional AM. p: freq, am_hz, am_depth, am_phase (0..1 of the AM period, start offset),
-    wave, wander (0..1), wander_hz."""
+    """Sine (or saw) with optional AM. p: freq, phase (0..1 cycle, start offset), am_hz, am_depth,
+    am_phase (0..1 of the AM period, start offset), wave, wander (0..1), wander_hz."""
 
     def __init__(self, p, rng):
         super().__init__(p, rng)
-        self.ph = 0.0
-        self.amph = 2 * np.pi * float(val(p.get("am_phase", 0.0), 0.0))  # layer shift (review 2026-11-18)
+        self.ph = 2 * np.pi * float(val(p.get("phase", 0.0), 0.0))  # carrier shift (GUI tuning, 2026-11-18)
 
     def render(self, t0, n, drive):
         f = self.P("freq", drive, 170)
@@ -74,11 +84,7 @@ class Tone(Gen):
             y = 2 * ((ph / (2 * np.pi)) % 1.0) - 1
         else:
             y = np.sin(ph)
-        am, depth = self.P("am_hz", drive, 0), self.P("am_depth", drive, 0)
-        if am and depth:
-            aph = self.amph + 2 * np.pi * am / SR * np.arange(1, n + 1)
-            self.amph = float(aph[-1] % (2 * np.pi))
-            y *= 1 - depth * 0.5 * (1 + np.sin(aph))
+        y = self._am(y, n, drive)
         wd = self.P("wander", drive, 0)
         if wd:  # slow, non-repeating intensity drift: two incommensurate sines [own idea, review 2026-11-18]
             w = self.P("wander_hz", drive, 0.4)
@@ -172,7 +178,7 @@ class Swell(Gen):
 
     def __init__(self, p, rng):
         super().__init__(p, rng)
-        self.tone = Tone({"freq": p.get("freq", 45)}, rng)
+        self.tone = Tone({"freq": p.get("freq", 45), "phase": p.get("phase", 0.0)}, rng)
         self.noise = Noise({"lp": p.get("lp", 120)}, rng)
 
     def render(self, t0, n, drive):
@@ -204,7 +210,7 @@ class Pulses(Gen):
 
     def __init__(self, p, rng):
         super().__init__(p, rng)
-        self.tone = Tone({"freq": p.get("freq", 250)}, rng)
+        self.tone = Tone({"freq": p.get("freq", 250), "phase": p.get("phase", 0.0)}, rng)
         self.phase_ms = 0.0
         self.cur_off = None
 
@@ -230,11 +236,12 @@ class Pulses(Gen):
 
 
 class Sweep(Gen):
-    """Exponential sweep f0 → f1 over dur s (charge-up, whoosh)."""
+    """Exponential sweep f0 → f1 over dur s (charge-up, whoosh). p: f0, f1, dur, phase, am_hz/am_depth/am_phase
+    (flutter, as in the reference whooshes, VIBRATION_SOURCES.md §8)."""
 
     def __init__(self, p, rng):
         super().__init__(p, rng)
-        self.ph = 0.0
+        self.ph = 2 * np.pi * float(val(p.get("phase", 0.0), 0.0))
 
     def render(self, t0, n, drive):
         f0, f1, d = self.P("f0", drive, 60), self.P("f1", drive, 300), self.P("dur", drive, 1.0)
@@ -242,7 +249,7 @@ class Sweep(Gen):
         f = f0 * (f1 / f0) ** np.clip(t / d, 0, 1)
         ph = self.ph + np.cumsum(2 * np.pi * f / SR)
         self.ph = float(ph[-1] % (2 * np.pi))
-        return np.sin(ph)
+        return self._am(np.sin(ph), n, drive)
 
 
 GENS = {"tone": Tone, "noise": Noise, "grains": Grains, "swell": Swell,

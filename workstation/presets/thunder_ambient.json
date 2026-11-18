@@ -1,36 +1,43 @@
 {
  "name": "thunder_ambient",
- "desc": "held storm bed: low rolling swell + rare distant bolts (priority 0; thunder_bolt rises above it, Shift+Space in GUI)",
+ "desc": "held storm bed: thunder layer 2 swell (-3 dB) + thunder layer 3 bolts with a narrow gain range (-10..-6 dB); priority 0, thunder_bolt rises above it (Shift+Space in GUI)",
  "layers": [
   {
    "gen": "swell",
    "p": {
     "freq": 38,
-    "noise": 0.6,
-    "lp": 60
+    "noise": 0.5,
+    "lp": 90
    },
    "pos": {
     "x": 0,
     "y": 0
    },
-   "spread": 0.4,
+   "spread": 0.3,
    "dur": null,
    "env": {
     "a": 1.0,
     "r": 1.5,
     "shape": "cos"
    },
-   "gain_db": -14
+   "gain_db": -3,
+   "duck": {
+    "by": 2,
+    "depth_db": -4,
+    "attack_ms": 5,
+    "release_ms": 250,
+    "ref_db": -6
+   }
   },
   {
    "gen": "grains",
    "p": {
-    "rate": 0.25,
-    "freq": 38,
+    "rate": 1.2,
+    "freq": 45,
     "cycles": 3,
-    "decay": 0.6,
-    "gain_min": -20,
-    "gain_max": -10,
+    "decay": 0.8,
+    "gain_min": -10,
+    "gain_max": -6,
     "x": [
      -1,
      1
