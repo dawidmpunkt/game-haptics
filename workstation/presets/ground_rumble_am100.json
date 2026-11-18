@@ -1,0 +1,42 @@
+{
+ "name": "ground_rumble_am100",
+ "desc": "review variant: ground_rumble, layer 2 am_depth 1 (main = 0.5)",
+ "layers": [
+  {
+   "gen": "noise",
+   "p": {
+    "lp": 60,
+    "hp": 25
+   },
+   "pos": {
+    "x": 0,
+    "y": 0
+   },
+   "spread": 0.5,
+   "dur": null,
+   "env": {
+    "a": 0.4,
+    "r": 0.6
+   },
+   "gain_db": -3
+  },
+  {
+   "gen": "tone",
+   "p": {
+    "freq": 40,
+    "am_hz": 0.5,
+    "am_depth": 1.0
+   },
+   "pos": {
+    "x": 0,
+    "y": 0
+   },
+   "dur": null,
+   "env": {
+    "a": 0.4,
+    "r": 0.6
+   },
+   "gain_db": -10
+  }
+ ]
+}

@@ -2,9 +2,48 @@
  "name": "boat",
  "desc": "hull hum + slow wave swell, held. drive = speed (own design)",
  "layers": [
-  {"gen": "engine", "p": {"rpm": ["drive", 600, 1400], "cylinders": 2, "harmonics": 3, "rough": 0.3},
-   "pos": {"x": 0, "y": 0.15}, "spread": 0.4, "dur": null, "env": {"a": 0.5, "r": 0.8}, "gain_db": -12},
-  {"gen": "tone", "p": {"freq": 45, "am_hz": 0.3, "am_depth": 0.8}, "pos": {"x": 0, "y": 0},
-   "spread": 0.6, "dur": null, "env": {"a": 1.0, "r": 1.0}, "gain_db": -6}
+  {
+   "gen": "engine",
+   "p": {
+    "rpm": [
+     "drive",
+     600,
+     1400
+    ],
+    "cylinders": 2,
+    "harmonics": 3,
+    "rough": 0
+   },
+   "pos": {
+    "x": 0,
+    "y": 0.15
+   },
+   "spread": 0.4,
+   "dur": null,
+   "env": {
+    "a": 0.5,
+    "r": 0.8
+   },
+   "gain_db": -12
+  },
+  {
+   "gen": "tone",
+   "p": {
+    "freq": 45,
+    "am_hz": 0.3,
+    "am_depth": 0.8
+   },
+   "pos": {
+    "x": 0,
+    "y": 0
+   },
+   "spread": 0.6,
+   "dur": null,
+   "env": {
+    "a": 1.0,
+    "r": 1.0
+   },
+   "gain_db": -6
+  }
  ]
 }

@@ -1,0 +1,55 @@
+preset	layer	review	notes	updated
+ambience_room	1	Change	it does have some nice low frequency vibration. the high frequency (white noise) can go completely. what is the idea behind the sound? what is the effect supposed to transport?	2026-11-18 09:19
+boat	1	Change	it does have some nice low frequency vibration. the high frequency (white noise) can go completely.	2026-11-18 10:16
+boat	2	OK	this is a really nice layer	2026-11-18 10:16
+bow_release		OK	love it	2026-11-18 10:17
+bow_release	1	OK	love it	2026-11-18 10:17
+bow_release	2	OK	love it	2026-11-18 10:17
+charge_weapon	1	OK	love it	2026-11-18 10:17
+charge_weapon	2	Change	get rid of high. those are just irritating. check retspl maybe for hearing threshold of audible frequencies.	2026-11-18 10:21
+climb_hang	1	OK	ok for now	2026-11-18 10:22
+electric_shock	1	Change	going in the right direction. it is more audible than i can feel it. try to shift it to lower frequencies.	2026-11-18 10:24
+engine_idle_to_rev	1	Change	right direction. too much audible content.	2026-11-18 10:24
+engine_idle_to_rev	2	Change	i feel no haptics. it is just audible. needs complete rework	2026-11-18 10:25
+explosion		Change	good but audible content is annoying. check retspl for which frequencies to cut.	2026-11-18 10:25
+explosion	1	Change	ok, but only feels like a weak click. could be maybe more intense.	2026-11-18 10:26
+explosion	2	Change	haptics feel good. audible content is annoying -> retspl	2026-11-18 10:26
+explosion	3	Change	haptics feel good (could be maybe more intense). audible content is annoying -> retspl	2026-11-18 10:27
+ground_rumble	1	Change	low frequency content is nice. nice rumble/haptics. higher frequencies are totally annoying. it sounds like clipping, that almost makes me worry if the actuators are dying (unlikely).	2026-11-18 10:29
+ground_rumble	2	Change	very good. nice pulsing. create multiple variations for this for comparison (or add sliders to test multiple settings e.g. for am depth)	2026-11-18 10:28
+hit_left		Change	hi freq annoying	2026-11-18 10:29
+hit_left	1	To review	ok	2026-11-18 10:30
+hit_left	2	Change	hi freq annoying	2026-11-18 10:30
+latency_fw_click		Change	nothing happening here	2026-11-18 10:30
+latency_fw_click	1	Change	haptics feel good. audible content is annoying -> retspl	2026-11-18 10:30
+latency_pcm_click		OK		2026-11-18 10:30
+latency_pcm_click	1	OK		2026-11-18 10:30
+machinery		Change	hi freq annoying. else very nice	2026-11-18 10:31
+machinery	1	Change	hi freq annoying. else very nice	2026-11-18 10:31
+machinery	2	OK	nice. i would like to see vaying intensity.	2026-11-18 10:31
+parry_perfect		OK		2026-11-18 10:32
+parry_perfect	1	OK		2026-11-18 10:32
+parry_perfect	2	OK		2026-11-18 10:32
+projectile_r_to_l		Change	nice, but hi freq annoying	2026-11-18 10:32
+projectile_r_to_l	1	Change	hi freq annoying	2026-11-18 10:32
+projectile_r_to_l	2	OK		2026-11-18 10:32
+rain_heavy		Change	nice. but high freq are audible and annoying	2026-11-18 10:35
+rain_heavy	1	Change	very nice	2026-11-18 10:34
+rain_heavy	2	Change	nice lo freq. high freq annoying (audible)	2026-11-18 10:34
+rain_light		OK	love it.	2026-11-18 10:35
+rain_light_fw		Change	no effect	2026-11-18 10:35
+step_grass		Change	interesting, but higher freq annoying	2026-11-18 10:36
+step_grass	1	Change	interesting, but higher freq annoying (audible)	2026-11-18 10:36
+step_gravel		OK	interesting	2026-11-18 10:36
+step_metal		Change	interesting, but hi freq annoying (try to shift layer 2 to low freq, large metal plate or something?)	2026-11-18 10:38
+step_metal	1	OK	interesting	2026-11-18 10:37
+step_metal	2	Change	interesting, but hi freq annoying (try to shift to low freq, large metal plate or something?)	2026-11-18 10:37
+swim		Change	get rid of hi freq	2026-11-18 10:38
+swim	1	Change	get rid of hi freq	2026-11-18 10:38
+swim	2	OK	good	2026-11-18 10:38
+sword_swing		Change	ok. a little much high freq.	2026-11-18 10:39
+sword_swing	1	Change	ok. a little much high freq.	2026-11-18 10:39
+thunder		Change	interesting idea. high freq. annoying. try to mimic single thunder bolts (single events throughout effect). maybe start the effect with a single bolt)	2026-11-18 10:41
+thunder	1	Change	interesting idea. high freq. annoying.	2026-11-18 10:40
+wind_sweep		Change	interesting idea. high freq. annoying. feels like it is clipping.	2026-11-18 10:40
+wind_sweep	1	Change	interesting idea. high freq. annoying. feels like it is clipping.	2026-11-18 10:40

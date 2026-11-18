@@ -49,7 +49,7 @@ class Gen:
 
 
 class Tone(Gen):
-    """Sine (or saw) with optional AM. p: freq, am_hz, am_depth, wave."""
+    """Sine (or saw) with optional AM. p: freq, am_hz, am_depth, wave, wander (0..1), wander_hz."""
 
     def __init__(self, p, rng):
         super().__init__(p, rng)
@@ -69,23 +69,47 @@ class Tone(Gen):
             aph = self.amph + 2 * np.pi * am / SR * np.arange(1, n + 1)
             self.amph = float(aph[-1] % (2 * np.pi))
             y *= 1 - depth * 0.5 * (1 + np.sin(aph))
+        wd = self.P("wander", drive, 0)
+        if wd:  # slow, non-repeating intensity drift: two incommensurate sines [own idea, review 2026-11-18]
+            w = self.P("wander_hz", drive, 0.4)
+            tt = t0 + np.arange(n) / SR
+            if not hasattr(self, "wph"):
+                self.wph = self.rng.uniform(0, 2 * np.pi, 2)
+            m = 0.5 * (np.sin(2 * np.pi * w * 0.73 * tt + self.wph[0]) + np.sin(2 * np.pi * w * 1.19 * tt + self.wph[1]))
+            y *= 1 - wd * 0.5 * (1 + m)
         return y
 
 
 class Noise(Gen):
-    """Band-limited noise. p: lp, hp (Hz)."""
+    """Band-limited noise. p: lp, hp (Hz).
+    4th-order Butterworth LP + 2nd-order HP (scipy, as in eq.py). Was one-pole (6 dB/oct): lp 60 Hz was only
+    ~24 dB down at 1 kHz -> audible hiss (user review 2026-11-18, research/VIBRATION_SOURCES.md §6).
+    Gain x3 kept: Butterworth band power ~1.03*lp ~= old one-pole power below 2*lp (1.1*lp), so the felt level
+    stays, only the leak above goes [own derivation]."""
 
     def __init__(self, p, rng):
         super().__init__(p, rng)
-        self.lp = dsp.OnePole(val(p.get("lp", 300), 0.0), SR)
-        self.hp = dsp.OnePole(val(p.get("hp", 20), 0.0), SR)
+        self.hp_f = val(p.get("hp", 20), 0.0)
+        self.lp_f, self.sos, self.zi = None, None, None
+
+    def _design(self, lp):
+        lp = float(min(max(round(lp / 5) * 5, 10), 0.45 * SR))
+        if lp == self.lp_f:
+            return
+        from scipy.signal import butter
+        secs = [butter(4, lp, "low", fs=SR, output="sos")]
+        if self.hp_f and self.hp_f > 0:
+            secs.append(butter(2, self.hp_f, "high", fs=SR, output="sos"))
+        sos = np.vstack(secs)
+        if self.zi is None or self.zi.shape[0] != sos.shape[0]:
+            self.zi = np.zeros((sos.shape[0], 2))
+        self.sos, self.lp_f = sos, lp  # state carried across lp changes (5 Hz steps)
 
     def render(self, t0, n, drive):
-        lp = self.P("lp", drive, 300)
-        self.lp.a = math.exp(-2 * math.pi * lp / SR)
-        x = self.lp(self.rng.standard_normal(n))
-        x = x - self.hp(x)
-        return x * 3.0  # rough normalisation after LP
+        from scipy.signal import sosfilt
+        self._design(self.P("lp", drive, 300))
+        x, self.zi = sosfilt(self.sos, self.rng.standard_normal(n), zi=self.zi)
+        return x * 3.0
 
 
 class Grains(Gen):
@@ -166,7 +190,7 @@ class Engine(Gen):
 
 
 class Pulses(Gen):
-    """Pulse train on a carrier (shock, machinery). p: on_ms, off_ms, jitter, freq."""
+    """Pulse train on a carrier (shock, machinery). p: on_ms, off_ms, jitter, freq, ramp_ms (edge, 0 = hard)."""
 
     def __init__(self, p, rng):
         super().__init__(p, rng)
@@ -177,13 +201,18 @@ class Pulses(Gen):
     def render(self, t0, n, drive):
         on, off = self.P("on_ms", drive, 4), self.P("off_ms", drive, 25)
         jit = self.P("jitter", drive, 0.3)
+        ramp = self.P("ramp_ms", drive, 0)
         gate = np.zeros(n)
         dt = 1000 / SR
         for i in range(n):
             if self.cur_off is None:
                 self.cur_off = off * (1 + self.rng.uniform(-jit, jit))
             if self.phase_ms < on:
-                gate[i] = 1
+                if ramp:  # raised-cosine edges: hard gating = clicks = audible splatter (review 2026-11-18)
+                    r = min(self.phase_ms, on - self.phase_ms) / ramp
+                    gate[i] = 0.5 - 0.5 * math.cos(math.pi * min(r, 1.0))
+                else:
+                    gate[i] = 1
             self.phase_ms += dt
             if self.phase_ms >= on + self.cur_off:
                 self.phase_ms, self.cur_off = 0.0, None

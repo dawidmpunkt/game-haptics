@@ -3,6 +3,24 @@
  "desc": "slow powerful bilateral swell",
  "layers": [
   {
+   "gen": "tone",
+   "p": {
+    "freq": 45
+   },
+   "pos": {
+    "x": 0,
+    "y": 0
+   },
+   "spread": 0.3,
+   "dur": 0.35,
+   "env": {
+    "a": 0.002,
+    "d": 0.25,
+    "s": 0,
+    "r": 0.05
+   }
+  },
+  {
    "gen": "swell",
    "p": {
     "freq": 38,
@@ -20,7 +38,29 @@
     "d": 1.2,
     "s": 0.2,
     "r": 0.8
-   }
+   },
+   "start": 0.05
+  },
+  {
+   "gen": "grains",
+   "p": {
+    "rate": 1.2,
+    "freq": 45,
+    "cycles": 3,
+    "decay": 0.8,
+    "gain_min": -14,
+    "gain_max": -2,
+    "x": [
+     -1,
+     1
+    ],
+    "y": [
+     0.0,
+     0.3
+    ]
+   },
+   "start": 0.5,
+   "dur": 2.1
   }
  ]
 }

@@ -12,20 +12,24 @@
      200
     ],
     "jitter": 0.05,
-    "freq": 70
+    "freq": 70,
+    "ramp_ms": 4
    },
    "pos": {
     "x": 0.4,
     "y": 0.2
    },
-   "dur": null
+   "dur": null,
+   "gain_db": -4
   },
   {
    "gen": "tone",
    "p": {
     "freq": 80,
     "am_hz": 3,
-    "am_depth": 0.6
+    "am_depth": 0.6,
+    "wander": 0.6,
+    "wander_hz": 0.4
    },
    "pos": {
     "x": 0.4,

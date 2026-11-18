@@ -2,7 +2,23 @@
  "name": "sword_swing",
  "desc": "short whoosh on the thumbs (own design)",
  "layers": [
-  {"gen": "sweep", "p": {"f0": 300, "f1": 120, "dur": 0.12}, "pos": {"x": 0, "y": 1.0},
-   "dur": 0.12, "env": {"a": 0.01, "r": 0.04}, "gain_db": -6}
+  {
+   "gen": "sweep",
+   "p": {
+    "f0": 220,
+    "f1": 140,
+    "dur": 0.12
+   },
+   "pos": {
+    "x": 0,
+    "y": 1.0
+   },
+   "dur": 0.12,
+   "env": {
+    "a": 0.01,
+    "r": 0.04
+   },
+   "gain_db": -6
+  }
  ]
 }

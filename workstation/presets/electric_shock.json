@@ -5,10 +5,11 @@
   {
    "gen": "pulses",
    "p": {
-    "on_ms": 3,
-    "off_ms": 22,
+    "on_ms": 11,
+    "off_ms": 30,
     "jitter": 0.6,
-    "freq": 320
+    "freq": 90,
+    "ramp_ms": 2
    },
    "pos": {
     "x": 0,

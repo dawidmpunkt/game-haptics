@@ -106,3 +106,32 @@ A small vibrating surface also radiates more efficiently as frequency rises (tex
 Touch is most sensitive ~160–250 Hz (`LITERATURE.md`), so the trade-off is: **grip content 30–120 Hz = felt, barely heard;
 anything > ~300 Hz = mostly heard.** Noise layers leak kHz content because the one-pole LP only falls 6 dB/oct
 (lp 60 Hz → only ~24 dB down at 1 kHz). Hypothesis: noise peaks (×3 gain) also hit the tanh limiter → "clipping" feel. Not measured yet.
+
+## 7. Changes after review (2026-11-18)
+Audit: `mods/wind-waker-hd/effects_audit.py` (offline, no device). ">300 Hz" = energy share above 300 Hz at output (dB, lower = less audible).
+
+| Preset | Change | >300 Hz before → after (grips / pads) | peak into limiter before → after |
+|---|---|---|---|
+| all `noise` users | one-pole → Butterworth LP4 + HP2, same ×3 gain | e.g. ground_rumble −4.5/−7.1 → −49.5/−57.8; swim −7.6 → −46.1 | — |
+| ambience_room, rain_heavy, swim, hit_left, step_grass | noise fix only | ambience −4.2 → −44.6; rain_heavy −5.3 → −10.5 (rest = liked 230 Hz grains) | — |
+| boat | layer 1 `rough` 0 (white noise gone) | −10.6 → −102 | — |
+| charge_weapon | layer 2 lp 60–200 → 50–120 | −3.1 → −39.4 (grips) | — |
+| electric_shock | carrier 320 → 90 Hz, 11 ms on / 30 off, ramp 2 ms | −1.7/−1.1 → −16.5/−21.1 | — |
+| engine_idle_to_rev | layer 2 dropped; rpm 800–4500, 2 harmonics | −6.0 → −29.3 | 1.08 → 0.51 |
+| explosion | voice +6 dB; layer 3 lp 400 → 150, gain −4 | −3.0/−4.5 → −24.1/−24.7 | pads 2.44 → 1.41 (open) |
+| ground_rumble | layer 1 −3 dB; new `ground_rumble_am25/75/100` (layer 2 AM depth) | see above | 1.24 → 0.35 |
+| machinery | layer 1 ramp 4 ms, −4 dB; layer 2 `wander` 0.6 (varying intensity) | −16.1 → −32.1 | 1.50 → 0.55 |
+| projectile_r_to_l | layer 1 lp 300 → 150, −11 dB | −2.0/−1.8 → −27.6/−22.5 | pads 6.53 → 1.30 |
+| step_metal | layer 2 520 Hz → 110 Hz "large plate", decay 0.18 s | 0.0 → −29.5/−33.5 | — |
+| sword_swing | sweep 300→120 → 220→140 Hz (pads) | −19.5 → −30.9 | — |
+| thunder | initial 45 Hz bolt + random 45 Hz bolt grains (1.2/s) [own design] | −5.0 → −37.9 | — |
+| wind_sweep | lp 80–260 → 60–150, −7 dB | −2.4/−3.4 → −32.7/−40.1 | 3.28/4.50 → 0.46/1.03 |
+| GUI | `is_held`: rate-driven voice layers are held | rain_light_fw: ~1 → 14 clicks/s | — |
+
+New generator options (opt-in, default = old behaviour): `pulses.ramp_ms`, `tone.wander` / `wander_hz`.
+
+**Open (proposals, not done):**
+- **EQ adds 2–9 dB of >300 Hz on grips** (LDV flat-velocity EQ boosts above the 38–71 Hz resonance): e.g. thunder −11.4 raw → −5.0 with EQ (before fix). Option: cap EQ boost above ~150 Hz on grips.
+- **Limiter** `soft_clip` = tanh(1.5x)/tanh(1.5): bends every signal, not only peaks. Option: linear below ~0.7, soft knee above.
+- explosion pads peak 1.41, projectile pads 1.30 (sweep layer, user OK) still touch the limiter.
+- `latency_fw_click` "no effect": GUI sends identical 2 grip pulse reports for whole and layer play (dry check) → not a software bug; if still nothing on device, the 6 ms firmware grip pulse is too weak (hardware question).

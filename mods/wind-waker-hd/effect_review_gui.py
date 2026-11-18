@@ -78,8 +78,10 @@ def other_holders(dev):
 
 
 def is_held(preset):
-    """Synth layer without dur = sustained until release. (Voice layers have no dur either but are one-shots.)"""
-    return any(L.get("dur") is None and not L.get("voice") for L in preset["layers"])
+    """Layer without dur = sustained until release: synth layers, and voice layers firing at a "rate"
+    (rain_light_fw). Voice layers with fixed "at" times are one-shots. (Bug 2026-11-18: rate voices were
+    released after 0.1 s -> ~1 click -> "no effect".)"""
+    return any(L.get("dur") is None and (not L.get("voice") or L.get("rate")) for L in preset["layers"])
 
 
 def voice_end(preset):
