@@ -27,8 +27,8 @@ snd:object_impact	step_gravel	once	0.3	0.10
 snd:object_switch	step_metal	once	0.5	0.10
 snd:footstep	step_grass	once	0.3	0.10
 # Link's own steps, one hit per game footstep sound (rhythm = real running speed; user 2026-11-18 "per step")
-snd:JA_SE_LK_FT_WALK	step_wood_hit	once		0.10
-snd:JA_SE_LK_WALK_HEAVY	step_thump_hit	once		0.10
+snd:JA_SE_LK_FT_WALK	step_grass	once	0.3	0.10
+snd:JA_SE_LK_WALK_HEAVY	step_gravel	once	0.3	0.10
 snd:jump	step_grass	once	0.3	0.10
 snd:climb_hang	climb_hang	once	0.1	0.05
 snd:swim_water	step_grass	once	0.3	0.10
