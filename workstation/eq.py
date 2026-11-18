@@ -128,7 +128,7 @@ class Curves:
 class EqChain:
     """Stateful per-actuator PEQ (at the engine render rate) + makeup."""
 
-    def __init__(self, curves: Curves, fs: float, level=-12, depth=0.5):
+    def __init__(self, curves: Curves, fs: float, level=-12, depth=0.5, grip_cap_hz=None, pad_low_cap_hz=None):
         self.fs, self.level, self.depth = fs, level, depth
         self.sos, self.zi, self.gain, self.peq = {}, {}, {}, {}
         for a in KEY:
@@ -137,6 +137,10 @@ class EqChain:
                 self.gain[a] = 1.0
                 continue
             f, t, _ = curves.target(a, level, depth)
+            if grip_cap_hz and a in (GL, GR):  # cap the boost above the grip band (review 2026-11-18: +2..9 dB >300 Hz)
+                t = np.where(f > grip_cap_hz, np.minimum(t, np.interp(grip_cap_hz, f, t)), t)
+            if pad_low_cap_hz and a in (PL, PR):  # mirror image for the pads, below their band (opt-in)
+                t = np.where(f < pad_low_cap_hz, np.minimum(t, np.interp(pad_low_cap_hz, f, t)), t)
             peq = fit_peq(f, t, fs)
             self.peq[a] = peq
             self.sos[a] = np.array([peaking(*p, fs) for p in peq]) if peq else None

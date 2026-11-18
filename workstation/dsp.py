@@ -31,6 +31,22 @@ def soft_clip(x: np.ndarray, drive: float = 1.0) -> np.ndarray:
     return np.tanh(x * drive) / np.tanh(drive) if drive > 0 else x
 
 
+def knee_limit(x: np.ndarray, drive: float = 1.5, knee: float = 0.8) -> np.ndarray:
+    """Limiter, linear below the knee: same small-signal gain as soft_clip (drive/tanh(drive), +4.4 dB at 1.5, so
+    reviewed levels stay), straight up to output `knee`, tanh saturation towards 1.0 above (slope 1 at the knee).
+    soft_clip bent every signal (review 2026-11-18: sword_swing_tone_soft raw -77 dB >300 Hz, -31 dB after it).
+    [own design; soft-knee idea as in Giannoulis et al. 2012, VIBRATION_SOURCES.md §8]"""
+    if drive <= 0:
+        return x
+    y = x * (drive / np.tanh(drive))
+    a = np.abs(y)
+    over = a > knee
+    if over.any():
+        y = y.copy()
+        y[over] = np.sign(y[over]) * (knee + (1 - knee) * np.tanh((a[over] - knee) / (1 - knee)))
+    return y
+
+
 def db(v: float) -> float:
     return 10 ** (v / 20)
 

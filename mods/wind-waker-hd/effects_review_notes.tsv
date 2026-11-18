@@ -107,20 +107,28 @@ step_metal	1	OK	interesting	2026-11-18 10:37
 step_metal	2	OK	"good now. 
 
 old comment: interesting, but hi freq annoying (try to shift to low freq, large metal plate or something?)"	2026-11-18 13:33
-swim		Change	"check intensity and check if layer 3 is worth it (increas its intensity?)
+swim		OK	"ok. 
+old comment: check intensity and check if layer 3 is worth it (increas its intensity?)
 
 old comment: almost good now. check for layer cancelling. layer 2 should be more prominent (maybe shift the phase a bit?)
 
-old comment: get rid of hi freq"	2026-11-18 16:10
-swim	1	Change	"its good. can be a little bit less intense. 
+old comment: get rid of hi freq
+written to preset 2026-11-18 16:45: L1 -14 dB, L2 -9 dB, L3 +10 dB"	2026-11-18 16:46
+swim	1	OK	"ok. 
+old comment: its good. can be a little bit less intense. 
 
 old comment: almost good now. check if this layer cancels layer 2
 
-old comment: get rid of hi freq"	2026-11-18 16:10
+old comment: get rid of hi freq"	2026-11-18 16:45
 swim	2	OK	good	2026-11-18 10:38
-swim	3	Change	barely noticeable.	2026-11-18 16:09
-sword_slash_metal		Change	good. check layer 1	2026-11-18 16:12
-sword_slash_metal	1	Change	almost unnnoticeable (maybe more intense for testing or get rid of?)	2026-11-18 16:11
+swim	3	OK	"ok.
+
+old comment: barely noticeable."	2026-11-18 16:46
+sword_slash_metal		Change	"good. check layer 1
+written to preset 2026-11-18 16:47: L1 +10 dB delay +195 ms"	2026-11-18 16:47
+sword_slash_metal	1	Change	"ok.
+
+old comment: almost unnnoticeable (maybe more intense for testing or get rid of?)"	2026-11-18 16:47
 sword_slash_metal	2	OK		2026-11-18 16:11
 sword_slash_metal	3	OK		2026-11-18 16:11
 sword_swing		Change	"feels good

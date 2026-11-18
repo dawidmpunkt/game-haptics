@@ -77,3 +77,24 @@ def test_stock_fw_pads_mono_selector5():
 def test_reboot_feature_report():
     assert sc.FEATURE_REBOOT[:2] == bytes([0x01, 0x95]) and len(sc.FEATURE_REBOOT) == 64
     assert sc._hidiocsfeature(64) == 0xC0404806
+
+
+def test_grip_cap_removes_boost_above_cap():
+    f = np.array([60.0, 150.0, 300.0, 600.0])
+    plain, capped = EqChain(Curves(), 8000, -12, 0.5), EqChain(Curves(), 8000, -12, 0.5, grip_cap_hz=150)
+    a = sos_db(plain.sos[GL], f, 8000)
+    b = sos_db(capped.sos[GL], f, 8000)
+    assert b[3] < a[3] - 1.0 and b[3] <= b[1] + 1.5  # no rise above 150 Hz beyond ~the 150 Hz value
+    assert np.allclose(sos_db(plain.sos[PL], f, 8000), sos_db(capped.sos[PL], f, 8000))  # pads untouched
+
+
+def test_knee_limit_linear_below_knee_bounded_above():
+    from workstation.dsp import knee_limit, soft_clip
+    g0 = 1.5 / np.tanh(1.5)
+    x = np.linspace(-0.8 / g0, 0.8 / g0, 101)
+    assert np.allclose(knee_limit(x, 1.5, 0.8), x * g0)  # linear, same small-signal gain as soft_clip
+    assert np.allclose(knee_limit(x[50:52] * 1e-3, 1.5, 0.8), soft_clip(x[50:52] * 1e-3, 1.5), rtol=1e-5)
+    big = np.linspace(0, 10, 1001)
+    y = knee_limit(big, 1.5, 0.8)
+    assert np.all(y <= 1.0) and np.all(np.diff(y) >= 0)  # bounded, monotonic
+    assert np.max(np.abs(np.diff(y))) < 0.02  # continuous across the knee

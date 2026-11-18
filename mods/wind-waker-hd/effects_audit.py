@@ -1,4 +1,4 @@
-"""effects_audit.py <repo> [--layers] [--json out.json] [preset ...]  (toolbox haptics). Own code, 2026-11-18.
+"""effects_audit.py <repo> [--layers] [--json out.json] [--pad-cap HZ] [preset ...]  (toolbox haptics). Own code, 2026-11-18.
 --layers: layer interaction per preset (VIBRATION_SOURCES.md §8): interference (mix energy vs sum of layer
 energies), share of 50 ms windows where the mix dips >3 dB below the layers' power sum, and per layer pair on the
 strongest actuator: correlation, level difference, dominant frequencies, beat rate, masking guess.
@@ -23,7 +23,7 @@ def held(p):
 
 
 def render(p, eq, lim):
-    s = Settings(eq=eq, limiter_drive=lim)
+    s = Settings(eq=eq, limiter_drive=lim, eq_pad_low_cap_hz=PADCAP)
     e = HapticEngine(sc.open_sink(None, dry=True), s, record=True)
     inst = e.play(p, seed=1)
     n_hold = int((3.0 if held(p) else 0.0) * SR / BLOCK)
@@ -125,8 +125,10 @@ def layer_stats(name, p):
 
 args = sys.argv[2:]
 LAYERS = "--layers" in args
-JSON = args[args.index("--json") + 1] if "--json" in args else None
-names = [a for a in args if not a.startswith("--") and a != JSON] or None
+opt = {k: args[args.index(k) + 1] for k in ("--json", "--pad-cap") if k in args}
+JSON = opt.get("--json")
+PADCAP = float(opt.get("--pad-cap", 0.0))
+names = [a for a in args if not a.startswith("--") and a not in opt.values()] or None
 pre = load_presets(REPO / "workstation" / "presets")
 res = {}
 if LAYERS:

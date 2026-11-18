@@ -42,6 +42,10 @@ class Settings:
     pad_report: str = "0x89"     # or "0x87" (to test)
     pos_override: tuple | None = None  # GUI puck (x, y)
     limiter_drive: float = 1.5
+    limiter_knee: float = 0.8    # knee_limit: linear below (output units); 0 = old tanh soft_clip (A/B)
+    eq_grip_cap_hz: float = 150.0  # grips: no EQ boost above this beyond its value here (audible >300 Hz); 0 = off
+    eq_pad_low_cap_hz: float = 0.0  # pads: no EQ boost below this beyond its value here (pads can't play <~140 Hz;
+    #                                 the +6 dB makeup there only fills the limiter: explosion/projectile peaks). 0 = off
     eq: bool = True              # A/B: LDV EQ (level-matched)
     eq_depth: float = 0.5        # 0..1 of the flat-velocity curve (1 = flat velocity, kills grip rumble band)
     eq_level: int = -12          # which measured level's curve (grip resonance shifts with level)
@@ -104,7 +108,8 @@ class HapticEngine:
     # --- control ----------------------------------------------------------------
     def rebuild_eq(self):
         """Call after changing eq_depth / eq_level (fits PEQ, ~0.2 s)."""
-        self.eq = EqChain(self.curves, SR, self.s.eq_level, self.s.eq_depth)
+        self.eq = EqChain(self.curves, SR, self.s.eq_level, self.s.eq_depth, self.s.eq_grip_cap_hz,
+                          self.s.eq_pad_low_cap_hz)
 
     def play(self, preset: dict, seed=None, gain: float = 1.0) -> EffectInst:
         e = EffectInst(preset, seed, self.s.pos_override, gain)
@@ -183,7 +188,12 @@ class HapticEngine:
             x = mix[a] * m
             if eq is not None:
                 x = eq(a, x)
-            x = dsp.soft_clip(x, s.limiter_drive) if s.mask[a] else np.zeros(BLOCK)
+            if not s.mask[a]:
+                x = np.zeros(BLOCK)
+            elif s.limiter_knee > 0:
+                x = dsp.knee_limit(x, s.limiter_drive, s.limiter_knee)
+            else:
+                x = dsp.soft_clip(x, s.limiter_drive)
             self.levels[a] = 0.8 * self.levels[a] + 0.2 * float(np.sqrt(np.mean(x * x)))
             if self.record:
                 self.rec[a].append(x)
