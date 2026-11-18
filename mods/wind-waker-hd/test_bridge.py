@@ -195,3 +195,12 @@ def test_boat_only_while_link_on_boat_sailing():
     acts = r.route({"kind": 30, "proc": wait, "prev": 0, "step": 30}, 2.5)
     assert ("release", "onboard:boat") in acts  # off the boat
     assert r.route(snd(go, step=40), 2.6) == []
+
+
+def test_animation_sound_routes_like_a_sound_start():
+    r = router()
+    walk = by_name("JA_SE_LK_FT_WALK")
+    acts = r.route({"kind": 7, "id": walk, "step": 10, "info": 3, "flag": 0, "rel": [0.0, 0.0, 0.0]}, 0.0)
+    assert [(a[0], a[2]["preset"]) for a in acts if a[0] == "play"] == [("play", "step_wood_hit")]
+    acts = r.route({"kind": 7, "id": walk, "step": 18, "info": 3, "flag": 0, "rel": [0.0, 0.0, 0.0]}, 0.27)
+    assert [a[0] for a in acts] == ["play"]  # next step (8 logic steps later) plays again

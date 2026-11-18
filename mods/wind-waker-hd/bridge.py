@@ -8,7 +8,7 @@ Game side: WWHD_HAPTIC_UDP=127.0.0.1:47800 (wwhd-recomp-mods branch haptics-even
 Don't run while another tool writes to the controller (e.g. `measure padpcm`). Steam may send its own haptics.
 
 Event -> key (first match in bridge_map.tsv):
-  kind 0 sound      snd:<NAME>, snd:<class> name/class/spatial from catalog/event_table.tsv (decomp, static)
+  kind 0/7 sound    snd:<NAME>, snd:<class> name/class/spatial from catalog/event_table.tsv (decomp, static)
   kind 30 action    act:<NAME>, act:<group> catalog/link_proc.tsv (decomp, static)
   kind 10/11/12     vib:shock / vib:quake / vib:quake_custom; kind 13 releases the quakes
 Own ideas: a looping sound is re-sent every game step -> it triggers once (hold: kept alive until the
@@ -31,6 +31,8 @@ CATALOG = HERE / "catalog"
 REPO = HERE.parents[1]  # game-haptics root (workstation/)
 
 VIB_KEY = {10: "vib:shock", 11: "vib:quake", 12: "vib:quake_custom"}
+SOUND_KINDS = (0, 7)  # 0 = JAIZelBasic::seStart, 7 = JAIZelAnime::startAnimSound (animation sounds:
+#                       Link's footsteps etc. never reach seStart; "info" = ground type mMapInfo)
 ONBOARD = {"boat": "boat"}  # preset -> Link action group that must be current
 
 
@@ -73,7 +75,7 @@ class Router:
 
     def key(self, ev):
         k = ev["kind"]
-        if k == 0:
+        if k in SOUND_KINDS:
             c = self.sounds.get(ev["id"])
             if not c:
                 return None, False
@@ -108,7 +110,7 @@ class Router:
         need = ONBOARD.get(row["preset"])
         if need and self.link_group != need:  # e.g. boat sounds while Link is not on his boat
             return out
-        if ev["kind"] == 0:
+        if ev["kind"] in SOUND_KINDS:
             tag = f"onboard:{row['preset']}" if need else f"{key}#{ev['id']:X}"
             prev, self.last_step[ev["id"]] = self.last_step.get(ev["id"]), ev["step"]
             if prev is not None and 0 <= ev["step"] - prev <= 2:  # loop re-send
@@ -255,7 +257,7 @@ def main(argv=None):
                 ev = json.loads(s.recv(4096))
                 n_ev += 1
                 if logf:
-                    c = sounds.get(ev.get("id")) if ev.get("kind") == 0 else None
+                    c = sounds.get(ev.get("id")) if ev.get("kind") in SOUND_KINDS else None
                     pr = procs.get(ev.get("proc")) if ev.get("kind") == 30 else None
                     logf.write(json.dumps(dict(ev, t=round(now, 3), name=(c or pr or [None])[-1 if c else 0])) + "\n")
                 acts += router.route(ev, now)
