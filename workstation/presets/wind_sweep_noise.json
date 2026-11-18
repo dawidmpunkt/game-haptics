@@ -1,0 +1,39 @@
+{
+ "name": "wind_sweep_noise",
+ "desc": "comparison: previous noise-only wind sweep (grainy)",
+ "layers": [
+  {
+   "gen": "noise",
+   "p": {
+    "lp": [
+     "drive",
+     60,
+     150
+    ]
+   },
+   "pos": [
+    [
+     0,
+     -1,
+     1
+    ],
+    [
+     0.8,
+     0,
+     0.5
+    ],
+    [
+     1.6,
+     1,
+     0
+    ]
+   ],
+   "dur": 1.6,
+   "env": {
+    "a": 0.4,
+    "r": 0.5
+   },
+   "gain_db": -7
+  }
+ ]
+}

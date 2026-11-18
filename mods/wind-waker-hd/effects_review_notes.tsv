@@ -1,55 +1,135 @@
 preset	layer	review	notes	updated
-ambience_room	1	Change	it does have some nice low frequency vibration. the high frequency (white noise) can go completely. what is the idea behind the sound? what is the effect supposed to transport?	2026-11-18 09:19
-boat	1	Change	it does have some nice low frequency vibration. the high frequency (white noise) can go completely.	2026-11-18 10:16
+ambience_room		OK		2026-11-18 13:18
+ambience_room	1	OK	"good now
+
+old comment: it does have some nice low frequency vibration. the high frequency (white noise) can go completely. what is the idea behind the sound? what is the effect supposed to transport?"	2026-11-18 13:17
+boat		OK		2026-11-18 13:17
+boat	1	OK	"good now
+
+old comment: it does have some nice low frequency vibration. the high frequency (white noise) can go completely."	2026-11-18 13:17
 boat	2	OK	this is a really nice layer	2026-11-18 10:16
 bow_release		OK	love it	2026-11-18 10:17
 bow_release	1	OK	love it	2026-11-18 10:17
 bow_release	2	OK	love it	2026-11-18 10:17
+charge_weapon		OK		2026-11-18 13:17
 charge_weapon	1	OK	love it	2026-11-18 10:17
-charge_weapon	2	Change	get rid of high. those are just irritating. check retspl maybe for hearing threshold of audible frequencies.	2026-11-18 10:21
+charge_weapon	2	OK	"good now
+
+old comment: get rid of high. those are just irritating. check retspl maybe for hearing threshold of audible frequencies."	2026-11-18 13:17
+climb_hang		OK		2026-11-18 13:18
 climb_hang	1	OK	ok for now	2026-11-18 10:22
-electric_shock	1	Change	going in the right direction. it is more audible than i can feel it. try to shift it to lower frequencies.	2026-11-18 10:24
-engine_idle_to_rev	1	Change	right direction. too much audible content.	2026-11-18 10:24
+electric_shock		OK		2026-11-18 13:18
+electric_shock	1	OK	"good now
+
+old comment: going in the right direction. it is more audible than i can feel it. try to shift it to lower frequencies."	2026-11-18 13:18
+engine_idle_to_rev		OK		2026-11-18 13:19
+engine_idle_to_rev	1	OK	"good now
+
+old comment: right direction. too much audible content."	2026-11-18 13:19
 engine_idle_to_rev	2	Change	i feel no haptics. it is just audible. needs complete rework	2026-11-18 10:25
-explosion		Change	good but audible content is annoying. check retspl for which frequencies to cut.	2026-11-18 10:25
-explosion	1	Change	ok, but only feels like a weak click. could be maybe more intense.	2026-11-18 10:26
-explosion	2	Change	haptics feel good. audible content is annoying -> retspl	2026-11-18 10:26
-explosion	3	Change	haptics feel good (could be maybe more intense). audible content is annoying -> retspl	2026-11-18 10:27
-ground_rumble	1	Change	low frequency content is nice. nice rumble/haptics. higher frequencies are totally annoying. it sounds like clipping, that almost makes me worry if the actuators are dying (unlikely).	2026-11-18 10:29
-ground_rumble	2	Change	very good. nice pulsing. create multiple variations for this for comparison (or add sliders to test multiple settings e.g. for am depth)	2026-11-18 10:28
-hit_left		Change	hi freq annoying	2026-11-18 10:29
-hit_left	1	To review	ok	2026-11-18 10:30
-hit_left	2	Change	hi freq annoying	2026-11-18 10:30
+explosion		OK	"good now
+
+old comment: good but audible content is annoying. check retspl for which frequencies to cut."	2026-11-18 13:19
+explosion	1	OK	"good now
+
+old comment: ok, but only feels like a weak click. could be maybe more intense."	2026-11-18 13:19
+explosion	2	OK	"good now
+
+old comment: haptics feel good. audible content is annoying -> retspl"	2026-11-18 13:20
+explosion	3	OK	"good now
+
+old comment: haptics feel good (could be maybe more intense). audible content is annoying -> retspl"	2026-11-18 13:20
+ground_rumble		OK		2026-11-18 13:20
+ground_rumble	1	OK	"good now
+
+old comment: low frequency content is nice. nice rumble/haptics. higher frequencies are totally annoying. it sounds like clipping, that almost makes me worry if the actuators are dying (unlikely)."	2026-11-18 13:20
+ground_rumble	2	OK	"good now
+
+old comment: very good. nice pulsing. create multiple variations for this for comparison (or add sliders to test multiple settings e.g. for am depth)"	2026-11-18 13:20
+ground_rumble_am100		Change	"it weirdly feels too chaotic. maybe try to ""shift"" the two layers by a fraction of a period (maybe a slider between 0 and 1 for shifting an individual layer?"	2026-11-18 13:24
+ground_rumble_am100	1	Change		2026-11-18 13:25
+ground_rumble_am100	2	Change		2026-11-18 13:25
+ground_rumble_am25		OK	"interestingly, this feels more ""alive"" and dynamic compared to the other ones. in the other examples, the layers might cancel each other out. we should look at cancelling layers in the other effects."	2026-11-18 13:26
+ground_rumble_am25	1	OK		2026-11-18 13:27
+ground_rumble_am25	2	OK		2026-11-18 13:27
+ground_rumble_am75		Change	see above... unexpectedly, this feels less alive/dynamiv	2026-11-18 13:27
+ground_rumble_am75	1	Change		2026-11-18 13:27
+ground_rumble_am75	2	Change		2026-11-18 13:27
+hit_left		OK	"good now. 
+
+old comment: hi freq annoying"	2026-11-18 13:28
+hit_left	1	OK	ok	2026-11-18 13:28
+hit_left	2	OK	"good now. 
+
+old comment: hi freq annoying"	2026-11-18 13:28
 latency_fw_click		Change	nothing happening here	2026-11-18 10:30
-latency_fw_click	1	Change	haptics feel good. audible content is annoying -> retspl	2026-11-18 10:30
+latency_fw_click	1	Change	still nothing happening here. what is supposed to happen?	2026-11-18 13:29
 latency_pcm_click		OK		2026-11-18 10:30
 latency_pcm_click	1	OK		2026-11-18 10:30
 machinery		Change	hi freq annoying. else very nice	2026-11-18 10:31
-machinery	1	Change	hi freq annoying. else very nice	2026-11-18 10:31
+machinery	1	OK	"good now. 
+
+old comment: hi freq annoying. else very nice"	2026-11-18 13:29
 machinery	2	OK	nice. i would like to see vaying intensity.	2026-11-18 10:31
 parry_perfect		OK		2026-11-18 10:32
 parry_perfect	1	OK		2026-11-18 10:32
 parry_perfect	2	OK		2026-11-18 10:32
-projectile_r_to_l		Change	nice, but hi freq annoying	2026-11-18 10:32
-projectile_r_to_l	1	Change	hi freq annoying	2026-11-18 10:32
+projectile_r_to_l		OK	"good now. 
+
+old comment: nice, but hi freq annoying"	2026-11-18 13:30
+projectile_r_to_l	1	OK	"good now. 
+
+old comment: hi freq annoying"	2026-11-18 13:30
 projectile_r_to_l	2	OK		2026-11-18 10:32
-rain_heavy		Change	nice. but high freq are audible and annoying	2026-11-18 10:35
-rain_heavy	1	Change	very nice	2026-11-18 10:34
-rain_heavy	2	Change	nice lo freq. high freq annoying (audible)	2026-11-18 10:34
+rain_heavy		OK	"good now. 
+
+old comment: nice. but high freq are audible and annoying"	2026-11-18 13:31
+rain_heavy	1	OK	very nice	2026-11-18 13:30
+rain_heavy	2	OK	"good now. 
+
+old comment: nice lo freq. high freq annoying (audible)"	2026-11-18 13:31
 rain_light		OK	love it.	2026-11-18 10:35
-rain_light_fw		Change	no effect	2026-11-18 10:35
-step_grass		Change	interesting, but higher freq annoying	2026-11-18 10:36
-step_grass	1	Change	interesting, but higher freq annoying (audible)	2026-11-18 10:36
+rain_light_fw		Change	too audible. too little haptic by itself. rain_light is superior	2026-11-18 13:32
+rain_light_fw	1	Change	too audible. too little haptic by itself	2026-11-18 13:32
+step_grass		OK	"good now. 
+
+old comment: interesting, but higher freq annoying"	2026-11-18 13:33
+step_grass	1	OK	"good now. 
+
+old comment: interesting, but higher freq annoying (audible)"	2026-11-18 13:33
 step_gravel		OK	interesting	2026-11-18 10:36
-step_metal		Change	interesting, but hi freq annoying (try to shift layer 2 to low freq, large metal plate or something?)	2026-11-18 10:38
+step_metal		OK	"good now. 
+
+old comment: interesting, but hi freq annoying (try to shift layer 2 to low freq, large metal plate or something?)"	2026-11-18 13:34
 step_metal	1	OK	interesting	2026-11-18 10:37
-step_metal	2	Change	interesting, but hi freq annoying (try to shift to low freq, large metal plate or something?)	2026-11-18 10:37
-swim		Change	get rid of hi freq	2026-11-18 10:38
-swim	1	Change	get rid of hi freq	2026-11-18 10:38
+step_metal	2	OK	"good now. 
+
+old comment: interesting, but hi freq annoying (try to shift to low freq, large metal plate or something?)"	2026-11-18 13:33
+swim		Change	"almost good now. check for layer cancelling. layer 2 should be more prominent (maybe shift the phase a bit?)
+
+old comment: get rid of hi freq"	2026-11-18 13:36
+swim	1	Change	"almost good now. check if this layer cancels layer 2
+
+old comment: get rid of hi freq"	2026-11-18 13:35
 swim	2	OK	good	2026-11-18 10:38
-sword_swing		Change	ok. a little much high freq.	2026-11-18 10:39
-sword_swing	1	Change	ok. a little much high freq.	2026-11-18 10:39
-thunder		Change	interesting idea. high freq. annoying. try to mimic single thunder bolts (single events throughout effect). maybe start the effect with a single bolt)	2026-11-18 10:41
-thunder	1	Change	interesting idea. high freq. annoying.	2026-11-18 10:40
-wind_sweep		Change	interesting idea. high freq. annoying. feels like it is clipping.	2026-11-18 10:40
-wind_sweep	1	Change	interesting idea. high freq. annoying. feels like it is clipping.	2026-11-18 10:40
+sword_swing		Change	"still a little to ""buzzy/harsch"". it is more a buzz/than a whoosh. maybe fade-in/fade-out? how can we ""soften"" this? old comment: 
+ok. a little much high freq."	2026-11-18 13:38
+sword_swing	1	Change	"still a little to ""buzzy/harsch"". it is more a buzz/than a whoosh. maybe fade-in/fade-out? how can we ""soften"" this? old comment:
+
+ok. a little much high freq."	2026-11-18 13:38
+thunder		Change	"ok now. check, if layers cancel each other out. maybe a tiny, tiny gap (gate?) between the Bolt effect and the afterrumble to percieve the sequence.
+
+thunder might be split into environment thunder (permanent in the environment) and separatebolts.
+
+old comment: interesting idea. high freq. annoying. try to mimic single thunder bolts (single events throughout effect). maybe start the effect with a single bolt)"	2026-11-18 13:40
+thunder	1	OK	"ok now. 
+
+old comment: interesting idea. high freq. annoying."	2026-11-18 13:42
+thunder	2	OK		2026-11-18 13:38
+thunder	3	OK		2026-11-18 13:38
+wind_sweep		Change	"better. feels a little off still. fades work nice, but the effect is a bit to ""harsh/grainy"". needs to feels softer. 
+
+old comment: interesting idea. high freq. annoying. feels like it is clipping."	2026-11-18 13:44
+wind_sweep	1	Change	"better. feels a little off still. fades work nice, but the effect is a bit to ""harsh/grainy"". needs to feels softer. 
+
+old comment: interesting idea. high freq. annoying. feels like it is clipping."	2026-11-18 13:44

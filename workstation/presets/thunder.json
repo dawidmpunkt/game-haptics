@@ -1,6 +1,6 @@
 {
  "name": "thunder",
- "desc": "slow powerful bilateral swell",
+ "desc": "bolt, 60 ms gap, after-rumble; later bolts duck the rumble (one-shot composite)",
  "layers": [
   {
    "gen": "tone",
@@ -39,7 +39,14 @@
     "s": 0.2,
     "r": 0.8
    },
-   "start": 0.05
+   "start": 0.46,
+   "duck": {
+    "by": 3,
+    "depth_db": -8,
+    "attack_ms": 5,
+    "release_ms": 250,
+    "ref_db": -6
+   }
   },
   {
    "gen": "grains",

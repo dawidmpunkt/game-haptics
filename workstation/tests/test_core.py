@@ -111,3 +111,81 @@ def test_play_gain_lowers_voice_db():
     assert v1 and len(v1) == len(v2)
     for a, b in zip(v1, v2):
         assert math.isclose(b[3], a[3] + 20 * math.log10(0.5), abs_tol=1e-9)
+
+
+# --- review round 2 (2026-11-18): curves, cos envelope, am_phase, ducking -------------------------------
+def _render(preset, seconds):
+    from workstation.effects import EffectInst
+    inst = EffectInst(preset, seed=1)
+    out = {}
+    for _ in range(int(seconds * 100)):
+        o, _v = inst.render(80, 0.5)
+        for a, v in o.items():
+            out.setdefault(a, []).append(v)
+    return {a: np.concatenate(v) for a, v in out.items()}
+
+
+def _rms(x, a, b):
+    return float(np.sqrt(np.mean(x[int(a * 8000):int(b * 8000)] ** 2)))
+
+
+def test_curve_param_interpolates_in_layer_time():
+    from workstation.effects import val
+    c = ["curve", [[0, 100], [1, 200]]]
+    assert val(c, 0.5, 0.5) == 150 and val(c, 0.5, 5) == 200 and val(c, 0.5, -1) == 100
+
+
+def test_cos_envelope_smooth_and_same_end_points():
+    from workstation.effects import env_gain
+    t = np.linspace(0, 0.3, 301)
+    lin = env_gain(t, {"a": 0.1, "r": 0.1}, 0.2, None)
+    cos = env_gain(t, {"a": 0.1, "r": 0.1, "shape": "cos"}, 0.2, None)
+    assert cos[0] == 0 and abs(cos[100] - 1) < 1e-9 and cos[-1] < 1e-9
+    assert cos[10] < lin[10]  # slow start
+    assert np.max(np.abs(np.diff(cos, 2))) < np.max(np.abs(np.diff(lin, 2)))  # no slope corners
+
+
+def test_am_phase_shifts_modulation():
+    from workstation.effects import Tone
+    a = Tone({"freq": 50, "am_hz": 1, "am_depth": 1}, np.random.default_rng(0)).render(0, 8000, 0.5)
+    b = Tone({"freq": 50, "am_hz": 1, "am_depth": 1, "am_phase": 0.5}, np.random.default_rng(0)).render(0, 8000, 0.5)
+    assert abs(np.max(np.abs(a[:400])) - np.max(np.abs(b[4000:4400]))) < 0.05  # half a period later
+
+
+def test_layer_duck_pushes_down_while_key_plays():
+    bed = {"gen": "tone", "p": {"freq": 40}, "pos": {"x": 0, "y": 0}, "dur": None}
+    key = {"gen": "tone", "p": {"freq": 80}, "pos": {"x": 0, "y": 0}, "start": 0.5, "dur": 0.5, "env": {"a": 0.001}}
+    ducked = dict(bed, duck={"by": 2, "depth_db": -12, "attack_ms": 5, "release_ms": 50})
+    bed_only = _render({"layers": [bed]}, 1.6)["grip_l"]
+    d = _render({"layers": [ducked, key]}, 1.6)["grip_l"] - _render({"layers": [key]}, 1.6)["grip_l"]
+    assert abs(_rms(d, 0.1, 0.4) - _rms(bed_only, 0.1, 0.4)) < 1e-9  # untouched before the key
+    assert _rms(d, 0.6, 0.9) < 0.4 * _rms(bed_only, 0.6, 0.9)  # pushed down under the key (-12 dB floor)
+    assert abs(_rms(d, 1.3, 1.6) - _rms(bed_only, 1.3, 1.6)) < 0.02  # released again
+
+
+def test_priority_ducks_lower_effects_and_releases():
+    e = HapticEngine(sc.open_sink(None, dry=True), Settings(eq=False, limiter_drive=0.0), record=True)
+    bed = {"layers": [{"gen": "tone", "p": {"freq": 40}, "pos": {"x": 0, "y": 0}, "dur": None}]}
+    bolt = {"priority": 2, "duck_others": {"depth_db": -12, "attack_ms": 5, "release_ms": 100},
+            "layers": [{"gen": "tone", "p": {"freq": 45}, "pos": {"x": 0, "y": 0}, "dur": 0.3}]}
+    e.play(bed, seed=1)
+    for k in range(40):
+        e.render_block(k * 0.01)
+    before = float(np.sqrt(np.mean(np.concatenate(e.rec["grip_l"][-10:]) ** 2)))
+    e.play(bolt, seed=1)
+    for k in range(40, 60):
+        e.render_block(k * 0.01)
+    assert e.prio_duck  # ducker active while the bolt plays
+    for k in range(60, 260):
+        e.render_block(k * 0.01)
+    assert not e.prio_duck  # released and removed after the bolt
+    after = float(np.sqrt(np.mean(np.concatenate(e.rec["grip_l"][-10:]) ** 2)))
+    assert abs(after - before) < 0.01
+
+
+def test_presets_duck_keys_valid():
+    for name, p in load_presets(PRESET_DIR).items():
+        for i, L in enumerate(p["layers"]):
+            if L.get("duck"):
+                k = L["duck"]["by"] - 1
+                assert 0 <= k < len(p["layers"]) and k != i and not p["layers"][k].get("voice"), name

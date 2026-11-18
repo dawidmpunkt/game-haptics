@@ -1,14 +1,50 @@
 {
  "name": "wind_sweep",
- "desc": "gust from pads into palms, left \u2192 right",
+ "desc": "gust from pads into palms, left -> right: 55-70 Hz carrier with slow gusts (wander) + faint noise texture",
  "layers": [
+  {
+   "gen": "tone",
+   "p": {
+    "freq": [
+     "drive",
+     55,
+     70
+    ],
+    "wander": 0.6,
+    "wander_hz": 1.2
+   },
+   "pos": [
+    [
+     0,
+     -1,
+     1
+    ],
+    [
+     0.8,
+     0,
+     0.5
+    ],
+    [
+     1.6,
+     1,
+     0
+    ]
+   ],
+   "dur": 1.6,
+   "env": {
+    "a": 0.4,
+    "r": 0.5,
+    "shape": "cos"
+   },
+   "gain_db": -6
+  },
   {
    "gen": "noise",
    "p": {
     "lp": [
      "drive",
      60,
-     150
+     100
     ]
    },
    "pos": [
@@ -31,9 +67,10 @@
    "dur": 1.6,
    "env": {
     "a": 0.4,
-    "r": 0.5
+    "r": 0.5,
+    "shape": "cos"
    },
-   "gain_db": -7
+   "gain_db": -20
   }
  ]
 }

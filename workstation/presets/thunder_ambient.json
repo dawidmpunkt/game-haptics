@@ -1,0 +1,46 @@
+{
+ "name": "thunder_ambient",
+ "desc": "held storm bed: low rolling swell + rare distant bolts (priority 0; thunder_bolt rises above it, Shift+Space in GUI)",
+ "layers": [
+  {
+   "gen": "swell",
+   "p": {
+    "freq": 38,
+    "noise": 0.6,
+    "lp": 60
+   },
+   "pos": {
+    "x": 0,
+    "y": 0
+   },
+   "spread": 0.4,
+   "dur": null,
+   "env": {
+    "a": 1.0,
+    "r": 1.5,
+    "shape": "cos"
+   },
+   "gain_db": -14
+  },
+  {
+   "gen": "grains",
+   "p": {
+    "rate": 0.25,
+    "freq": 38,
+    "cycles": 3,
+    "decay": 0.6,
+    "gain_min": -20,
+    "gain_max": -10,
+    "x": [
+     -1,
+     1
+    ],
+    "y": [
+     0.0,
+     0.3
+    ]
+   },
+   "dur": null
+  }
+ ]
+}

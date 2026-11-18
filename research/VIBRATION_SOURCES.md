@@ -134,4 +134,36 @@ New generator options (opt-in, default = old behaviour): `pulses.ramp_ms`, `tone
 - **EQ adds 2–9 dB of >300 Hz on grips** (LDV flat-velocity EQ boosts above the 38–71 Hz resonance): e.g. thunder −11.4 raw → −5.0 with EQ (before fix). Option: cap EQ boost above ~150 Hz on grips.
 - **Limiter** `soft_clip` = tanh(1.5x)/tanh(1.5): bends every signal, not only peaks. Option: linear below ~0.7, soft knee above.
 - explosion pads peak 1.41, projectile pads 1.30 (sweep layer, user OK) still touch the limiter.
-- `latency_fw_click` "no effect": GUI sends identical 2 grip pulse reports for whole and layer play (dry check) → not a software bug; if still nothing on device, the 6 ms firmware grip pulse is too weak (hardware question).
+- `latency_fw_click` "no effect": GUI sends identical 2 grip pulse reports for whole and layer play (dry check) → not a software bug; if still nothing on device, the 6 ms firmware grip pulse is too weak (hardware question). Round 2: it is a latency test, not an effect → hidden from review (`"review": false`).
+
+## 8. Layer interaction, ducking, reference SFX (review round 2, 2026-11-18)
+
+User: "layers cancel each other out … gating to lift out individual layers (bolt over background)".
+
+**Why layers drown** [own analysis]: two layers at nearby frequencies on the same actuator *beat* at |f1−f2| (equal level → full cancellation each beat). Same-frequency stimuli also mask each other most [5]; a strong stimulus masks a following weak one, decaying with the gap [3][4] → a short gap after a bolt helps the sequence be felt.
+
+**Measured** (`effects_audit.py --layers`: per-layer capture from one render, strongest actuator, pre-EQ):
+
+| preset | before | after |
+|---|---|---|
+| swim | 50/55 Hz → 5 Hz beat, mix >3 dB below power sum in 14 % of 50 ms windows | one 65 Hz carrier, strokes duck the body: 0 % dips, layers add (ρ +0.38) |
+| thunder | bolt/swell 10 Hz beat, swell/grains 15 Hz beat at equal level | 60 ms gap, grains duck swell: 0 % dips |
+| ground_rumble | dips 17 % (am 0.5) / 15 % (am25) / 11 % (am75) / 7 % (am100) | am 0.25 kept (user: most alive). Dips do *not* explain "less alive": higher AM depth lowers the tone's mean (am100 ≈ −6 dB) so the random noise layer dominates. `am_phase` exists, but a phase offset needs two periodic layers (layer 1 is noise). |
+| machinery | layer 2 19 dB under layer 1 on grip_r ("masked") | unchanged (user OK) |
+
+**Mixing tools** (engine, opt-in):
+- Layer `duck` (sidechain inside an effect) and preset `priority` + `duck_others` (between effects, per actuator; ducker state outlives the keying effect for a clean release). Loudness-as-priority + ducking from game HDR audio [1][2]; detector = smoothed branching peak detector [6]; gain law + block-rate ramp own. Meta: prioritise, avoid long overlaps, short pauses make effects stand out [7]. GUI: Shift+Space plays on top (e.g. thunder_bolt over held thunder_ambient).
+- `env.shape: "cos"` (raised-cosine fades), `["curve", [[t, v], …]]` param automation, `tone.am_phase`, swept `noise.hp`. [own]
+
+**Reference SFX** (user-supplied samplefocus.com previews, local only, not in repo; `research/tools/ref_bands.py`, 7 bands, 10 ms RMS envelopes):
+- Whooshes: most energy above 300 Hz; usable lows only in 2 of 7 (53 Hz, 124 Hz). Lows *swell* (≈ 100 ms rise) and peak ≈ 120 ms *after* the air part, flutter at ≈ 10–12 Hz, gone by ≈ 0.4 s; metallic ring = long 1–4 kHz tail (≈ 0.6 s). Spectral centroid rises then falls (e.g. 5.3 → 7.9 → 3.7 kHz) = pass-by, not a falling sweep.
+- Swimming: 32–80 Hz band dominant 53–73 Hz (mostly 65); strokes 1.8–2.1 Hz in human freestyle (corr. 0.7 in one file) with ≈ 140 ms rise / 120 ms fall; splashes in 80–300 Hz ≈ 30 ms in / 30–50 ms out, ≥ 1 kHz swells ≈ 175–230 ms.
+- → `sword_swing` = pad air band (hp/lp curves ≈ 90–200 Hz up/down) + 80→110→75 Hz grip swell 60 ms later with 11 Hz flutter; `sword_slash_metal` adds a 110 Hz grip ring; `swim` strokes ≈ 0.9 Hz (Link slower than a human crawl) + optional quiet 200 Hz splash grains. Air band still −23 dB >300 Hz (Noise LP order limit) — watch audibility.
+
+[1] Frostbite, "How HDR audio makes Battlefield: Bad Company go boom" https://frostbite.com/frostbite/news/how-hdr-audio-makes-battlefield-bad-company-go-boom · slides https://www.slideshare.net/slideshow/adaptive-mixing-in-frostbite/3128152
+[2] Audiokinetic, "Wwise HDR: overview and best practices" https://www.audiokinetic.com/en/blog/wwise-hdr-overview-and-best-practices-for-game-mixing
+[3] Gescheider et al., vibrotactile forward masking, JASA 1989–1995 (abstracts only): https://acnpsearch.tweb-dev.unibo.it/singlejournalindex/13466655 , https://data.zhenzhi.com/details/1/993544470
+[4] Makous & Gescheider, ASA 1994 (Pacinian vs non-Pacinian masking decay) https://auditory.org/asamtgs/asa94mit/2aBV/2aBV9.html
+[5] "Mechanical vibration influences the perception of electrovibration" (masking strongest at equal frequency) https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5852143/
+[6] Giannoulis, Massberg, Reiss, "Digital Dynamic Range Compressor Design — A Tutorial and Analysis", JAES 60(6), 2012
+[7] Meta haptics best practices https://developers.meta.com/horizon/design/haptics-best-practices/

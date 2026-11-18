@@ -1,0 +1,54 @@
+{
+ "name": "thunder_bolt",
+ "desc": "single near bolt + short after-rumble; priority 2, ducks lower effects (e.g. thunder_ambient, rain) by 10 dB",
+ "priority": 2,
+ "duck_others": {
+  "depth_db": -10,
+  "attack_ms": 5,
+  "release_ms": 400,
+  "ref_db": -20
+ },
+ "layers": [
+  {
+   "gen": "tone",
+   "p": {
+    "freq": 45
+   },
+   "pos": {
+    "x": 0,
+    "y": 0
+   },
+   "spread": 0.3,
+   "dur": 0.35,
+   "env": {
+    "a": 0.002,
+    "d": 0.25,
+    "s": 0,
+    "r": 0.05
+   }
+  },
+  {
+   "gen": "swell",
+   "p": {
+    "freq": 38,
+    "noise": 0.5,
+    "lp": 90
+   },
+   "pos": {
+    "x": 0,
+    "y": 0
+   },
+   "spread": 0.3,
+   "start": 0.46,
+   "dur": 1.2,
+   "env": {
+    "a": 0.2,
+    "d": 0.6,
+    "s": 0.2,
+    "r": 0.5,
+    "shape": "cos"
+   },
+   "gain_db": -3
+  }
+ ]
+}

@@ -42,6 +42,8 @@ def main():
     rows = []
     for f in sorted(PRESETS.glob("*.json")):
         p = json.loads(f.read_text())
+        if p.get("review") is False:  # test / superseded presets (review 2026-11-18)
+            continue
         org = origin(f)
         for i, L in enumerate(p["layers"]):
             if L.get("voice"):

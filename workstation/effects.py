@@ -10,7 +10,12 @@ Preset JSON:
   ]
 }
 Param values: number or ["drive", lo, hi] (live "drive" slider 0..1 = game state:
-rain intensity, RPM, charge, ...).
+rain intensity, RPM, charge, ...) or ["curve", [[t, v], ...]] (linear in layer time, held at the ends; evaluated
+per block = 10 ms).
+Layer "env": {"a","d","s","r","shape": "lin"|"cos"}. Layer "duck": {"by": <1-based layer>, "depth_db", "attack_ms",
+"release_ms", "ref_db"}: this layer is pushed down while layer "by" plays (sidechain). Preset "priority" (int, default
+0) + "duck_others": {same keys, "ref_db" absolute dBFS}: while this effect plays, effects with lower priority are
+ducked per actuator (engine). Preset "review": false hides test/superseded presets from the review list.
 """
 from __future__ import annotations
 
@@ -28,33 +33,38 @@ SR = 8000  # internal render rate (grips native). Pads = decimated ×2.
 PRESET_DIR = FsPath(__file__).parent / "presets"
 
 
-def val(v, drive: float):
+def val(v, drive: float, t: float = 0.0):
     if isinstance(v, list) and len(v) == 3 and v[0] == "drive":
         return v[1] + (v[2] - v[1]) * drive
+    if isinstance(v, list) and len(v) == 2 and v[0] == "curve":  # time automation [own idea, review 2026-11-18]
+        pts = v[1]
+        return float(np.interp(t, [p[0] for p in pts], [p[1] for p in pts]))
     return v
 
 
 # --- generators (mono @ 8 kHz, stateful, block based) ---------------------------
 class Gen:
     per_grain_position = False
+    t_now = 0.0  # layer time of the current block (set by EffectInst.render), for "curve" params
 
     def __init__(self, p: dict, rng: np.random.Generator):
         self.p, self.rng = p, rng
 
     def P(self, k, drive, default=None):
-        return val(self.p.get(k, default), drive)
+        return val(self.p.get(k, default), drive, self.t_now)
 
     def render(self, t0: float, n: int, drive: float) -> np.ndarray:
         raise NotImplementedError
 
 
 class Tone(Gen):
-    """Sine (or saw) with optional AM. p: freq, am_hz, am_depth, wave, wander (0..1), wander_hz."""
+    """Sine (or saw) with optional AM. p: freq, am_hz, am_depth, am_phase (0..1 of the AM period, start offset),
+    wave, wander (0..1), wander_hz."""
 
     def __init__(self, p, rng):
         super().__init__(p, rng)
         self.ph = 0.0
-        self.amph = 0.0
+        self.amph = 2 * np.pi * float(val(p.get("am_phase", 0.0), 0.0))  # layer shift (review 2026-11-18)
 
     def render(self, t0, n, drive):
         f = self.P("freq", drive, 170)
@@ -81,7 +91,7 @@ class Tone(Gen):
 
 
 class Noise(Gen):
-    """Band-limited noise. p: lp, hp (Hz).
+    """Band-limited noise. p: lp, hp (Hz; both may be drive/curve values -> swept band).
     4th-order Butterworth LP + 2nd-order HP (scipy, as in eq.py). Was one-pole (6 dB/oct): lp 60 Hz was only
     ~24 dB down at 1 kHz -> audible hiss (user review 2026-11-18, research/VIBRATION_SOURCES.md §6).
     Gain x3 kept: Butterworth band power ~1.03*lp ~= old one-pole power below 2*lp (1.1*lp), so the felt level
@@ -89,25 +99,25 @@ class Noise(Gen):
 
     def __init__(self, p, rng):
         super().__init__(p, rng)
-        self.hp_f = val(p.get("hp", 20), 0.0)
-        self.lp_f, self.sos, self.zi = None, None, None
+        self.lp_f, self.hp_f, self.sos, self.zi = None, None, None, None
 
-    def _design(self, lp):
+    def _design(self, lp, hp):
         lp = float(min(max(round(lp / 5) * 5, 10), 0.45 * SR))
-        if lp == self.lp_f:
+        hp = float(round(hp / 5) * 5) if hp else 0.0
+        if (lp, hp) == (self.lp_f, self.hp_f):
             return
         from scipy.signal import butter
         secs = [butter(4, lp, "low", fs=SR, output="sos")]
-        if self.hp_f and self.hp_f > 0:
-            secs.append(butter(2, self.hp_f, "high", fs=SR, output="sos"))
+        if hp > 0:
+            secs.append(butter(2, hp, "high", fs=SR, output="sos"))
         sos = np.vstack(secs)
         if self.zi is None or self.zi.shape[0] != sos.shape[0]:
             self.zi = np.zeros((sos.shape[0], 2))
-        self.sos, self.lp_f = sos, lp  # state carried across lp changes (5 Hz steps)
+        self.sos, self.lp_f, self.hp_f = sos, lp, hp  # state carried across changes (5 Hz steps)
 
     def render(self, t0, n, drive):
         from scipy.signal import sosfilt
-        self._design(self.P("lp", drive, 300))
+        self._design(self.P("lp", drive, 300), self.P("hp", drive, 20))
         x, self.zi = sosfilt(self.sos, self.rng.standard_normal(n), zi=self.zi)
         return x * 3.0
 
@@ -242,14 +252,46 @@ VOICES = ("click", "strong", "pulse", "tone", "sweep")
 
 # --- layer / effect instances ---------------------------------------------------
 def env_gain(t: np.ndarray, env: dict, dur, released_at) -> np.ndarray:
+    """ADSR. shape "cos": raised-cosine attack/release instead of linear ramps (no slope corners at start/end;
+    review 2026-11-18 "buzz, needs fade-in/out") [own idea]."""
     a, d, s, r = env.get("a", 0.005), env.get("d", 0.0), env.get("s", 1.0), env.get("r", 0.05)
-    g = np.where(t < a, t / max(a, 1e-6), 1.0)
+    cos = env.get("shape") == "cos"
+    ramp = np.clip(t / max(a, 1e-6), 0, 1)
+    g = np.where(t < a, 0.5 - 0.5 * np.cos(np.pi * ramp) if cos else ramp, 1.0)
     if d > 0:
         g = np.where(t >= a, s + (1 - s) * np.exp(-(t - a) / d), g)
     end = dur if dur is not None else released_at
     if end is not None:
-        g = g * np.clip(1 - (t - end) / max(r, 1e-6), 0, 1)
+        k = np.clip(1 - (t - end) / max(r, 1e-6), 0, 1)
+        g = g * (0.5 - 0.5 * np.cos(np.pi * k) if cos else k)
     return np.clip(g, 0, None)
+
+
+class Ducker:
+    """Sidechain ducking gain from a key level (0..1 after /ref). Smoothed branching peak detector after
+    Giannoulis, Massberg & Reiss, "Digital Dynamic Range Compressor Design - A Tutorial and Analysis",
+    JAES 60(6), 2012 (eq. 17), evaluated once per block; gain ramped linearly across the block (no zipper).
+    Use as priority mix / ducking like game-audio HDR mixing (DICE Frostbite, Wwise HDR; see
+    research/VIBRATION_SOURCES.md §8). Gain law (linear in amplitude, floor = depth_db) [own choice]."""
+
+    def __init__(self, spec: dict, ref: float, block_s: float):
+        self.floor = dsp.db(spec.get("depth_db", -9))
+        self.aa = math.exp(-block_s / max(spec.get("attack_ms", 10) / 1000, 1e-4))
+        self.ar = math.exp(-block_s / max(spec.get("release_ms", 250) / 1000, 1e-4))
+        self.ref, self.y, self.g = max(ref, 1e-6), 0.0, 1.0
+
+    def step(self, key_peak: float, n: int) -> np.ndarray:
+        x = min(key_peak / self.ref, 1.0)
+        c = self.aa if x > self.y else self.ar
+        self.y = c * self.y + (1 - c) * x
+        g_new = 1 - (1 - self.floor) * self.y
+        ramp = self.g + (g_new - self.g) * (np.arange(1, n + 1) / n)
+        self.g = g_new
+        return ramp
+
+    @property
+    def idle(self):
+        return self.y < 1e-3
 
 
 class LayerInst:
@@ -265,6 +307,8 @@ class LayerInst:
         self.gen = None if self.voice else GENS[spec["gen"]](spec.get("p", {}), rng)
         self.voice_times = list(spec.get("at", [])) if self.voice else []
         self.rng = rng
+        self.duck = spec.get("duck")  # {"by": 1-based layer, ...}; resolved in EffectInst
+        self.ducker = None
 
     def done(self, t, released_at) -> bool:
         r = self.env.get("r", 0.05)
@@ -280,9 +324,21 @@ class EffectInst:
         self.gain = gain  # per-play scale (e.g. distance attenuation from a game bridge)
         self.rng = np.random.default_rng(seed)
         self.layers = [LayerInst(l, self.rng) for l in preset["layers"]]
+        for i, L in enumerate(self.layers):  # in-effect sidechain: key must be another synthesized layer
+            k = (L.duck or {}).get("by", 0) - 1
+            if L.duck and 0 <= k < len(self.layers) and k != i and not self.layers[k].voice:
+                key = self.layers[k]
+                L.duck_key = k
+                L.ducker = Ducker(L.duck, key.gain * dsp.db(L.duck.get("ref_db", -6)), 80 / SR)
+        self.priority = preset.get("priority", 0)
+        self.duck_others = preset.get("duck_others")
+        self.layer_rec = None  # [ {act: [blocks]} ] per layer when capture() was called (audit)
         self.t = 0.0
         self.released_at = None
         self.pos_override = pos_override  # (x, y) from GUI puck
+
+    def capture(self):
+        self.layer_rec = [{a: [] for a in ACTUATORS} for _ in self.layers]
 
     def release(self):
         if self.released_at is None:
@@ -297,7 +353,8 @@ class EffectInst:
         voices = []  # (time_offset_s, kind, gains, gain_db, spec)
         t0 = self.t
         tt = t0 + np.arange(n) / SR
-        for L in self.layers:
+        parts, peaks = [None] * len(self.layers), [0.0] * len(self.layers)
+        for i, L in enumerate(self.layers):
             lt = tt - L.start
             if lt[-1] < 0:
                 continue
@@ -310,17 +367,29 @@ class EffectInst:
                 voices += self._due_voices(L, lt, n, drive, g)
                 continue
             e = env_gain(np.maximum(lt, 0), L.env, L.dur, rel) * (lt >= 0)
+            L.gen.t_now = max(lt[0], 0)
             if L.gen.per_grain_position:
                 multi = L.gen.render_multi(max(lt[0], 0), n, drive)
                 if not spatial:  # collapse to equal distribution
                     s = sum(multi.values()) * 0.5
                     multi = {a: s for a in ACTUATORS}
-                for a in ACTUATORS:
-                    out[a] += multi[a] * e * L.gain
+                parts[i] = {a: multi[a] * e * L.gain for a in ACTUATORS}
+                peaks[i] = max(float(np.max(np.abs(v))) for v in parts[i].values())
             else:
                 mono = L.gen.render(max(lt[0], 0), n, drive) * e * L.gain
+                parts[i] = {a: mono * g[a] for a in ACTUATORS}
+                peaks[i] = float(np.max(np.abs(mono)))
+        for i, L in enumerate(self.layers):  # sidechain after all keys are rendered (key = pre-duck level)
+            if L.ducker is not None:
+                dg = L.ducker.step(peaks[L.duck_key], n)
+                if parts[i] is not None:
+                    parts[i] = {a: v * dg for a, v in parts[i].items()}
+            if parts[i] is not None:
                 for a in ACTUATORS:
-                    out[a] += mono * g[a]
+                    out[a] += parts[i][a]
+            if self.layer_rec is not None:
+                for a in ACTUATORS:
+                    self.layer_rec[i][a].append(parts[i][a] * self.gain if parts[i] is not None else np.zeros(n))
         self.t += n / SR
         if self.gain != 1.0:
             for a in ACTUATORS:

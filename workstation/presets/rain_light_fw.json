@@ -1,6 +1,6 @@
 {
  "name": "rain_light_fw",
- "desc": "A/B: same rain via firmware ticks on pads",
+ "desc": "superseded by rain_light (review 2026-11-18): A/B: same rain via firmware ticks on pads",
  "layers": [
   {
    "voice": "click",
@@ -24,5 +24,6 @@
    ],
    "dur": null
   }
- ]
+ ],
+ "review": false
 }

@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import dsp, sc2026 as sc
-from .effects import SR, EffectInst, decimate_pad
+from .effects import SR, Ducker, EffectInst, decimate_pad
 from .eq import Curves, EqChain, FracResampler
 from .sc2026 import ACTUATORS, GL, GR, PL, PR
 
@@ -90,6 +90,7 @@ class HapticEngine:
         self.effects: list[EffectInst] = []
         self.lock = threading.Lock()
         self.levels = {a: 0.0 for a in ACTUATORS}
+        self.prio_duck = {}  # priority -> {act: Ducker} (effects with duck_others key lower priorities)
         self.voice_log: list = []
         self.pending_voices: list = []  # (due_time, report)
         self.record = record
@@ -119,6 +120,7 @@ class HapticEngine:
     def stop_all(self):
         with self.lock:
             self.effects.clear()
+        self.prio_duck.clear()
         for r in [sc.rpt_command("pads", sc.CMD_STOP), sc.rpt_tone_stop("grips"), sc.rpt_tone_stop("pads")]:
             self.sink.write(r)
 
@@ -157,18 +159,22 @@ class HapticEngine:
         mix = {a: np.zeros(BLOCK) for a in ACTUATORS}
         with self.lock:
             effs = list(self.effects)
+        rendered = []
         for e in effs:
             if s.pos_override is not None:
                 e.pos_override = s.pos_override
             out, voices = e.render(BLOCK, s.drive, s.spatial)
-            for a in ACTUATORS:
-                mix[a] += out[a]
+            rendered.append((e, out))
             if s.voices:
                 for off, kind, g, gdb, spec in voices:
                     due = now_render + off + s.voice_delay_ms / 1000
                     for rep in self.voice_reports(kind, g, gdb + s.master_db, spec):
                         self.pending_voices.append((due, rep))
                         self.voice_log.append((due - self.t0, kind, rep.hex()))
+        self._priority_duck(rendered)
+        for e, out in rendered:
+            for a in ACTUATORS:
+                mix[a] += out[a]
         with self.lock:
             self.effects = [e for e in self.effects if not e.finished]
         m = dsp.db(s.master_db)
@@ -187,6 +193,31 @@ class HapticEngine:
                 self.grips.push(a, x)
             elif self.pad_rate:
                 self.pads.push(a, self.pad_rs[a](x))
+
+    def _priority_duck(self, rendered):
+        """Priority mix: an effect with "duck_others" pushes every lower-priority effect down per actuator while it
+        plays (HDR-style, DICE Frostbite / Wwise HDR; VIBRATION_SOURCES.md §8). Duckers live in the engine, so the
+        release tail survives the keying effect's end. PCM only; firmware voices are not ducked."""
+        keys = {}
+        for e, out in rendered:
+            if e.duck_others:
+                k = keys.setdefault(e.priority, (e.duck_others, {a: 0.0 for a in ACTUATORS}))[1]
+                for a in ACTUATORS:
+                    k[a] = max(k[a], float(np.max(np.abs(out[a]))))
+        for p, (spec, peak) in keys.items():
+            if p not in self.prio_duck:
+                ref = dsp.db(spec.get("ref_db", -20))
+                self.prio_duck[p] = {a: Ducker(spec, ref, BLOCK / SR) for a in ACTUATORS}
+        for p in list(self.prio_duck):
+            d = self.prio_duck[p]
+            peak = keys[p][1] if p in keys else {a: 0.0 for a in ACTUATORS}
+            ramps = {a: d[a].step(peak[a], BLOCK) for a in ACTUATORS}
+            for e, out in rendered:
+                if e.priority < p:
+                    for a in ACTUATORS:
+                        out[a] *= ramps[a]
+            if p not in keys and all(x.idle for x in d.values()):
+                del self.prio_duck[p]
 
     def voice_reports(self, kind, g, gdb, spec) -> list[bytes]:
         """Map a voice + spatial gains to parametric reports. Actuators with

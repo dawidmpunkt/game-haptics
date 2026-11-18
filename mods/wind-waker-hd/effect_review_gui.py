@@ -5,7 +5,7 @@ Run (repo root):  toolbox run -c haptics python3 mods/wind-waker-hd/effect_revie
 
 List = effects_review.tsv (run effects_review.py first); presets/engine = workstation (load_presets, open_sink,
 HapticEngine; same calls as workstation/gui.py). Verdicts -> effects_review_notes.tsv (preset, layer, review,
-notes, updated); layer "" = whole effect. Keys: Space play effect, L play selected layer, Up/Down move,
+notes, updated); layer "" = whole effect. Keys: Space play effect, Shift+Space play on top (keeps the running effect: priority/ducking test), L play selected layer, Up/Down move,
 Esc release (held effects end), Shift+Esc hard stop, R repeat. Own code.
 """
 from __future__ import annotations
@@ -92,10 +92,11 @@ def voice_end(preset):
 
 
 def solo(preset, i):
-    """Preset with only layer i, starting at 0."""
+    """Preset with only layer i, starting at 0 (no sidechain: its key layer is not playing)."""
     p = copy.deepcopy(preset)
     L = p["layers"][i]
     L["start"] = 0.0
+    L.pop("duck", None)
     p["layers"] = [L]
     return p
 
@@ -164,7 +165,7 @@ class Main(QMainWindow):
         split.setSizes([380, 700])
         self.setCentralWidget(split)
 
-        for key, fn in (("Space", self.play_effect), ("L", self.play_layer), ("Escape", self.release),
+        for key, fn in (("Space", self.play_effect), ("Shift+Space", self.play_on_top), ("L", self.play_layer), ("Escape", self.release),
                         ("Shift+Escape", self.hard_stop), ("R", self.rep.toggle)):
             sc_ = QShortcut(QKeySequence(key), self)
             sc_.setContext(Qt.WindowShortcut)
@@ -222,8 +223,8 @@ class Main(QMainWindow):
         self.refresh_item(self.tree.currentItem())
 
     # --- playback ------------------------------------------------------------------
-    def start(self, preset, label):
-        if self.inst:
+    def start(self, preset, label, keep=False):
+        if self.inst and not keep:
             self.inst.release()
         self.inst = self.e.play(preset)
         self.last = (preset, label)
@@ -235,6 +236,11 @@ class Main(QMainWindow):
         k = self.key()
         if k and k[0] in self.presets:
             self.start(self.presets[k[0]], k[0])
+
+    def play_on_top(self):
+        k = self.key()
+        if k and k[0] in self.presets:
+            self.start(self.presets[k[0]], k[0] + " (on top)", keep=True)
 
     def play_layer(self):
         k = self.key()

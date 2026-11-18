@@ -1,6 +1,6 @@
 {
  "name": "ground_rumble",
- "desc": "low rolling rumble in the grips, held (own design)",
+ "desc": "low rolling rumble in the grips, held (own design); AM depth 0.25 chosen in review 2026-11-18",
  "layers": [
   {
    "gen": "noise",
@@ -25,7 +25,7 @@
    "p": {
     "freq": 40,
     "am_hz": 0.5,
-    "am_depth": 0.5
+    "am_depth": 0.25
    },
    "pos": {
     "x": 0,

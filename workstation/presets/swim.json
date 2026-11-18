@@ -1,10 +1,80 @@
 {
  "name": "swim",
- "desc": "soft strokes ~0.8 Hz in the grips, held (own design)",
+ "desc": "held swim: 65 Hz water body + rounded strokes ~0.9 Hz (body ducked under strokes) + quiet splash ticks on pads (optional layer 3)",
  "layers": [
-  {"gen": "swell", "p": {"freq": 50, "noise": 0.5, "lp": 90}, "pos": {"x": 0, "y": 0.1}, "spread": 0.5,
-   "dur": null, "env": {"a": 0.3, "r": 0.5}, "gain_db": -16},
-  {"gen": "tone", "p": {"freq": 55, "am_hz": 0.8, "am_depth": 0.9}, "pos": {"x": 0, "y": 0},
-   "spread": 0.5, "dur": null, "env": {"a": 0.3, "r": 0.5}, "gain_db": -12}
+  {
+   "gen": "swell",
+   "p": {
+    "freq": 65,
+    "noise": 0.3,
+    "lp": 90
+   },
+   "pos": {
+    "x": 0,
+    "y": 0.1
+   },
+   "spread": 0.5,
+   "dur": null,
+   "env": {
+    "a": 0.3,
+    "r": 0.5,
+    "shape": "cos"
+   },
+   "gain_db": -18,
+   "duck": {
+    "by": 2,
+    "depth_db": -6,
+    "attack_ms": 40,
+    "release_ms": 200,
+    "ref_db": -6
+   }
+  },
+  {
+   "gen": "pulses",
+   "p": {
+    "freq": 65,
+    "on_ms": 300,
+    "off_ms": 800,
+    "jitter": 0.1,
+    "ramp_ms": 140
+   },
+   "pos": {
+    "x": 0,
+    "y": 0
+   },
+   "spread": 0.5,
+   "dur": null,
+   "env": {
+    "a": 0.3,
+    "r": 0.5,
+    "shape": "cos"
+   },
+   "gain_db": -10
+  },
+  {
+   "gen": "grains",
+   "p": {
+    "rate": 0.9,
+    "freq": 200,
+    "cycles": 8,
+    "decay": 0.6,
+    "gain_min": -26,
+    "gain_max": -18,
+    "x": [
+     -1,
+     1
+    ],
+    "y": [
+     0.7,
+     1.0
+    ]
+   },
+   "dur": null,
+   "env": {
+    "a": 0.3,
+    "r": 0.5,
+    "shape": "cos"
+   }
+  }
  ]
 }
