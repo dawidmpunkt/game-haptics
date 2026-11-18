@@ -30,7 +30,7 @@ snd:tool_use	step_grass	once	0.5	0.10
 # --- sounds: environment, machines, boat
 snd:rain_weather	rain_light	hold	1.0	0.00
 snd:JA_SE_ATM_RAIN_HARD	rain_heavy	hold	1.0	0.00
-snd:JA_SE_OBJ_THUNDER_FAR	thunder	once	0.2	2.80
+snd:JA_SE_OBJ_THUNDER_FAR	thunder_bolt	once	0.2	2.20
 snd:ground_rumble	ground_rumble	hold	0.0	0.00
 snd:mechanism	machinery	hold	0.3	0.00
 snd:door_gate	machinery	hold	0.3	0.00

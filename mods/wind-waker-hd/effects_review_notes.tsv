@@ -124,24 +124,33 @@ swim	2	OK	good	2026-11-18 10:38
 swim	3	OK	"ok.
 
 old comment: barely noticeable."	2026-11-18 16:46
-sword_slash_metal		Change	"good. check layer 1
+sword_slash_metal		OK	"ok.
+
+old comment: good. check layer 1
 written to preset 2026-11-18 16:47: L1 +10 dB delay +195 ms"	2026-11-18 16:47
-sword_slash_metal	1	Change	"ok.
+sword_slash_metal	1	OK	"ok.
 
 old comment: almost unnnoticeable (maybe more intense for testing or get rid of?)"	2026-11-18 16:47
 sword_slash_metal	2	OK		2026-11-18 16:11
 sword_slash_metal	3	OK		2026-11-18 16:11
-sword_swing		Change	"feels good
+sword_swing		OK	"ok.
+
+old comment: feels good
 
 old comment: still a little to ""buzzy/harsch"". it is more a buzz/than a whoosh. maybe fade-in/fade-out? how can we ""soften"" this? old comment: 
-ok. a little much high freq."	2026-11-18 16:13
-sword_swing	1	Change	"now it is unnoticeable. check if needed or adjust intensity.
+ok. a little much high freq.
+written to preset 2026-11-18 16:49: L1 +10 dB, L2 -2 dB"	2026-11-18 16:49
+sword_swing	1	OK	"ok.
+
+old comment: now it is unnoticeable. check if needed or adjust intensity.
 
 old comment: still a little to ""buzzy/harsch"". it is more a buzz/than a whoosh. maybe fade-in/fade-out? how can we ""soften"" this? old comment:
 
-ok. a little much high freq."	2026-11-18 16:12
+ok. a little much high freq."	2026-11-18 16:49
 sword_swing	2	OK		2026-11-18 16:12
-sword_swing_tone_soft		Change	"too buzzy. try to ""soften"" it. fade-in/out feels nice"	2026-11-18 16:14
+sword_swing_tone_soft		Change	"buzz is now audible. check sample and remove audible component). otherwise softer, which is nice
+
+old comment: too buzzy. try to ""soften"" it. fade-in/out feels nice"	2026-11-18 16:50
 sword_swing_tone_soft	1	Change	see comment of effect	2026-11-18 16:14
 thunder		OK	"good. (gap might be a little too long, but not worth the change right now).
 
@@ -160,7 +169,8 @@ thunder	3	OK		2026-11-18 13:38
 thunder_ambient		Change	overall too weak	2026-11-18 16:19
 thunder_ambient	1	Change	intensity too low. thunder level 2 does a good job. maybe the same layer with a litte less intensity.	2026-11-18 16:19
 thunder_ambient	2	Change	"i feel almost nothing. maybe ""thunder"" level 3 but limited/less dynamic (intensity of that one is fine else, but maximum dynamic is too much for ambient)"	2026-11-18 16:18
-thunder_bolt		Change	good, gap might be a tiny bit too long. shorten it a tiny bit	2026-11-18 16:20
+thunder_bolt		Change	"good, gap might be a tiny bit too long. shorten it a tiny bit
+tuned: L1 delay +140 ms"	2026-11-18 16:51
 thunder_bolt	1	OK		2026-11-18 16:20
 thunder_bolt	2	OK		2026-11-18 16:20
 wind_sweep		OK	"ok, lets try it as an enemy attack

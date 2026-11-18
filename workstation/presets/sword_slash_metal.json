@@ -50,7 +50,8 @@
     "r": 0.14,
     "shape": "cos"
    },
-   "gain_db": -16
+   "gain_db": -6.0,
+   "start": 0.195
   },
   {
    "gen": "tone",
