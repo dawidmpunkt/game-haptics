@@ -1,0 +1,76 @@
+# Vibration sources: what an effect should convey
+
+Physics of how real events reach the body, mapped to what the SC can play. Researched 2026-11-18.
+Perception, audio→haptics, textures: see `LITERATURE.md`. Per-preset targets: §4.
+
+## 1. Model [own idea]
+**Source → path → body → controller stand-in.** An effect should carry what survives the path:
+onset + strength (event), ringing vs. dull (material), delay + low-pass (distance), side (direction), state (held effects).
+
+SC can play: grips clean ~32–280 Hz (peak 38–71 Hz), pads ~140–420 Hz (resonance 263 Hz)
+(`devices/steam-controller-2026/RESEARCH.md` §10).
+→ **Physics below ~32 Hz becomes the envelope on a playable carrier**, not a tone
+(same idea as "envelope on carrier" in `LITERATURE.md`; Marozeau 2026: fast envelope matters, fine structure barely).
+Hand–arm: vibration below ~25–40 Hz travels up the arm (even amplified), above that it is damped in the hand;
+grip force shifts this [Adewusi 2010](https://consensus.app/papers/details/w:de11bde0-b727-46f2-814f-fda219506c2c/?utm_source=claude_code), [Zhang 2022](https://consensus.app/papers/details/w:3d117dd0-b845-4981-874b-3a575754a10e/?utm_source=claude_code).
+→ grips (low) = "whole arm / body"; pads (high) = "in the fingers".
+
+## 2. Paths
+
+| Path | Physics (sourced) | Render on SC |
+|---|---|---|
+| **Held object / impact** (sword, shield, hookshot, bow) | Tap = exponentially decaying sinusoid `A·v·e^(−Bt)·sin(2πft)`, f/B per material; perceptually tuned params differ from measured ones [Okamura 2001](https://consensus.app/papers/details/w:d86f52e1-3f30-403b-b66a-4b97d780501e/?utm_source=claude_code), [Wellman 1995](https://consensus.app/papers/details/w:df1a0a6e-aac9-4ca9-aee2-ccfcf7b7d3de/?utm_source=claude_code). Short transient on contact, scaled by impact velocity, makes hard things feel hard [Kuchenbecker 2005](https://consensus.app/papers/details/w:3eeeb332-79e9-4882-9332-1c5c2522f4e3/?utm_source=claude_code), TVCG 2006 version (verify authors/year), [Fiene 2007](https://consensus.app/papers/details/w:3d8d6639-84c1-4797-b86f-01e184e8afda/?utm_source=claude_code). Hardness/material judged mainly by **total spectral energy** of the tap [Zamani 2026, preprint](https://consensus.app/papers/details/w:b85811ea-3a03-4b09-a8c0-e7bb91821fed/?utm_source=claude_code). Stiff–stiff collisions need more range than vibration alone [Park 2019](https://consensus.app/papers/details/w:8d81ac2c-6097-4e59-9e2e-86ea9873f0ab/?utm_source=claude_code) | decaying sinusoid; metal = high f (pads), long decay; wood = mid f, short; soft = low f, very short. Gain ∝ hit strength |
+| **Floor / ground** (footsteps, heavy enemies, landing, quake) | Footstep force 1–4 Hz; ground (seismic) response 20–90 Hz, site-specific; > 500 Hz part comes from friction/tangential force, independent of walking style [Ekimov 2006](https://consensus.app/papers/details/w:c1646697-162b-49d4-8675-4067bde92946/?utm_source=claude_code). Floors respond at pacing-rate harmonics, falling above ~5 Hz [Brownjohn 2015](https://consensus.app/papers/details/w:91db2584-0a2d-4094-ae28-5e82aa322b39/?utm_source=claude_code) | grip thump (carrier ~40–70 Hz) with step envelope = "heavy"; surface texture = short high grains on pads (gravel, metal). Distance → lower gain, less high part |
+| **Air** (explosion, thunder, cannon) | Thunder — sources disagree: dominant **~200 Hz** in pressure records, no infrasound dominance ([Few 1967](https://consensus.app/papers/details/w:361eb6ac-18bf-4b38-a607-69bae6f8e235/?utm_source=claude_code), zero-crossings + spectra); source peak **34–36 Hz** inverted from seismic stations, ground motion > 20 Hz ([Hong 2022](https://consensus.app/papers/details/w:a9fdbc02-cd3a-4898-9592-5451bdea14b5/?utm_source=claude_code)); infrasound mainly from return strokes, no sharp peaks, spectrum shifts with distance ([Lacroix 2018](https://consensus.app/papers/details/w:f6dc48f4-000e-4422-b264-503304807067/?utm_source=claude_code)). Blasts: ground vibration mostly < 14 Hz [Faramarzi 2014](https://consensus.app/papers/details/w:2e91f284-d57b-433b-8694-eacaa4a53784/?utm_source=claude_code); far away the **air-pressure-induced ground shake dominates** and the ground (Rayleigh) wave arrives **before** the air wave (Norwegian blast study, InterNoise 2000 — verify, [record](https://consensus.app/papers/details/w:21d957e9-e225-44d3-83a1-3ac4a5de5dc1/?utm_source=claude_code)). Low-frequency sound is felt on/in the body [Hassan 2024](https://consensus.app/papers/details/w:fcf3d9c9-3387-4a08-bf03-8d0ae9b8213d/?utm_source=claude_code) | near: one hard onset everywhere + low grip body. Far [own idea]: weak early grip pre-rumble, then air thump delayed by d/340 m/s, low-passed. Thunder: rolling grip swell with slow envelope + some ~200 Hz pad grain at onset |
+| **Water** (rain, splash, swim, boat) | Droplet: force rises ∝ √t, then decays exponentially [Mitchell 2019](https://consensus.app/papers/details/w:ad3ebf5d-381d-4314-a560-e24e44950a20/?utm_source=claude_code); impulse within ~2 ms, then 100–500 Hz ringing for ~20 ms [Kim 2026](https://consensus.app/papers/details/w:d8dc4f0a-dc53-4b0b-847d-1c187d31c0e6/?utm_source=claude_code). Boats: wave slams are impulsive, peaks 2–4 g on small fast craft [Samad 2021](https://consensus.app/papers/details/w:b0210a23-ecd4-4962-8499-0a1c12ea99b4/?utm_source=claude_code); rated with ISO 2631 VDV [Omer 2017](https://consensus.app/papers/details/w:545a0595-7f0f-48bd-b0d3-c5c4b92ae422/?utm_source=claude_code), [Engelbrecht 2023](https://consensus.app/papers/details/w:bf63e876-5676-4e47-8fc9-6bd36f63c366/?utm_source=claude_code) | rain = Poisson grains: 1–2 ms click + short 150–400 Hz ring on pads (current design fits). Boat = hull hum + **slam transients on wave hits** (grips), slow swell as envelope |
+| **Contact sounds as model** | Modal synthesis: impact/scrape/roll from a few resonances per object [Zheng 2011](https://consensus.app/papers/details/w:5971be9c-4dca-4317-a5b3-3cfa245ab626/?utm_source=claude_code), Sound Design Toolkit lineage [Rath 2002](https://consensus.app/papers/details/w:a71adeac-4266-434b-9ba7-b9a37303d6e0/?utm_source=claude_code), scraping/rolling [Agarwal 2021](https://consensus.app/papers/details/w:0f30200a-75ac-4807-8fc0-636d8f16675f/?utm_source=claude_code) | [own idea] one modal recipe per material, used for both sound-matched and haptic decays |
+
+## 3. Data and libraries
+
+| Resource | What | License |
+|---|---|---|
+| [Penn HaTT](https://repository.upenn.edu/meam_papers/299) | 100 textures: tool force, speed, acceleration (10 s each) + models | **unresolved**: Penn = copyright + attribution; [McGill HAT-Box](https://srl.mcgill.ca/hat-box/tools/penn-haptic-texture-toolkit/) = non-commercial research |
+| [LMT Haptic Texture DB (TUM)](https://www.ce.cit.tum.de/en/lmt/forschung/datensaetze/texture-database/) | 69 textures, tool accelerations, controlled + free-hand | not found, check download page |
+| [ObjectFolder](https://github.com/rhgao/ObjectFolder) | 1000 objects, impact sound + touch (neural); "Real": 100 objects struck with impact hammer | CC BY 4.0 (meshes: own licenses); Real: check |
+| [Structural vibration gait dataset](https://consensus.app/papers/details/w:f73ab56b-0654-43c9-9adc-e79653a77a62/?utm_source=claude_code) (Sci Data 2025) | geophone footsteps, 100 people, wood/carpet/cement, 1.5–4 m | check (Sci Data usually CC BY) |
+| [PubDAS](https://consensus.app/papers/details/w:38008571-7ad1-4b00-8671-e64c90f59c83/?utm_source=claude_code) | ~90 TB fibre seismic (urban, mine, seafloor) | open; too big, low priority |
+| [VibViz](https://www.cs.ubc.ca/labs/spin/vibviz) | 120 rated vibrations (.wav) + tags | tool code BSD; .wav license check |
+| Meta Haptics SDK / [Haptics Studio](https://srl.mcgill.ca/hat-box/tools/haptics-studio/) | `.haptic` JSON format (amp + freq envelopes), 34 premade clips | SDK/Studio MIT; clip license unclear |
+| Nice Vibrations / Feel | Lofelt-based Unity asset | Asset Store, not open |
+| [Sound2Hap 2026](https://consensus.app/papers/details/w:6685f7e9-d60e-4e88-b1e2-bbaf1e391f92/?utm_source=claude_code) | 1000 environmental sounds × 4 audio→haptic algorithms, rated | check data release |
+| Interhaptics | effect library / SDK | **not searched yet** |
+
+Best fits: ObjectFolder (impact recipes per material), gait dataset (real footstep envelopes), HaTT/LMT (surface texture grains).
+
+## 4. Per preset: what it should convey
+
+| Preset | Path | Should convey | Physics target |
+|---|---|---|---|
+| step_grass | floor | step, soft ground | grip thump, almost no high part |
+| step_gravel | floor + friction | step, loose surface | grip thump + irregular high grains (friction > 500 Hz → pads) |
+| step_metal | held impact / floor | hard contact, ringing material | decaying sinusoid, high f, long decay |
+| sword_swing | air | swing timing only | near nothing physically; keep weak [own idea] |
+| parry_perfect | held impact, stiff–stiff | hard block, timing | very short strong transient, gain ∝ hit |
+| hit_left | body impact | being hit, side | low thump on hit side, short |
+| explosion | air + ground | blast, size, distance | near: hard onset + low body; far: pre-rumble → delayed thump |
+| thunder | air | storm, distance | slow grip swell, delayed after flash; sources disagree on peak (§2) |
+| ground_rumble | ground | quake, big thing moving | long low envelope on grip carrier |
+| rain_light / rain_heavy | water | drops, intensity | 1–2 ms clicks + 20 ms 150–400 Hz ring, Poisson rate |
+| boat | water + hull | sailing, sea state, speed | hum + slam transients on waves + slow swell envelope |
+| swim | water | strokes | slow stroke envelope; no physics data found [own] |
+| wind_sweep | air | gust, direction | slow low-passed noise envelope, moving L/R |
+| machinery | structure | mechanism working | periodic impacts, structure-borne (grips) |
+| climb_hang | held | grab | one soft grip thump |
+| bow_release | held | string snap | sharp transient + short high decay |
+| charge_weapon | held (tension) | build-up | rising intensity; pseudo-force idea in `LITERATURE.md` |
+| projectile_r_to_l | held (hookshot) | chain out → hit | [own idea] chain-feed grains, then latch impact |
+| electric_shock | — (not mechanical) | being shocked | game convention, no physics |
+| ambience_room | air / water | place (sea, fire) | sea = slow swell, fire = sparse crackle grains |
+
+Not used by WWHD: engine_idle_to_rev, latency_*, rain_light_fw.
+
+**Review hints** (`bridge_map.tsv` links that don't match the path, not changed):
+- `snd:enemy_heavy_step` → step_gravel: a heavy step is a floor thump, not friction crunch
+- `snd:enemy_attack` → wind_sweep
+- `snd:weapon_hit`, `snd:enemy_damage_die` → step_metal
+- `act:slide` → rain_heavy

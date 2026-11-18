@@ -1,6 +1,7 @@
 # Literature
 
 Reference list, not a reading list. Reading list = `TO_READ.md`.
+Physics of real vibration sources (impact, floor, air, water) + datasets: `VIBRATION_SOURCES.md`.
 
 ## Envelope on carrier: where it comes from
 - Old idea: **channel vocoder** (Dudley, 1939) → **tactile vocoder** for deaf people (1970s/80s aids). (lineage from memory, verify)
