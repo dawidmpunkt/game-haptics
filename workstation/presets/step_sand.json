@@ -1,0 +1,42 @@
+{
+ "desc": "step on sand: soft low noise (slow attack) + a few fine grains = grainy give. Own design 2026-11-18 (calibration: ground type 21)",
+ "layers": [
+  {
+   "gen": "noise",
+   "p": {
+    "lp": 100,
+    "hp": 30
+   },
+   "pos": {
+    "x": 0,
+    "y": 0.3
+   },
+   "dur": 0.12,
+   "env": {
+    "a": 0.035,
+    "r": 0.08,
+    "shape": "cos"
+   },
+   "gain_db": -6
+  },
+  {
+   "gen": "grains",
+   "p": {
+    "rate": 60,
+    "freq": 140,
+    "cycles": 1.5,
+    "gain_min": -22,
+    "gain_max": -12,
+    "x": [
+     -0.4,
+     0.4
+    ],
+    "y": [
+     0.2,
+     0.6
+    ]
+   },
+   "dur": 0.12
+  }
+ ]
+}

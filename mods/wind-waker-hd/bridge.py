@@ -8,7 +8,7 @@ Game side: WWHD_HAPTIC_UDP=127.0.0.1:47800 (wwhd-recomp-mods branch haptics-even
 Don't run while another tool writes to the controller (e.g. `measure padpcm`). Steam may send its own haptics.
 
 Event -> key (first match in bridge_map.tsv):
-  kind 0/7 sound    snd:<NAME>, snd:<class> name/class/spatial from catalog/event_table.tsv (decomp, static)
+  kind 0/7 sound    snd:<NAME>@<ground>, snd:<NAME>, snd:<class> name/class/spatial from catalog/event_table.tsv (decomp, static)
   kind 30 action    act:<NAME>, act:<group> catalog/link_proc.tsv (decomp, static)
   kind 10/11/12     vib:shock / vib:quake / vib:quake_custom; kind 13 releases the quakes
 Own ideas: a looping sound is re-sent every game step -> it triggers once (hold: kept alive until the
@@ -79,6 +79,9 @@ class Router:
             c = self.sounds.get(ev["id"])
             if not c:
                 return None, False
+            surf = f"snd:{c[3]}@{ev['info']}" if ev.get("info") is not None else None
+            if surf in self.map:  # one sound on one ground type (kind 7 info = mMapInfo), e.g. steps on sand
+                return surf, c[2]
             key = f"snd:{c[3]}" if f"snd:{c[3]}" in self.map else f"snd:{c[0]}"  # one sound before its class
             return key, c[2]
         if k == 30:

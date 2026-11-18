@@ -36,6 +36,7 @@ def snd(i, step=100, rel=None):
 def test_every_map_key_exists_in_the_decomp_tables():
     for key in MAP:
         kind, what = key.split(":", 1)
+        what = what.split("@")[0]  # snd:<NAME>@<ground type>
         if kind == "snd":
             assert any(what in (c, n) for c, _, _, n in SOUNDS.values()), key
         elif kind == "act":
@@ -51,7 +52,10 @@ def test_each_mapped_event_plays_its_preset():
         r = router()
         kind, _ = key.split(":", 1)
         if kind == "snd":
-            ev = snd(by_name(key[4:]) or sound_id(key[4:]), rel=[0.0, 0.0, 500.0])
+            name, _, surf = key[4:].partition("@")
+            ev = snd(by_name(name) or sound_id(name), rel=[0.0, 0.0, 500.0])
+            if surf:
+                ev = dict(ev, kind=7, info=int(surf))
         elif kind == "act":
             ev = {"kind": 30, "proc": proc_id(key), "prev": 4, "step": 100}
         else:
@@ -218,3 +222,13 @@ def test_apply_pins_body_events_and_balances_directional_ones():
     assert live["b"].pos_override is None and live["b"].pan == 0.8
     bridge.apply([("play", "c", dict(row, preset="hit_left", y=None), (None, None), 1.0)], eng, presets, live)
     assert live["c"].pos_override is None and live["c"].pan is None  # keeps its side
+
+
+def test_steps_pick_the_ground_type_row():
+    r = router()
+    walk = by_name("JA_SE_LK_FT_WALK")
+    step = lambda info, s, t: r.route({"kind": 7, "id": walk, "step": s, "info": info, "flag": 0, "rel": None}, t)
+    pre = lambda acts: [a[2]["preset"] for a in acts if a[0] == "play"]
+    assert pre(step(21, 10, 0.0)) == ["step_sand"]
+    assert pre(step(2, 20, 0.5)) == ["step_stone_hit"]
+    assert pre(step(3, 30, 1.0)) == ["step_grass"]  # no row for short grass: the plain sound row
