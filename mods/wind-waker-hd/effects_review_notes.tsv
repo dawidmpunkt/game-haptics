@@ -91,6 +91,7 @@ rain_heavy	2	OK	"good now.
 
 old comment: nice lo freq. high freq annoying (audible)"	2026-11-18 13:31
 rain_light		OK	love it.	2026-11-18 10:35
+rain_light	1	OK		2026-11-18 17:21
 rain_light_fw		Change	too audible. too little haptic by itself. rain_light is superior	2026-11-18 13:32
 rain_light_fw	1	Change	too audible. too little haptic by itself	2026-11-18 13:32
 step_grass		OK	"good now. 
@@ -100,6 +101,7 @@ step_grass	1	OK	"good now.
 
 old comment: interesting, but higher freq annoying (audible)"	2026-11-18 13:33
 step_gravel		OK	interesting	2026-11-18 10:36
+step_gravel	1	OK		2026-11-18 17:21
 step_metal		OK	"good now. 
 
 old comment: interesting, but hi freq annoying (try to shift layer 2 to low freq, large metal plate or something?)"	2026-11-18 13:34
