@@ -146,7 +146,7 @@ User: "layers cancel each other out … gating to lift out individual layers (bo
 
 | preset | before | after |
 |---|---|---|
-| swim | 50/55 Hz → 5 Hz beat, mix >3 dB below power sum in 14 % of 50 ms windows | one 65 Hz carrier, strokes duck the body: 0 % dips, layers add (ρ +0.38) |
+| swim | 50/55 Hz → 5 Hz beat, mix >3 dB below power sum in 14 % of 50 ms windows | one 65 Hz carrier, strokes duck the body: 0 % dips, layers add (ρ +0.38). Audit flags layer 1 "masked" (10 dB under the strokes while they overlap): intended (ducked), body is felt between strokes; if it disappears: raise its gain or reduce `depth_db` |
 | thunder | bolt/swell 10 Hz beat, swell/grains 15 Hz beat at equal level | 60 ms gap, grains duck swell: 0 % dips |
 | ground_rumble | dips 17 % (am 0.5) / 15 % (am25) / 11 % (am75) / 7 % (am100) | am 0.25 kept (user: most alive). Dips do *not* explain "less alive": higher AM depth lowers the tone's mean (am100 ≈ −6 dB) so the random noise layer dominates. `am_phase` exists, but a phase offset needs two periodic layers (layer 1 is noise). |
 | machinery | layer 2 19 dB under layer 1 on grip_r ("masked") | unchanged (user OK) |
@@ -158,7 +158,7 @@ User: "layers cancel each other out … gating to lift out individual layers (bo
 **Reference SFX** (user-supplied samplefocus.com previews, local only, not in repo; `research/tools/ref_bands.py`, 7 bands, 10 ms RMS envelopes):
 - Whooshes: most energy above 300 Hz; usable lows only in 2 of 7 (53 Hz, 124 Hz). Lows *swell* (≈ 100 ms rise) and peak ≈ 120 ms *after* the air part, flutter at ≈ 10–12 Hz, gone by ≈ 0.4 s; metallic ring = long 1–4 kHz tail (≈ 0.6 s). Spectral centroid rises then falls (e.g. 5.3 → 7.9 → 3.7 kHz) = pass-by, not a falling sweep.
 - Swimming: 32–80 Hz band dominant 53–73 Hz (mostly 65); strokes 1.8–2.1 Hz in human freestyle (corr. 0.7 in one file) with ≈ 140 ms rise / 120 ms fall; splashes in 80–300 Hz ≈ 30 ms in / 30–50 ms out, ≥ 1 kHz swells ≈ 175–230 ms.
-- → `sword_swing` = pad air band (hp/lp curves ≈ 90–200 Hz up/down) + 80→110→75 Hz grip swell 60 ms later with 11 Hz flutter; `sword_slash_metal` adds a 110 Hz grip ring; `swim` strokes ≈ 0.9 Hz (Link slower than a human crawl) + optional quiet 200 Hz splash grains. Air band still −23 dB >300 Hz (Noise LP order limit) — watch audibility.
+- → `sword_swing` = pad air band (hp/lp curves ≈ 90–200 Hz up/down) + 80→110→75 Hz grip swell 60 ms later with 11 Hz flutter; `sword_slash_metal` adds a 110 Hz grip ring; `swim` strokes ≈ 0.9 Hz (Link slower than a human crawl) + optional quiet 200 Hz splash grains. Air band first measured −23 dB >300 Hz (pads; round 1 sweep −30.9) → lowered to hp 85–110 / lp 130–160 Hz, −16 dB: −32.7 dB. `sword_swing_tone_soft` pads: raw −77 dB, out −31 dB >300 Hz = all audible content from the limiter (evidence for the limiter-knee proposal).
 
 [1] Frostbite, "How HDR audio makes Battlefield: Bad Company go boom" https://frostbite.com/frostbite/news/how-hdr-audio-makes-battlefield-bad-company-go-boom · slides https://www.slideshare.net/slideshow/adaptive-mixing-in-frostbite/3128152
 [2] Audiokinetic, "Wwise HDR: overview and best practices" https://www.audiokinetic.com/en/blog/wwise-hdr-overview-and-best-practices-for-game-mixing
