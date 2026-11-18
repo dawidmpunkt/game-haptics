@@ -3,85 +3,87 @@
 # preset "-" = explicitly no effect. Classes with haptic=no (voice, music, ui, ambient, object_other, enemy_other) and unclassified stay unmapped.
 # mode: once = play, release after hold_s | hold = keep while the event repeats (sound loop), until the next Link action (act:), until StopQuake (vib:)
 # direction: world sounds get a left/right balance from the camera direction + a distance gain (bridge.py); everything else plays as designed.
-# y = optional height override (0 grips .. 1 pads); empty = the preset's own layer positions (as reviewed in the GUI). Cleared 2026-11-18 except act:slide.
+# y (0 grips .. 1 pads): body events (no direction) are pinned to the centre at this height (restored 2026-11-18: user
+#   "steps used to feel nice"); directional sources ignore it (L/R balance, preset heights). Empty = preset as designed
+#   (hit_left keeps its side; hits presets place their own hits).
 key	preset	mode	y	hold_s
 # --- sounds: combat
-snd:weapon_hit	step_metal	once		0.10
-snd:enemy_damage_die	step_metal	once		0.10
+snd:weapon_hit	step_metal	once	0.3	0.10
+snd:enemy_damage_die	step_metal	once	0.3	0.10
 snd:hit_taken	hit_left	once		0.15
-snd:JA_SE_LK_ELEC_PARALYSED	electric_shock	once		0.90
-snd:parry_guard	parry_perfect	once		0.10
-snd:sword_swing	sword_swing	once		0.15
-snd:enemy_attack	wind_sweep	once		0.25
-snd:bow_arrow	bow_release	once		0.10
-snd:hookshot_grapple	projectile_r_to_l	once		0.45
-snd:explosion	explosion	once		1.20
+snd:JA_SE_LK_ELEC_PARALYSED	electric_shock	once	0.5	0.90
+snd:parry_guard	parry_perfect	once	0.5	0.10
+snd:sword_swing	sword_swing	once	1.0	0.15
+snd:enemy_attack	wind_sweep	once	0.5	0.25
+snd:bow_arrow	bow_release	once	0.5	0.10
+snd:hookshot_grapple	projectile_r_to_l	once	0.8	0.45
+snd:explosion	explosion	once	0.2	1.20
 # --- sounds: impacts, steps, body
-snd:enemy_heavy_step	stomp_floor	once		0.10
-snd:land_fall	step_gravel	once		0.10
-snd:break_crash	step_gravel	once		0.10
-snd:impact_object	step_gravel	once		0.10
-snd:object_impact	step_gravel	once		0.10
-snd:object_switch	step_metal	once		0.10
-snd:footstep	step_grass	once		0.10
+snd:enemy_heavy_step	stomp_floor	once	0.0	0.10
+snd:land_fall	step_gravel	once	0.3	0.10
+snd:break_crash	step_gravel	once	0.3	0.10
+snd:impact_object	step_gravel	once	0.3	0.10
+snd:object_impact	step_gravel	once	0.3	0.10
+snd:object_switch	step_metal	once	0.5	0.10
+snd:footstep	step_grass	once	0.3	0.10
 # Link's own steps, one hit per game footstep sound (rhythm = real running speed; user 2026-11-18 "per step")
 snd:JA_SE_LK_FT_WALK	step_wood_hit	once		0.10
 snd:JA_SE_LK_WALK_HEAVY	step_thump_hit	once		0.10
-snd:jump	step_grass	once		0.10
-snd:climb_hang	climb_hang	once		0.05
-snd:swim_water	step_grass	once		0.10
-snd:tool_use	step_grass	once		0.10
+snd:jump	step_grass	once	0.3	0.10
+snd:climb_hang	climb_hang	once	0.1	0.05
+snd:swim_water	step_grass	once	0.3	0.10
+snd:tool_use	step_grass	once	0.5	0.10
 # --- sounds: environment, machines, boat
-snd:rain_weather	rain_light	hold		0.00
-snd:JA_SE_ATM_RAIN_HARD	rain_heavy	hold		0.00
-snd:JA_SE_OBJ_THUNDER_FAR	thunder_bolt	once		2.20
-snd:ground_rumble	ground_rumble	hold		0.00
-snd:mechanism	machinery	hold		0.00
-snd:door_gate	machinery	hold		0.00
-snd:boat	-	hold		0.00
+snd:rain_weather	rain_light	hold	1.0	0.00
+snd:JA_SE_ATM_RAIN_HARD	rain_heavy	hold	1.0	0.00
+snd:JA_SE_OBJ_THUNDER_FAR	thunder_bolt	once	0.2	2.20
+snd:ground_rumble	ground_rumble	hold	0.0	0.00
+snd:mechanism	machinery	hold	0.3	0.00
+snd:door_gate	machinery	hold	0.3	0.00
+snd:boat	-	hold	0.1	0.00
 # own boat while sailing (onboard gate in bridge.py: only while Link's action group is boat); other ships, sail/rudder one-shots: none
 snd:JA_SE_SHIP_GO_NORMAL	boat	hold		0.00
 snd:JA_SE_SHIP_WAVE_L	boat	hold		0.00
 snd:JA_SE_SHIP_WAVE_S	boat	hold		0.00
-snd:wind	wind_sweep	hold		0.00
-snd:water_sea	ambience_room	hold		0.00
-snd:fire	ambience_room	hold		0.00
+snd:wind	wind_sweep	hold	0.5	0.00
+snd:water_sea	ambience_room	hold	0.5	0.00
+snd:fire	ambience_room	hold	0.5	0.00
 # --- Link actions (names before groups)
-act:ladder	step_metal	once		0.10
-act:land	step_gravel	once		0.10
+act:ladder	step_metal	once	0.5	0.10
+act:land	step_gravel	once	0.3	0.10
 act:LAND_DAMAGE	hit_left	once		0.15
 act:FRONT_ROLL_CRASH	hit_left	once		0.15
-act:roll	step_grass	once		0.10
-act:jump_fall	step_grass	once		0.10
-act:climb_hang	climb_hang	once		0.05
-act:carry	step_grass	once		0.10
-act:crawl_sneak	step_grass	once		0.10
-act:rope	step_grass	once		0.10
-act:boat	step_grass	once		0.10
+act:roll	step_grass	once	0.3	0.10
+act:jump_fall	step_grass	once	0.3	0.10
+act:climb_hang	climb_hang	once	0.1	0.05
+act:carry	step_grass	once	0.3	0.10
+act:crawl_sneak	step_grass	once	0.3	0.10
+act:rope	step_grass	once	0.3	0.10
+act:boat	step_grass	once	0.3	0.10
 act:damage	hit_left	once		0.15
-act:ELEC_DAMAGE	electric_shock	once		0.90
-act:LAVA_DAMAGE	electric_shock	once		0.90
-act:DEMO_FREEZE_DAMAGE	electric_shock	once		0.90
-act:guard	parry_perfect	once		0.10
-act:combat	sword_swing	once		0.15
-act:CUT_TURN_CHARGE	charge_weapon	hold		0.00
-act:BOW_SUBJECT	charge_weapon	hold		0.00
-act:BOW_MOVE	charge_weapon	hold		0.00
-act:SIDE_STEP	step_grass	once		0.10
-act:BOOMERANG_CATCH	step_grass	once		0.10
-act:BOOMERANG_SUBJECT	-	once		0.00
-act:BOOMERANG_MOVE	-	once		0.00
-act:HOOKSHOT_SUBJECT	-	once		0.00
-act:HOOKSHOT_MOVE	-	once		0.00
-act:HOOKSHOT_FLY	-	once		0.00
-act:push_pull	machinery	hold		0.00
-act:glide	wind_sweep	hold		0.00
+act:ELEC_DAMAGE	electric_shock	once	0.5	0.90
+act:LAVA_DAMAGE	electric_shock	once	0.5	0.90
+act:DEMO_FREEZE_DAMAGE	electric_shock	once	0.5	0.90
+act:guard	parry_perfect	once	0.5	0.10
+act:combat	sword_swing	once	1.0	0.15
+act:CUT_TURN_CHARGE	charge_weapon	hold	0.5	0.00
+act:BOW_SUBJECT	charge_weapon	hold	0.5	0.00
+act:BOW_MOVE	charge_weapon	hold	0.5	0.00
+act:SIDE_STEP	step_grass	once	0.3	0.10
+act:BOOMERANG_CATCH	step_grass	once	0.5	0.10
+act:BOOMERANG_SUBJECT	-	once	0.0	0.00
+act:BOOMERANG_MOVE	-	once	0.0	0.00
+act:HOOKSHOT_SUBJECT	-	once	0.0	0.00
+act:HOOKSHOT_MOVE	-	once	0.0	0.00
+act:HOOKSHOT_FLY	-	once	0.0	0.00
+act:push_pull	machinery	hold	0.3	0.00
+act:glide	wind_sweep	hold	0.5	0.00
 act:slide	rain_heavy	hold	0.3	0.00
-act:swim	swim	hold		0.00
+act:swim	swim	hold	0.1	0.00
 # --- game rumble
-vib:shock	parry_perfect	once		0.10
-vib:quake	ground_rumble	hold		0.00
-vib:quake_custom	ground_rumble	hold		0.00
+vib:shock	parry_perfect	once	0.5	0.10
+vib:quake	ground_rumble	hold	0.2	0.00
+vib:quake_custom	ground_rumble	hold	0.2	0.00
 # low-health alarm (ui sound, one per beep) -> lub-dub
 snd:JA_SE_ALMOST_DIE_ALERM_1	heartbeat	once		0.30
 snd:JA_SE_ALMOST_DIE_ALERM_2	heartbeat	once		0.30

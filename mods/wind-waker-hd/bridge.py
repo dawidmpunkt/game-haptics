@@ -179,7 +179,11 @@ def apply(acts, eng, presets, live, verbose=False, pan_law="equal_power"):
             if tag in live:
                 live[tag].release()
             e = eng.play(presets[row["preset"]], gain=gain)
-            e.pan, e.y_override = pos
+            pan, y = pos
+            if pan is None and y is not None:  # body event: pinned centre at the map height (old feel)
+                e.pos_override = (0.0, y)
+            else:  # directional source: balance over the preset's own positions, height kept
+                e.pan = pan
             e.pan_law = pan_law
             live[tag] = e
             n += 1

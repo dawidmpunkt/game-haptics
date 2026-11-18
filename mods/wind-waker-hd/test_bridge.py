@@ -80,7 +80,7 @@ def test_loop_resend_plays_once_and_hold_releases_after_gap():
     r = router()
     rain = sound_id("rain_weather")
     acts = [r.route(snd(rain, step=s, rel=[0.0, 0.0, 0.0]), s / 30) for s in range(100, 110)]
-    assert sum(len(a) for a in acts) == 1 and acts[0][0][3] == (0.0, None)  # centred, preset's own height
+    assert sum(len(a) for a in acts) == 1 and acts[0][0][3] == (0.0, 1.0)  # centred; y unused for directional sources (apply)
     assert r.tick(110 / 30 + 0.1) == []
     assert r.tick(110 / 30 + 0.5) == [("release", f"snd:rain_weather#{rain:X}")]
 
@@ -176,7 +176,7 @@ def test_dedupe_modes():
 
 
 def test_map_y_is_optional():
-    assert MAP["act:slide"]["y"] == 0.3 and MAP["snd:explosion"]["y"] is None
+    assert MAP["act:slide"]["y"] == 0.3 and MAP["act:damage"]["y"] is None  # hit_left rows keep their side
 
 
 def test_boat_only_while_link_on_boat_sailing():
@@ -204,3 +204,17 @@ def test_animation_sound_routes_like_a_sound_start():
     assert [(a[0], a[2]["preset"]) for a in acts if a[0] == "play"] == [("play", "step_wood_hit")]
     acts = r.route({"kind": 7, "id": walk, "step": 18, "info": 3, "flag": 0, "rel": [0.0, 0.0, 0.0]}, 0.27)
     assert [a[0] for a in acts] == ["play"]  # next step (8 logic steps later) plays again
+
+
+def test_apply_pins_body_events_and_balances_directional_ones():
+    from workstation import sc2026 as sc
+    from workstation.effects import load_presets
+    from workstation.engine import HapticEngine, Settings
+    eng, presets, live = HapticEngine(sc.LogSink(), Settings()), load_presets(), {}
+    row = {"preset": "step_grass", "mode": "once", "y": 0.3, "hold_s": 0.1}
+    bridge.apply([("play", "a", row, (None, 0.3), 1.0)], eng, presets, live)
+    assert live["a"].pos_override == (0.0, 0.3) and live["a"].pan is None
+    bridge.apply([("play", "b", row, (0.8, 0.3), 0.5)], eng, presets, live)
+    assert live["b"].pos_override is None and live["b"].pan == 0.8
+    bridge.apply([("play", "c", dict(row, preset="hit_left", y=None), (None, None), 1.0)], eng, presets, live)
+    assert live["c"].pos_override is None and live["c"].pan is None  # keeps its side
