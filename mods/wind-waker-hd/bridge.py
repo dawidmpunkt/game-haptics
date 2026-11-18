@@ -143,13 +143,16 @@ class Router:
         return out
 
 
-def open_engine(dev=None, dry=False):
+def open_engine(dev=None, dry=False, pad_eq_cap=0.0):
     sys.path.insert(0, str(REPO))
     from workstation import sc2026 as sc
     from workstation.effects import load_presets
     from workstation.engine import HapticEngine
     sink = sc.open_sink(dev, dry=dry)
     eng = HapticEngine(sink)
+    if pad_eq_cap:  # opt-in: no pad EQ boost below this (VIBRATION_SOURCES.md §8, round 4)
+        eng.s.eq_pad_low_cap_hz = pad_eq_cap
+        eng.rebuild_eq()
     eng.start()
     return sink, eng, load_presets()
 
@@ -212,13 +215,15 @@ def main(argv=None):
     ap.add_argument("--dedupe", choices=("on", "direction", "off"), default="direction",
                     help="same preset within --dedupe-ms: on = play once, direction = once per side, off = every time")
     ap.add_argument("--dedupe-ms", type=float, default=60.0)
+    ap.add_argument("--pad-eq-cap", type=float, nargs="?", const=140.0, default=0.0, metavar="HZ",
+                    help="no pad EQ boost below HZ (default off; bare flag = 140 Hz): lower pad peaks, -1..-3 dB on pads")
     ap.add_argument("-v", action="store_true", help="print every play/release")
     a = ap.parse_args(argv)
     if a.probe:
         return 0 if probe(a.probe, a.dev, a.dry) else 1
     sounds, procs = load_tables()
     mapping = load_map(a.map)
-    sink, eng, presets = open_engine(a.dev, a.dry)
+    sink, eng, presets = open_engine(a.dev, a.dry, a.pad_eq_cap)
     missing = {r["preset"] for r in mapping.values()} - presets.keys() - {"-"}
     if missing:
         sys.exit(f"bridge_map: unknown presets {sorted(missing)}")
@@ -227,7 +232,8 @@ def main(argv=None):
     s.bind(("127.0.0.1", a.port))
     s.settimeout(0.02)
     live, n_ev, n_play = {}, 0, 0
-    print(f"bridge: UDP {a.port} -> {getattr(sink, 'path', 'dry')}, {len(mapping)} mappings")
+    print(f"bridge: UDP {a.port} -> {getattr(sink, 'path', 'dry')}, {len(mapping)} mappings, pan {a.pan_law}, "
+          f"dedupe {a.dedupe}, pad EQ cap {a.pad_eq_cap or 'off'}")
     try:
         while True:
             now = time.perf_counter()

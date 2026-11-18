@@ -149,10 +149,13 @@ class Main(QMainWindow):
         b_rel.clicked.connect(self.release)
         b_stop.clicked.connect(self.hard_stop)
         self.rep = QCheckBox("Repeat (R)")
-        for w in (b_play, b_layer, b_rel, b_stop, self.rep):
+        self.padcap = QCheckBox("Pad EQ low cap 140 Hz")  # A/B, VIBRATION_SOURCES.md §8 round 4 (default off)
+        self.padcap.setChecked(bool(eng.s.eq_pad_low_cap_hz))
+        self.padcap.toggled.connect(self.set_padcap)
+        for w in (b_play, b_layer, b_rel, b_stop, self.rep, self.padcap):
             w.setFocusPolicy(Qt.NoFocus)
         buttons = QHBoxLayout()
-        for w in (b_play, b_layer, b_rel, b_stop, self.rep):
+        for w in (b_play, b_layer, b_rel, b_stop, self.rep, self.padcap):
             buttons.addWidget(w)
 
         form = QFormLayout()
@@ -281,6 +284,10 @@ class Main(QMainWindow):
         k = self.key()
         if k and k[0] in self.presets:
             self._play("layer", k[0], int(k[1] or 1) - 1)
+
+    def set_padcap(self, on):
+        self.e.s.eq_pad_low_cap_hz = 140.0 if on else 0.0
+        self.e.rebuild_eq()  # refits the PEQ (~0.2 s)
 
     # --- layer tuning panel ------------------------------------------------------------
     def build_panel(self, name):
