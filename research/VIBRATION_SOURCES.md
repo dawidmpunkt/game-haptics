@@ -74,3 +74,35 @@ Not used by WWHD: engine_idle_to_rev, latency_*, rain_light_fw.
 - `snd:enemy_attack` → wind_sweep
 - `snd:weapon_hit`, `snd:enemy_damage_die` → step_metal
 - `act:slide` → rain_heavy
+
+## 5. Synthesized signals: where they come from
+Generators in `workstation/effects.py`; recipes first drafted in `HAPTIC_DESIGN.md` §3 (2026-11-15, own ideas) and by the SC session (2026-11-17).
+"Review" = user verdict 2026-11-18 (`mods/wind-waker-hd/effects_review_notes.tsv`).
+
+| Generator | What the code does | Reference | Used in (review) |
+|---|---|---|---|
+| `tone` (+ AM) | sine/saw carrier, optional slow AM | envelope-on-carrier: tactile vocoder lineage + [Marozeau 2026](https://consensus.app/papers/details/w:837dc81a-63e3-4d4c-b91b-693673254425/?utm_source=claude_code) (`LITERATURE.md`); low carrier per grip LDV peak 38–71 Hz (`RESEARCH.md` §10) | boat.2 45 Hz, swim.2 55 Hz, ground_rumble.2 40 Hz, machinery.2 80 Hz (**OK / very good**); charge_weapon.1 150–300 Hz (OK); engine_idle_to_rev.2 300–900 Hz (**only audible**) |
+| short `tone` burst with a/d envelope | = exponentially decaying sinusoid | [Okamura 2001](https://consensus.app/papers/details/w:d86f52e1-3f30-403b-b66a-4b97d780501e/?utm_source=claude_code), [Wellman 1995](https://consensus.app/papers/details/w:df1a0a6e-aac9-4ca9-aee2-ccfcf7b7d3de/?utm_source=claude_code) | bow_release.2 80 Hz, parry_perfect.2 70 Hz, climb_hang 90 Hz (**OK**); step_metal.2 520 Hz (**hi freq annoying** → user: lower, "large metal plate") |
+| `noise` | white noise → **one-pole** LP (6 dB/oct) → one-pole HP subtract → ×3 | standard filtered noise, no specific source [own]; physics fit: ground 20–90 Hz [Ekimov 2006](https://consensus.app/papers/details/w:c1646697-162b-49d4-8675-4067bde92946/?utm_source=claude_code) | ambience_room, charge_weapon.2, explosion.3, ground_rumble.1, projectile.1, rain_heavy.2, step_grass, wind_sweep (**all: hi freq annoying**, 2× "sounds like clipping") |
+| `swell` | `tone` + `noise` mix, shaped by ADSR | [own]; physics fit thunder/blast §2 | explosion.2, hit_left.2, swim.1, thunder (**body good, hi freq annoying**) |
+| `grains` | Poisson-timed 1–2 cycle bursts, random gain + position | granular / stochastic event synthesis: Cook PhISEM 1997 (from memory, verify); statistical rain sound [Liu 2019](https://consensus.app/papers/details/w:a1da7aae-adb3-420d-8c7b-ad84dfadfda4/?utm_source=claude_code); droplet physics [Mitchell 2019](https://consensus.app/papers/details/w:ad3ebf5d-381d-4314-a560-e24e44950a20/?utm_source=claude_code), [Kim 2026](https://consensus.app/papers/details/w:d8dc4f0a-dc53-4b0b-847d-1c187d31c0e6/?utm_source=claude_code) | rain_light (**love it**), rain_heavy.1 (**very nice**), step_gravel (OK) |
+| `engine` | harmonic stack at firing freq `rpm/60 · cyl/2` (4-stroke) + roughness | engine-order acoustics (textbook, verify) [own recipe] | boat.1 (hi noise → cut), engine_idle_to_rev.1 (**too audible**) |
+| `pulses` | on/off pulse train on a carrier, jitter | [own]; shock = convention, no physics | electric_shock 320 Hz (**more audible than felt → lower**), machinery.1 70 Hz (hi freq annoying) |
+| `sweep` | exponential f0 → f1 | [own] (whoosh / charge) | sword_swing 300→120 Hz (a bit much high), projectile.2 260→140 Hz (OK) |
+| firmware voices `strong` / `click` / `pulse` | SC firmware built-ins | own firmware RE (`SOURCES.md` #38) | parry, bow_release, hit_left (OK); explosion.1 (**weak**); latency_fw_click, rain_light_fw (**no effect as whole preset**: open bug) |
+
+Envelopes (`a/d/s/r`): standard ADSR [own use].
+
+## 6. Audibility: what to cut (user: "check RETSPL")
+The SC radiates sound from the same vibration. Hearing threshold, free field (ISO 226:2003 T_f, basis of ISO 389-7 RETSPL;
+values from FDIS draft [excerpt](https://www.scribd.com/document/343502144/Excerpt-ISO-FDIS-226-copy-pdf), verify):
+
+| Hz | 20 | 31.5 | 40 | 63 | 100 | 125 | 250 | 500 | 1000 | 4000 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| dB SPL | 78.5 | 59.5 | 51.1 | 37.5 | 26.5 | 22.1 | 11.4 | 4.4 | ~2 | ~−5 |
+
+→ 250 Hz is heard ~26 dB more easily than 63 Hz; 1–4 kHz ~35–45 dB more.
+A small vibrating surface also radiates more efficiently as frequency rises (textbook acoustics, verify) [own reasoning].
+Touch is most sensitive ~160–250 Hz (`LITERATURE.md`), so the trade-off is: **grip content 30–120 Hz = felt, barely heard;
+anything > ~300 Hz = mostly heard.** Noise layers leak kHz content because the one-pole LP only falls 6 dB/oct
+(lp 60 Hz → only ~24 dB down at 1 kHz). Hypothesis: noise peaks (×3 gain) also hit the tanh limiter → "clipping" feel. Not measured yet.
