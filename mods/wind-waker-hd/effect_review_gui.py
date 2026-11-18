@@ -162,6 +162,9 @@ class Main(QMainWindow):
         form.addRow("Review", self.verdict)
         form.addRow("Notes", self.note)
         self.status = QLabel()
+        self.limlab = QLabel(toolTip="Peak limiter input per actuator since the last play, dB relative to the knee "
+                                     "(linear below 0 dB). Red = the limiter bends the signal (distortion, "
+                                     "content above 300 Hz).")
         self.tune_host = QWidget()
         self.tune_grid = QGridLayout(self.tune_host)
         scroll = QScrollArea(widgetResizable=True)
@@ -175,6 +178,7 @@ class Main(QMainWindow):
         right.addWidget(scroll)
         right.addLayout(buttons)
         right.addLayout(form)
+        right.addWidget(self.limlab)
         right.addWidget(self.status)
         rw = QWidget()
         rw.setLayout(right)
@@ -263,6 +267,7 @@ class Main(QMainWindow):
         else:
             pre, imap = rt.apply(self.presets[name], t, keep_off_pcm=True)
             label = name + (" (on top)" if kind == "top" else "")
+        self.e.limiter_peaks(reset=True)
         self.start(pre, label, keep=kind == "top")
         self.inst_name, self.inst_map = name, imap
         for j in imap:
@@ -434,6 +439,7 @@ class Main(QMainWindow):
                 self.repeat_at = now + REPEAT_GAP
         if self.repeat_at and now >= self.repeat_at and self.last and self.rep.isChecked():
             self._play(*self.last)
+        self.limlab.setText(lim_text(self.e.limiter_peaks()))
         sk = self.e.sink
         sent = len(getattr(sk, "reports", [])) if isinstance(sk, sc.LogSink) else self.e.grips.sent + self.e.pads.sent
         playing = getattr(self, "playing", "-") if self.inst else "-"
@@ -446,6 +452,23 @@ class Main(QMainWindow):
         self.e.stop()
         self.e.sink.close()
         super().closeEvent(ev)
+
+
+LIM_NAMES = {"grip_l": "grip L", "grip_r": "grip R", "pad_l": "pad L", "pad_r": "pad R"}
+
+
+def lim_text(peaks):
+    """Limiter line for the GUI: per actuator peak vs. knee, red when over (bent)."""
+    parts = []
+    for a, n in LIM_NAMES.items():
+        d = peaks.get(a)
+        if d is None:
+            parts.append(f"{n} –")
+        elif d > 0:
+            parts.append(f"<b style='color:#d33'>{n} +{d:.1f} dB over knee</b>")
+        else:
+            parts.append(f"{n} {d:.1f}")
+    return "limiter peak since play (0 dB = knee): " + " · ".join(parts)
 
 
 def main(argv=None):

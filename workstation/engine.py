@@ -94,6 +94,7 @@ class HapticEngine:
         self.effects: list[EffectInst] = []
         self.lock = threading.Lock()
         self.levels = {a: 0.0 for a in ACTUATORS}
+        self.lim_peak = {a: 0.0 for a in ACTUATORS}  # max limiter input (after small-signal gain), see limiter_peaks
         self.prio_duck = {}  # priority -> {act: Ducker} (effects with duck_others key lower priorities)
         self.voice_log: list = []
         self.pending_voices: list = []  # (due_time, report)
@@ -188,6 +189,10 @@ class HapticEngine:
             x = mix[a] * m
             if eq is not None:
                 x = eq(a, x)
+            if s.mask[a] and s.limiter_drive > 0:
+                pk = float(np.max(np.abs(x))) * s.limiter_drive / np.tanh(s.limiter_drive)
+                if pk > self.lim_peak[a]:
+                    self.lim_peak[a] = pk
             if not s.mask[a]:
                 x = np.zeros(BLOCK)
             elif s.limiter_knee > 0:
@@ -203,6 +208,17 @@ class HapticEngine:
                 self.grips.push(a, x)
             elif self.pad_rate:
                 self.pads.push(a, self.pad_rs[a](x))
+
+    def limiter_peaks(self, reset: bool = False) -> dict:
+        """Per actuator: peak limiter input since the last reset, in dB relative to the knee (0.8 output units,
+        also used as reference in tanh mode). > 0 dB = the limiter is bending the signal there; None = silent.
+        Idea: per-channel clip warning of Jellybit/DualSense-Haptic-Designer (MIT, README "Clips" marker);
+        knee-relative metering is own."""
+        knee = self.s.limiter_knee if self.s.limiter_knee > 0 else 0.8
+        out = {a: (20 * np.log10(p / knee) if p > 1e-6 else None) for a, p in self.lim_peak.items()}
+        if reset:
+            self.lim_peak = {a: 0.0 for a in ACTUATORS}
+        return out
 
     def _priority_duck(self, rendered):
         """Priority mix: an effect with "duck_others" pushes every lower-priority effect down per actuator while it

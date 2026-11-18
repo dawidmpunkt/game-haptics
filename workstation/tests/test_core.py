@@ -230,3 +230,16 @@ def test_sweep_mirrors_and_centres():
     left, right, ahead = _energy(p, pan=-0.8), _energy(p, pan=0.8), _energy(p, pan=0.1)
     assert left["grip_r"] < 1e-9 and right["grip_l"] < 1e-9  # mirrored, no extra balance
     assert abs(ahead["grip_l"] - ahead["grip_r"]) < 1e-6  # ahead/behind: centred
+
+
+def test_limiter_peaks_meter():
+    eng = HapticEngine(sc.LogSink(), Settings())
+    pre = load_presets()["thunder_bolt"]
+    eng.play(pre, seed=1, gain=0.02)
+    eng.render_offline(0.5)
+    quiet = eng.limiter_peaks(reset=True)
+    assert all(v is None or v < 0 for v in quiet.values())
+    assert eng.limiter_peaks() == {a: None for a in quiet}  # reset
+    eng.play(pre, seed=1, gain=8.0)
+    eng.render_offline(0.5)
+    assert max(v for v in eng.limiter_peaks().values() if v is not None) > 0
