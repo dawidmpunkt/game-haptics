@@ -1,6 +1,6 @@
 {
  "name": "sword_swing_tone_soft",
- "desc": "comparison: tonal sweep 220->140 Hz with cos fades + 11 Hz flutter (AM 0.5)",
+ "desc": "removed in review 2026-11-18 (flutter made the buzz audible); kept for reference: comparison: tonal sweep 220->140 Hz with cos fades + 11 Hz flutter (AM 0.5)",
  "layers": [
   {
    "gen": "sweep",
@@ -23,5 +23,6 @@
    },
    "gain_db": -6
   }
- ]
+ ],
+ "review": false
 }

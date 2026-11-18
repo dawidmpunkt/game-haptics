@@ -13,7 +13,10 @@ Event -> key (first match in bridge_map.tsv):
   kind 10/11/12     vib:shock / vib:quake / vib:quake_custom; kind 13 releases the quakes
 Own ideas: a looping sound is re-sent every game step -> it triggers once (hold: kept alive until the
 re-sends stop); the same preset within --dedupe-ms plays once (a landing gives an action + a sound);
-world sounds use the camera-relative direction for left/right, everything else is centred.
+world sounds use the camera-relative direction as a left/right balance on top of the preset's own layer positions
+(--pan-law equal_power|constant_sum; presets with "directional": "sweep" are mirrored / centred instead); everything
+else plays as designed. bridge_map "y" = optional height override (empty = the preset's positions).
+--dedupe on|direction|off: the same preset within --dedupe-ms plays once (direction: only from the same side).
 Volume: seStart's vol is 1.0 for all sounds -> gain from the distance instead (curve by the SC session).
 A Link action's held effect (spin charge, pushing) ends with the next action. Preset "-" = no effect. Own code.
 """
@@ -42,22 +45,25 @@ def load_map(path=HERE / "bridge_map.tsv"):
     m = {}
     with Path(path).open() as f:
         for r in csv.DictReader((ln for ln in f if not ln.startswith("#")), delimiter="\t"):
-            m[r["key"]] = {"preset": r["preset"], "mode": r["mode"], "y": float(r["y"]), "hold_s": float(r["hold_s"])}
+            y = (r.get("y") or "").strip()
+            m[r["key"]] = {"preset": r["preset"], "mode": r["mode"], "y": float(y) if y else None,
+                           "hold_s": float(r["hold_s"])}
     return m
 
 
 class Router:
     """Pure event logic: route(ev, now) / tick(now) -> actions
-    ("play", tag, row, pos, gain) with pos (x, y): x from the camera direction (world sounds) else 0, y from
-    the map; gain from the distance (world sounds) else 1;
+    ("play", tag, row, pos, gain) with pos (pan, y): pan -1..1 from the camera direction (world sounds) else None,
+    y = the map's height override or None; gain from the distance (world sounds) else 1;
     ("release", tag)."""
 
-    def __init__(self, sounds, procs, mapping, max_dist=3000.0, dedupe_ms=60.0, hold_gap_s=0.3):
+    def __init__(self, sounds, procs, mapping, max_dist=3000.0, dedupe_ms=60.0, hold_gap_s=0.3, dedupe="direction"):
         self.sounds, self.procs, self.map = sounds, procs, mapping
+        self.dedupe = dedupe  # on | direction (default: only repeats from the same side) | off
         self.max_dist, self.dedupe_s, self.hold_gap_s = max_dist, dedupe_ms / 1000, hold_gap_s
         self.last_step = {}     # sound id -> last step seen (loop detection)
         self.holds = {}         # tag -> last seen (wall time)
-        self.last_play = {}     # preset -> wall time
+        self.last_play = {}     # preset -> (wall time, pan)
         self.timers = []        # (due, tag): releases of one-shot plays
 
     def key(self, ev):
@@ -102,7 +108,7 @@ class Router:
         if row["mode"] == "hold" and tag in self.holds:
             self.holds[tag] = now
             return out
-        pos, gain = (0.0, row["y"]), 1.0  # body / no direction: centred (presets like hit_left have a fixed side)
+        pan, gain = None, 1.0  # body / no direction: the preset plays as designed (hit_left keeps its side)
         rel = ev.get("rel")
         if world and rel:
             x, y, z = rel
@@ -110,14 +116,18 @@ class Router:
             if d > self.max_dist:
                 return out
             h = math.hypot(x, z)
-            pos = (x / h if h > 50 else 0.0, row["y"])  # at the camera (rain): centred
+            pan = x / h if h > 50 else 0.0  # at the camera (rain): centred
             # distance gain: SC session's curve (OpenAL "inverse distance clamped" idea, their numbers)
             gain = min(1.0, max(0.15, 500.0 / max(d, 500.0)))
         p = row["preset"]
-        if now - self.last_play.get(p, -1e9) < self.dedupe_s:
-            return out
-        self.last_play[p] = now
-        out.append(("play", tag, row, pos, gain))
+        t_last, pan_last = self.last_play.get(p, (-1e9, None))
+        if self.dedupe != "off" and now - t_last < self.dedupe_s:
+            same_side = (pan is None and pan_last is None) or (
+                pan is not None and pan_last is not None and abs(pan - pan_last) < 0.5)
+            if self.dedupe == "on" or same_side:
+                return out
+        self.last_play[p] = (now, pan)
+        out.append(("play", tag, row, (pan, row["y"]), gain))
         if row["mode"] == "hold":
             self.holds[tag] = now
         else:
@@ -144,7 +154,7 @@ def open_engine(dev=None, dry=False):
     return sink, eng, load_presets()
 
 
-def apply(acts, eng, presets, live, verbose=False):
+def apply(acts, eng, presets, live, verbose=False, pan_law="equal_power"):
     """Router actions -> engine. live: tag -> playing EffectInst. Returns the number of plays."""
     n = 0
     for act in acts:
@@ -153,12 +163,12 @@ def apply(acts, eng, presets, live, verbose=False):
             if tag in live:
                 live[tag].release()
             e = eng.play(presets[row["preset"]], gain=gain)
-            if pos:
-                e.pos_override = pos
+            e.pan, e.y_override = pos
+            e.pan_law = pan_law
             live[tag] = e
             n += 1
             if verbose:
-                print(f"play {tag:28} {row['preset']:16} pos {pos}")
+                print(f"play {tag:28} {row['preset']:16} pan/y {pos} gain {gain:.2f}")
         elif act[1] in live:
             live.pop(act[1]).release()
             if verbose:
@@ -166,9 +176,9 @@ def apply(acts, eng, presets, live, verbose=False):
     return n
 
 
-def probe(name, dev=None):
-    """Play one preset on the controller; ok = no write errors and status reports from the controller."""
-    sink, eng, presets = open_engine(dev)
+def probe(name, dev=None, dry=False):
+    """Play one preset on the controller (dry: log sink); ok = no write errors and status reports."""
+    sink, eng, presets = open_engine(dev, dry)
     sink.status_counts.clear()
     sent, write = {}, sink.write
 
@@ -183,7 +193,7 @@ def probe(name, dev=None):
     eng.stop()
     counts, errors = dict(sink.status_counts), sink.errors
     sink.close()
-    ok = errors == 0 and sum(counts.values()) > 0 and sum(sent.values()) > 0
+    ok = errors == 0 and (dry or sum(counts.values()) > 0) and sum(sent.values()) > 0
     print(f"probe {name} on {getattr(sink, 'path', '?')}: reports sent {sent}, write errors {errors}, "
           f"controller status {counts} -> {'OK' if ok else 'FAIL'}")
     return ok
@@ -197,17 +207,22 @@ def main(argv=None):
     ap.add_argument("--map", default=str(HERE / "bridge_map.tsv"))
     ap.add_argument("--max-dist", type=float, default=3000.0)
     ap.add_argument("--probe", nargs="?", const="parry_perfect")
+    ap.add_argument("--pan-law", choices=("equal_power", "constant_sum"), default="equal_power",
+                    help="direction balance: equal_power (+3 dB loud side) or constant_sum (no boost)")
+    ap.add_argument("--dedupe", choices=("on", "direction", "off"), default="direction",
+                    help="same preset within --dedupe-ms: on = play once, direction = once per side, off = every time")
+    ap.add_argument("--dedupe-ms", type=float, default=60.0)
     ap.add_argument("-v", action="store_true", help="print every play/release")
     a = ap.parse_args(argv)
     if a.probe:
-        return 0 if probe(a.probe, a.dev) else 1
+        return 0 if probe(a.probe, a.dev, a.dry) else 1
     sounds, procs = load_tables()
     mapping = load_map(a.map)
     sink, eng, presets = open_engine(a.dev, a.dry)
     missing = {r["preset"] for r in mapping.values()} - presets.keys() - {"-"}
     if missing:
         sys.exit(f"bridge_map: unknown presets {sorted(missing)}")
-    router = Router(sounds, procs, mapping, a.max_dist)
+    router = Router(sounds, procs, mapping, a.max_dist, a.dedupe_ms, dedupe=a.dedupe)
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     s.bind(("127.0.0.1", a.port))
     s.settimeout(0.02)
@@ -223,7 +238,7 @@ def main(argv=None):
                 acts += router.route(ev, now)
             except socket.timeout:
                 pass
-            n_play += apply(acts, eng, presets, live, a.v)
+            n_play += apply(acts, eng, presets, live, a.v, a.pan_law)
     except KeyboardInterrupt:
         pass
     finally:

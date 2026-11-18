@@ -148,10 +148,10 @@ old comment: still a little to ""buzzy/harsch"". it is more a buzz/than a whoosh
 
 ok. a little much high freq."	2026-11-18 16:49
 sword_swing	2	OK		2026-11-18 16:12
-sword_swing_tone_soft		Change	"buzz is now audible. check sample and remove audible component). otherwise softer, which is nice
+sword_swing_tone_soft		Remove	"buzz is now audible. check sample and remove audible component). otherwise softer, which is nice
 
-old comment: too buzzy. try to ""soften"" it. fade-in/out feels nice"	2026-11-18 16:50
-sword_swing_tone_soft	1	Change	see comment of effect	2026-11-18 16:14
+old comment: too buzzy. try to ""soften"" it. fade-in/out feels nice"	2026-11-18 17:01
+sword_swing_tone_soft	1	Remove	see comment of effect	2026-11-18 17:01
 thunder		OK	"good. (gap might be a little too long, but not worth the change right now).
 
 old comment

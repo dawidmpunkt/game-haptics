@@ -35,5 +35,7 @@
    },
    "gain_db": -7
   }
- ]
+ ],
+ "directional": "sweep",
+ "sweep_from": "left"
 }

@@ -16,6 +16,9 @@ Layer "env": {"a","d","s","r","shape": "lin"|"cos"}. Layer "duck": {"by": <1-bas
 "release_ms", "ref_db"}: this layer is pushed down while layer "by" plays (sidechain). Preset "priority" (int, default
 0) + "duck_others": {same keys, "ref_db" absolute dBFS}: while this effect plays, effects with lower priority are
 ducked per actuator (engine). Preset "review": false hides test/superseded presets from the review list.
+Direction (bridge, external sources): EffectInst.pan -1..1 = left/right balance on top of the layers' own positions
+(grains and firmware voices too); preset "directional": "sweep" (+ "sweep_from": "left"|"right", default left) instead
+mirrors the layers' x when the source is on the other side and centres x for sources ahead/behind.
 """
 from __future__ import annotations
 
@@ -26,7 +29,7 @@ from pathlib import Path as FsPath
 import numpy as np
 
 from . import dsp
-from .sc2026 import ACTUATORS, GRIPS, PADS
+from .sc2026 import ACTUATORS, GL, GR, GRIPS, PADS, PL, PR
 from .spatial import Path, gains
 
 SR = 8000  # internal render rate (grips native). Pads = decimated ×2.
@@ -258,6 +261,19 @@ VOICES = ("click", "strong", "pulse", "tone", "sweep")
 
 
 # --- layer / effect instances ---------------------------------------------------
+SWEEP_CENTRE = 0.3  # |pan| below this = source ahead/behind -> sweep presets play centred (no L/R motion)
+
+
+def balance(pan: float, law: str = "equal_power") -> tuple[float, float]:
+    """(left, right) gains for pan -1..1, 1/1 at the centre.
+    equal_power: sqrt(2)*cos/sin of (pan+1)*pi/4 (constant-power pan law; loud side up to +3 dB);
+    constant_sum: near side stays at 1, far side fades linearly (no boost)."""
+    p = max(-1.0, min(1.0, float(pan)))
+    if law == "constant_sum":
+        return min(1.0, 1.0 - p), min(1.0, 1.0 + p)
+    th = (p + 1) * math.pi / 4
+    return math.sqrt(2) * math.cos(th), math.sqrt(2) * math.sin(th)
+
 def env_gain(t: np.ndarray, env: dict, dur, released_at) -> np.ndarray:
     """ADSR. shape "cos": raised-cosine attack/release instead of linear ramps (no slope corners at start/end;
     review 2026-11-18 "buzz, needs fade-in/out") [own idea]."""
@@ -337,6 +353,9 @@ class EffectInst:
                 key = self.layers[k]
                 L.duck_key = k
                 L.ducker = Ducker(L.duck, key.gain * dsp.db(L.duck.get("ref_db", -6)), 80 / SR)
+        self.pan, self.pan_law, self.y_override = None, "equal_power", None  # set by the bridge
+        self.directional = preset.get("directional")
+        self.sweep_from = preset.get("sweep_from", "left")
         self.priority = preset.get("priority", 0)
         self.duck_others = preset.get("duck_others")
         self.layer_rec = None  # [ {act: [blocks]} ] per layer when capture() was called (audit)
@@ -369,6 +388,14 @@ class EffectInst:
             if L.done(lt[0], rel):
                 continue
             x, y = self.pos_override or L.path.at(max(lt[0], 0))
+            if not self.pos_override:
+                if self.y_override is not None:  # bridge_map "y" column (height only)
+                    y = self.y_override
+                if self.pan is not None and self.directional == "sweep":
+                    if abs(self.pan) < SWEEP_CENTRE:
+                        x = 0.0
+                    elif (self.pan > 0) == (self.sweep_from == "left"):
+                        x = -x  # source on the other side: mirror the sweep
             g = gains(x, y, L.spread) if spatial else {a: 0.5 for a in ACTUATORS}
             if L.voice:
                 voices += self._due_voices(L, lt, n, drive, g)
@@ -398,6 +425,12 @@ class EffectInst:
                 for a in ACTUATORS:
                     self.layer_rec[i][a].append(parts[i][a] * self.gain if parts[i] is not None else np.zeros(n))
         self.t += n / SR
+        if self.pan is not None and self.directional != "sweep" and spatial:
+            wl, wr = balance(self.pan, self.pan_law)
+            w = {GL: wl, PL: wl, GR: wr, PR: wr}
+            for a in ACTUATORS:
+                out[a] *= w[a]
+            voices = [(t, k, {a: v * w[a] for a, v in g.items()}, db_, sp) for t, k, g, db_, sp in voices]
         if self.gain != 1.0:
             for a in ACTUATORS:
                 out[a] *= self.gain

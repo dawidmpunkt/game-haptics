@@ -189,3 +189,44 @@ def test_presets_duck_keys_valid():
             if L.get("duck"):
                 k = L["duck"]["by"] - 1
                 assert 0 <= k < len(p["layers"]) and k != i and not p["layers"][k].get("voice"), name
+
+
+# --- direction (2026-11-18): balance on top of layer positions, sweep mirroring ---------------------------
+def test_balance_laws():
+    from workstation.effects import balance
+    l, r = balance(0)
+    assert abs(l - 1) < 1e-9 and abs(r - 1) < 1e-9
+    l, r = balance(-1)
+    assert abs(l - math.sqrt(2)) < 1e-9 and abs(r) < 1e-9
+    assert balance(-1, "constant_sum") == (1.0, 0.0) and balance(0.5, "constant_sum") == (0.5, 1.0)
+
+
+def _energy(preset, pan=None, law="equal_power", y=None, seconds=0.6):
+    from workstation.effects import EffectInst
+    inst = EffectInst(preset, seed=3)
+    inst.pan, inst.pan_law, inst.y_override = pan, law, y
+    acc = {}
+    for _ in range(int(seconds * 100)):
+        o, _v = inst.render(80, 0.5)
+        for a, v in o.items():
+            acc[a] = acc.get(a, 0.0) + float(np.sum(v * v))
+    return acc
+
+
+def test_pan_keeps_layer_height_and_balances_grains():
+    tone_pads = {"layers": [{"gen": "tone", "p": {"freq": 200}, "pos": {"x": 0, "y": 1.0}, "dur": 0.5}]}
+    c, left = _energy(tone_pads), _energy(tone_pads, pan=-1.0)
+    assert c["grip_l"] < 1e-6 and left["grip_l"] < 1e-6  # still on the pads (height kept)
+    assert left["pad_r"] < 1e-9 and abs(left["pad_l"] / c["pad_l"] - 2.0) < 1e-6  # +3 dB left, right silent
+    grains = {"layers": [{"gen": "grains", "p": {"rate": 200, "x": [-1, 1], "y": [0, 1]}, "dur": 0.5}]}
+    gr = _energy(grains, pan=1.0, law="constant_sum")
+    assert gr["grip_l"] < 1e-9 and gr["pad_l"] < 1e-9 and gr["pad_r"] > 0  # grains follow the balance too
+    y0 = _energy(tone_pads, y=0.0)
+    assert y0["pad_l"] < 1e-6 and y0["grip_l"] > 0  # explicit height override
+
+
+def test_sweep_mirrors_and_centres():
+    p = {"directional": "sweep", "layers": [{"gen": "tone", "p": {"freq": 60}, "pos": {"x": -1, "y": 0}, "dur": 0.5}]}
+    left, right, ahead = _energy(p, pan=-0.8), _energy(p, pan=0.8), _energy(p, pan=0.1)
+    assert left["grip_r"] < 1e-9 and right["grip_l"] < 1e-9  # mirrored, no extra balance
+    assert abs(ahead["grip_l"] - ahead["grip_r"]) < 1e-6  # ahead/behind: centred

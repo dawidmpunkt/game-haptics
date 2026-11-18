@@ -78,7 +78,7 @@ def test_loop_resend_plays_once_and_hold_releases_after_gap():
     r = router()
     rain = sound_id("rain_weather")
     acts = [r.route(snd(rain, step=s, rel=[0.0, 0.0, 0.0]), s / 30) for s in range(100, 110)]
-    assert sum(len(a) for a in acts) == 1 and acts[0][0][3] == (0.0, 1.0)  # centred, pads
+    assert sum(len(a) for a in acts) == 1 and acts[0][0][3] == (0.0, None)  # centred, preset's own height
     assert r.tick(110 / 30 + 0.1) == []
     assert r.tick(110 / 30 + 0.5) == [("release", f"snd:rain_weather#{rain:X}")]
 
@@ -113,7 +113,7 @@ def test_body_events_are_centred():
     r = router()
     dmg = next(i for i, (n, _) in PROCS.items() if n == "DAMAGE")
     (_, _, row, pos, _), = r.route({"kind": 30, "proc": dmg, "prev": 4, "step": 1}, 1.0)
-    assert row["preset"] == "hit_left" and pos == (0.0, row["y"])
+    assert row["preset"] == "hit_left" and pos == (None, None)  # no balance, plays as designed (strong left)
 
 
 def test_single_sound_overrides_its_class():
@@ -156,8 +156,22 @@ def test_apply_with_dry_engine():
         step = sound_id("enemy_heavy_step", world=True)
         n = bridge.apply(r.route({"kind": 30, "proc": land, "prev": 4, "step": 1}, 1.0), eng, presets, live)
         n += bridge.apply(r.route(snd(step, step=5, rel=[-300.0, 0.0, 0.0]), 2.0), eng, presets, live)
-        assert n == 2 and live[f"snd:enemy_heavy_step#{step:X}"].pos_override == (-1.0, 0.0)
+        e = live[f"snd:enemy_heavy_step#{step:X}"]
+        assert n == 2 and e.pan == -1.0 and e.y_override is None and e.pos_override is None
         bridge.apply(r.tick(5.0), eng, presets, live)
         assert live == {} and len(eng.effects) >= 1
     finally:
         eng.stop()
+
+
+def test_dedupe_modes():
+    step = sound_id("enemy_heavy_step", world=True)
+    for mode, expect in (("on", 1), ("direction", 2), ("off", 3)):
+        r = bridge.Router(SOUNDS, PROCS, MAP, dedupe=mode)
+        n = sum(len(r.route(snd(step, step=st, rel=[x, 0.0, 0.0]), 1.0 + k * 0.01))
+                for k, (st, x) in enumerate([(1, -300.0), (10, 300.0), (20, 300.0)]))
+        assert n == expect, mode  # direction: left + right play, the second right one is a repeat
+
+
+def test_map_y_is_optional():
+    assert MAP["act:slide"]["y"] == 0.3 and MAP["snd:explosion"]["y"] is None
