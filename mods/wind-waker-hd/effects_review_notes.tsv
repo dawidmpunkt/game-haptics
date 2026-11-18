@@ -166,11 +166,20 @@ thunder	1	OK	"ok now.
 old comment: interesting idea. high freq. annoying."	2026-11-18 13:42
 thunder	2	OK		2026-11-18 13:38
 thunder	3	OK		2026-11-18 13:38
-thunder_ambient		Change	overall too weak	2026-11-18 16:19
-thunder_ambient	1	Change	intensity too low. thunder level 2 does a good job. maybe the same layer with a litte less intensity.	2026-11-18 16:19
-thunder_ambient	2	Change	"i feel almost nothing. maybe ""thunder"" level 3 but limited/less dynamic (intensity of that one is fine else, but maximum dynamic is too much for ambient)"	2026-11-18 16:18
-thunder_bolt		Change	"good, gap might be a tiny bit too long. shorten it a tiny bit
-tuned: L1 delay +140 ms"	2026-11-18 16:51
+thunder_ambient		OK	"ok.
+
+old comment: overall too weak
+written to preset 2026-11-18 16:54: L1 -7 dB, L2 +2 dB"	2026-11-18 16:55
+thunder_ambient	1	OK	"ok.
+
+old comment: intensity too low. thunder level 2 does a good job. maybe the same layer with a litte less intensity."	2026-11-18 16:54
+thunder_ambient	2	OK	"ok.
+
+old comment: i feel almost nothing. maybe ""thunder"" level 3 but limited/less dynamic (intensity of that one is fine else, but maximum dynamic is too much for ambient)"	2026-11-18 16:54
+thunder_bolt		OK	"ok.
+
+old comment: good, gap might be a tiny bit too long. shorten it a tiny bit
+written to preset 2026-11-18 16:55: L2 -5 dB"	2026-11-18 16:55
 thunder_bolt	1	OK		2026-11-18 16:20
 thunder_bolt	2	OK		2026-11-18 16:20
 wind_sweep		OK	"ok, lets try it as an enemy attack

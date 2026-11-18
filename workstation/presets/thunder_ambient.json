@@ -20,7 +20,7 @@
     "r": 1.5,
     "shape": "cos"
    },
-   "gain_db": -3,
+   "gain_db": -10.0,
    "duck": {
     "by": 2,
     "depth_db": -4,
@@ -47,7 +47,8 @@
      0.3
     ]
    },
-   "dur": null
+   "dur": null,
+   "gain_db": 2.0
   }
  ]
 }

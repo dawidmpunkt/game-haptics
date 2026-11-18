@@ -48,7 +48,7 @@
     "r": 0.5,
     "shape": "cos"
    },
-   "gain_db": -3
+   "gain_db": -8.0
   }
  ]
 }
