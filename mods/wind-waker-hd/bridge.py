@@ -11,6 +11,7 @@ Event -> key (first match in bridge_map.tsv):
   kind 0/7 sound    snd:<NAME>@<ground>, snd:<NAME>, snd:<class> name/class/spatial from catalog/event_table.tsv (decomp, static)
   kind 30 action    act:<NAME>, act:<group> catalog/link_proc.tsv (decomp, static)
   kind 10/11/12     vib:shock / vib:quake / vib:quake_custom; kind 13 releases the quakes
+  kind 8 hit        hit:link | hit:link_kill | hit:on_link | hit:other (cc_at_check; gain x damage)
 Own ideas: a looping sound is re-sent every game step -> it triggers once (hold: kept alive until the
 re-sends stop); the same preset within --dedupe-ms plays once (a landing gives an action + a sound);
 world sounds use the camera-relative direction as a left/right balance on top of the preset's own layer positions
@@ -33,6 +34,7 @@ REPO = HERE.parents[1]  # game-haptics root (workstation/)
 VIB_KEY = {10: "vib:shock", 11: "vib:quake", 12: "vib:quake_custom"}
 SOUND_KINDS = (0, 7)  # 0 = JAIZelBasic::seStart, 7 = JAIZelAnime::startAnimSound (animation sounds:
 #                       Link's footsteps etc. never reach seStart; "info" = ground type mMapInfo)
+HIT_KEYS = ("hit:link", "hit:link_kill", "hit:on_link", "hit:other")  # kind 8 = cc_at_check (game hook C)
 ONBOARD = {"boat": "boat"}  # preset -> Link action group that must be current
 
 
@@ -84,6 +86,14 @@ class Router:
                 return surf, c[2]
             key = f"snd:{c[3]}" if f"snd:{c[3]}" in self.map else f"snd:{c[0]}"  # one sound before its class
             return key, c[2]
+        if k == 8:  # a hit: who hit whom (world event: direction + distance from the target)
+            if ev.get("on_link"):
+                key = "hit:on_link"
+            elif ev.get("by_link"):
+                key = "hit:link_kill" if ev.get("dead") else "hit:link"
+            else:
+                key = "hit:other"
+            return (key if key in self.map else None), True
         if k == 30:
             name, group = self.procs.get(ev["proc"], (None, None))
             for key in (f"act:{name}", f"act:{group}"):
@@ -134,6 +144,8 @@ class Router:
             pan = x / h if h > 50 else 0.0  # at the camera (rain): centred
             # distance gain: SC session's curve (OpenAL "inverse distance clamped" idea, their numbers)
             gain = min(1.0, max(0.15, 500.0 / max(d, 500.0)))
+        if ev["kind"] == 8:  # hit strength from the game's damage value [own scaling, tune]
+            gain *= min(1.0, 0.6 + 0.2 * ev.get("damage", 0))
         p = row["preset"]
         t_last, pan_last = self.last_play.get(p, (-1e9, None))
         if self.dedupe != "off" and now - t_last < self.dedupe_s:

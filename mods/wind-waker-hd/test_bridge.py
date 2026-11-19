@@ -41,6 +41,8 @@ def test_every_map_key_exists_in_the_decomp_tables():
             assert any(what in (c, n) for c, _, _, n in SOUNDS.values()), key
         elif kind == "act":
             assert any(what in (n, g) for n, g in PROCS.values()), key
+        elif kind == "hit":
+            assert key in bridge.HIT_KEYS, key
         else:
             assert key in bridge.VIB_KEY.values(), key
 
@@ -58,6 +60,10 @@ def test_each_mapped_event_plays_its_preset():
                 ev = dict(ev, kind=7, info=int(surf))
         elif kind == "act":
             ev = {"kind": 30, "proc": proc_id(key), "prev": 4, "step": 100}
+        elif kind == "hit":
+            ev = {"kind": 8, "step": 100, "damage": 1, "dead": int(key == "hit:link_kill"),
+                  "by_link": int(key.startswith("hit:link")), "on_link": int(key == "hit:on_link"),
+                  "rel": [0.0, 0.0, 300.0]}
         else:
             ev = {"kind": {v: k for k, v in bridge.VIB_KEY.items()}[key], "step": 100}
         if row["preset"] in bridge.ONBOARD:  # boat sounds need Link on his boat first
@@ -243,3 +249,15 @@ def test_control_message_sets_and_saves_intensity(tmp_path):
     assert bridge.control({"cmd": "haptics", "step": -0.5}, eng, settings, f) and eng.s.intensity == 0.0
     assert bridge.control({"cmd": "haptics", "step": 0.3}, eng, settings, f)
     assert bridge.load_settings(f) == {"intensity": 0.3}
+
+
+def test_hits_by_link_scale_with_damage_and_kill_is_separate():
+    r = router()
+    hit = lambda dmg, dead, s, t, x=-200.0: r.route({"kind": 8, "step": s, "damage": dmg, "dead": dead, "by_link": 1,
+                                                     "on_link": 0, "rel": [x, 0.0, 200.0]}, t)
+    a = [x for x in hit(1, 0, 10, 0.0) if x[0] == "play"][0]
+    assert a[2]["preset"] == "step_thump_hit" and abs(a[4] - 0.8) < 1e-9 and a[3][0] < 0  # damage 1, target left
+    b = [x for x in hit(4, 1, 20, 1.0) if x[0] == "play"][0]
+    assert b[2]["preset"] == "hit_kill" and b[4] == 1.0
+    assert r.route({"kind": 8, "step": 30, "damage": 2, "dead": 0, "by_link": 0, "on_link": 0,
+                    "rel": [0.0, 0.0, 300.0]}, 2.0) == []  # enemy hits something else: no effect

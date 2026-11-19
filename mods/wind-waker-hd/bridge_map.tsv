@@ -7,6 +7,11 @@
 #   "steps used to feel nice"); directional sources ignore it (L/R balance, preset heights). Empty = preset as designed
 #   (hit_left keeps its side; hits presets place their own hits).
 key	preset	mode	y	hold_s
+# --- hits (game hook C, cc_at_check: damage scales the gain; Link's own damage comes via act:damage)
+hit:link	step_thump_hit	once		0.15
+hit:link_kill	hit_kill	once		0.40
+hit:on_link	-	once		0.10
+hit:other	-	once		0.10
 # --- sounds: combat
 snd:weapon_hit	step_metal	once	0.3	0.10
 snd:enemy_damage_die	step_metal	once	0.3	0.10
