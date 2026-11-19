@@ -171,7 +171,7 @@ class HapticEngine:
         for e in effs:
             if s.pos_override is not None:
                 e.pos_override = s.pos_override
-            out, voices = e.render(BLOCK, s.drive, s.spatial)
+            out, voices = e.render(BLOCK, s.drive if e.drive is None else e.drive, s.spatial)
             rendered.append((e, out))
             if s.voices and s.intensity > 0:  # firmware voices have no PCM path: skip at 0, scale otherwise
                 for off, kind, g, gdb, spec in voices:

@@ -12,6 +12,7 @@ Event -> key (first match in bridge_map.tsv):
   kind 30 action    act:<NAME>, act:<group> catalog/link_proc.tsv (decomp, static)
   kind 10/11/12     vib:shock / vib:quake / vib:quake_custom; kind 13 releases the quakes
   kind 8 hit        hit:link | hit:link_kill | hit:on_link | hit:other (cc_at_check; gain x damage)
+  kind 40 env       no play: rain / wind effects (ENV_KEYS) take drive + wind direction from it (hook K)
 Own ideas: a looping sound is re-sent every game step -> it triggers once (hold: kept alive until the
 re-sends stop); the same preset within --dedupe-ms plays once (a landing gives an action + a sound);
 world sounds use the camera-relative direction as a left/right balance on top of the preset's own layer positions
@@ -35,6 +36,9 @@ VIB_KEY = {10: "vib:shock", 11: "vib:quake", 12: "vib:quake_custom"}
 SOUND_KINDS = (0, 7)  # 0 = JAIZelBasic::seStart, 7 = JAIZelAnime::startAnimSound (animation sounds:
 #                       Link's footsteps etc. never reach seStart; "info" = ground type mMapInfo)
 HIT_KEYS = ("hit:link", "hit:link_kill", "hit:on_link", "hit:other")  # kind 8 = cc_at_check (game hook C)
+# hook K (kind 40): map keys whose effects take their drive (and wind: direction) from the environment state
+ENV_KEYS = {"snd:rain_weather": "rain", "snd:JA_SE_ATM_RAIN_HARD": "rain", "snd:wind": "wind", "act:glide": "wind"}
+RAIN_MAX = 250.0  # mRainCount at full rain [assumption, clamped]
 ONBOARD = {"boat": "boat"}  # preset -> Link action group that must be current
 
 
@@ -74,6 +78,7 @@ class Router:
         self.last_play = {}     # preset -> (wall time, pan)
         self.timers = []        # (due, tag): releases of one-shot plays
         self.link_group = None  # group of Link's current action (None until the first action event)
+        self.env = {}           # hook K: {"rain": 0..1, "wind": 0..1, "wind_pan": -1..1 | None}
 
     def key(self, ev):
         k = ev["kind"]
@@ -104,6 +109,13 @@ class Router:
 
     def route(self, ev, now):
         out = []
+        if ev["kind"] == 40:  # environment state (hook K): no play, live effects follow it
+            rel = ev.get("rel")
+            h = math.hypot(rel[0], rel[2]) if rel else 0.0
+            self.env = {"rain": min(1.0, max(0.0, ev.get("rain", 0) / RAIN_MAX)),
+                        "wind": min(1.0, max(0.0, float(ev.get("wind", 0.0)))),
+                        "wind_pan": -rel[0] / h if h > 1.0 else None}  # rel = where it blows to: felt from the other side
+            return [("env", dict(self.env))]
         if ev["kind"] == 13:  # StopQuake
             for tag in [t for t in self.holds if t.startswith("vib:")]:
                 del self.holds[tag]
@@ -185,10 +197,24 @@ def open_engine(dev=None, dry=False, pad_eq_cap=0.0):
     return sink, eng, load_presets()
 
 
-def apply(acts, eng, presets, live, verbose=False, pan_law="equal_power"):
+def env_follow(tag, e, env):
+    """Rain / wind effects take drive (and wind its L/R) from the environment state (hook K)."""
+    what = ENV_KEYS.get(tag.split("#")[0])
+    if not what or what not in env:
+        return
+    e.drive = env[what]
+    if what == "wind" and env.get("wind_pan") is not None and e.pos_override is None:
+        e.pan = env["wind_pan"]
+
+
+def apply(acts, eng, presets, live, verbose=False, pan_law="equal_power", env=None):
     """Router actions -> engine. live: tag -> playing EffectInst. Returns the number of plays."""
     n = 0
     for act in acts:
+        if act[0] == "env":
+            for tag, e in live.items():
+                env_follow(tag, e, act[1])
+            continue
         if act[0] == "play":
             _, tag, row, pos, gain = act
             if tag in live:
@@ -200,6 +226,7 @@ def apply(acts, eng, presets, live, verbose=False, pan_law="equal_power"):
             else:  # directional source: balance over the preset's own positions, height kept
                 e.pan = pan
             e.pan_law = pan_law
+            env_follow(tag, e, env or {})
             live[tag] = e
             n += 1
             if verbose:
@@ -320,7 +347,7 @@ def main(argv=None):
                 acts += router.route(ev, now)
             except socket.timeout:
                 pass
-            n_play += apply(acts, eng, presets, live, a.v, a.pan_law)
+            n_play += apply(acts, eng, presets, live, a.v, a.pan_law, router.env)
     except KeyboardInterrupt:
         pass
     finally:

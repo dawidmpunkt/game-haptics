@@ -261,3 +261,18 @@ def test_hits_by_link_scale_with_damage_and_kill_is_separate():
     assert b[2]["preset"] == "hit_kill" and b[4] == 1.0
     assert r.route({"kind": 8, "step": 30, "damage": 2, "dead": 0, "by_link": 0, "on_link": 0,
                     "rel": [0.0, 0.0, 300.0]}, 2.0) == []  # enemy hits something else: no effect
+
+
+def test_environment_drives_rain_and_wind():
+    from workstation import sc2026 as sc
+    from workstation.effects import load_presets
+    from workstation.engine import HapticEngine, Settings
+    r, eng, presets, live = router(), HapticEngine(sc.LogSink(), Settings()), load_presets(), {}
+    acts = r.route({"kind": 40, "step": 1, "rain": 125, "wind": 0.7, "rel": [800.0, 0.0, 0.0]}, 0.0)
+    assert acts == [("env", {"rain": 0.5, "wind": 0.7, "wind_pan": -1.0})]  # blows to the right = from the left
+    rain = r.route(snd(by_name("JA_SE_ATM_RAIN_HARD") or sound_id("rain_weather"), step=5, rel=[0.0, 0.0, 0.0]), 0.1)
+    bridge.apply(rain, eng, presets, live, env=r.env)
+    e = next(iter(live.values()))
+    assert e.drive == 0.5
+    bridge.apply(r.route({"kind": 40, "step": 20, "rain": 250, "wind": 0.7, "rel": None}, 1.0), eng, presets, live)
+    assert e.drive == 1.0  # live update

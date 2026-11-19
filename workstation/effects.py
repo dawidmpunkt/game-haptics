@@ -448,6 +448,7 @@ class EffectInst:
                 L.duck_key = k
                 L.ducker = Ducker(L.duck, key.gain * dsp.db(L.duck.get("ref_db", -6)), 80 / SR)
         self.pan, self.pan_law, self.y_override = None, "equal_power", None  # set by the bridge
+        self.drive = None  # per-effect game state 0..1 (bridge: rain / wind from hook K); None = engine drive
         self.directional = preset.get("directional")
         fl = preset.get("floor")
         self.floor = ({} if fl is True else dict(fl)) if fl else None
