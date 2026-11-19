@@ -222,6 +222,36 @@ def probe(name, dev=None, dry=False):
     return ok
 
 
+SETTINGS = Path.home() / ".config" / "wwhd-haptics.json"  # user settings that survive restarts (intensity)
+
+
+def load_settings(path=SETTINGS):
+    try:
+        return json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def save_settings(d, path=SETTINGS):
+    try:
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        Path(path).write_text(json.dumps(d, indent=1) + "\n")
+    except OSError as ex:
+        print(f"bridge: settings not saved ({ex})")
+
+
+def control(ev, eng, settings, path=SETTINGS):
+    """Control message (VR menu / haptics_ctl.py) on the event port: {"cmd": "haptics", "intensity": 0..1} or
+    {"cmd": "haptics", "step": +-0.1}. Returns True if ev was a control message."""
+    if ev.get("cmd") != "haptics":
+        return False
+    v = ev["intensity"] if "intensity" in ev else eng.s.intensity + float(ev.get("step", 0.0))
+    eng.s.intensity = settings["intensity"] = round(min(1.0, max(0.0, float(v))), 3)
+    save_settings(settings, path)
+    print(f"bridge: haptics intensity {eng.s.intensity:.2f}")
+    return True
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=47800)
@@ -237,6 +267,7 @@ def main(argv=None):
     ap.add_argument("--dedupe-ms", type=float, default=60.0)
     ap.add_argument("--pad-eq-cap", type=float, nargs="?", const=140.0, default=0.0, metavar="HZ",
                     help="no pad EQ boost below HZ (default off; bare flag = 140 Hz): lower pad peaks, -1..-3 dB on pads")
+    ap.add_argument("--intensity", type=float, help="haptics intensity 0..1 (saved; default: last value or 1)")
     ap.add_argument("-v", action="store_true", help="print every play/release")
     ap.add_argument("--log", help="append every received event (JSON lines, with the sound name) to this file")
     a = ap.parse_args(argv)
@@ -249,19 +280,26 @@ def main(argv=None):
     if missing:
         sys.exit(f"bridge_map: unknown presets {sorted(missing)}")
     router = Router(sounds, procs, mapping, a.max_dist, a.dedupe_ms, dedupe=a.dedupe)
+    settings = load_settings()
+    if a.intensity is not None:
+        settings["intensity"] = min(1.0, max(0.0, a.intensity))
+        save_settings(settings)
+    eng.s.intensity = settings.get("intensity", 1.0)
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     s.bind(("127.0.0.1", a.port))
     s.settimeout(0.02)
     live, n_ev, n_play = {}, 0, 0
     logf = open(a.log, "a") if a.log else None
     print(f"bridge: UDP {a.port} -> {getattr(sink, 'path', 'dry')}, {len(mapping)} mappings, pan {a.pan_law}, "
-          f"dedupe {a.dedupe}, pad EQ cap {a.pad_eq_cap or 'off'}")
+          f"dedupe {a.dedupe}, pad EQ cap {a.pad_eq_cap or 'off'}, intensity {eng.s.intensity:.2f}")
     try:
         while True:
             now = time.perf_counter()
             acts = router.tick(now)
             try:
                 ev = json.loads(s.recv(4096))
+                if control(ev, eng, settings):
+                    continue
                 n_ev += 1
                 if logf:
                     c = sounds.get(ev.get("id")) if ev.get("kind") in SOUND_KINDS else None

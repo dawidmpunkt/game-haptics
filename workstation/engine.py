@@ -31,6 +31,7 @@ LINK_RATES = {"usb": (8000, 4000), "puck": (4000, 2000), "bt": (1000, 0), "dry":
 @dataclass
 class Settings:
     master_db: float = 0.0
+    intensity: float = 1.0       # user haptics intensity 0..1 (VR menu slider): linear amplitude, 0 = silent
     drive: float = 0.5           # live game-state slider
     queue_ms: float = 30.0       # render-ahead (host latency)
     voice_delay_ms: float = 0.0  # align voices with PCM (from latency tests)
@@ -95,6 +96,7 @@ class HapticEngine:
         self.lock = threading.Lock()
         self.levels = {a: 0.0 for a in ACTUATORS}
         self.lim_peak = {a: 0.0 for a in ACTUATORS}  # max limiter input (after small-signal gain), see limiter_peaks
+        self._int_prev = None  # intensity of the last block (ramp)
         self.prio_duck = {}  # priority -> {act: Ducker} (effects with duck_others key lower priorities)
         self.voice_log: list = []
         self.pending_voices: list = []  # (due_time, report)
@@ -171,10 +173,10 @@ class HapticEngine:
                 e.pos_override = s.pos_override
             out, voices = e.render(BLOCK, s.drive, s.spatial)
             rendered.append((e, out))
-            if s.voices:
+            if s.voices and s.intensity > 0:  # firmware voices have no PCM path: skip at 0, scale otherwise
                 for off, kind, g, gdb, spec in voices:
                     due = now_render + off + s.voice_delay_ms / 1000
-                    for rep in self.voice_reports(kind, g, gdb + s.master_db, spec):
+                    for rep in self.voice_reports(kind, g, gdb + s.master_db + 20 * np.log10(s.intensity), spec):
                         self.pending_voices.append((due, rep))
                         self.voice_log.append((due - self.t0, kind, rep.hex()))
         self._priority_duck(rendered)
@@ -183,7 +185,7 @@ class HapticEngine:
                 mix[a] += out[a]
         with self.lock:
             self.effects = [e for e in self.effects if not e.finished]
-        m = dsp.db(s.master_db)
+        m = dsp.db(s.master_db) * self._intensity_ramp()
         eq = self.eq if s.eq else None
         for a in ACTUATORS:
             x = mix[a] * m
@@ -208,6 +210,16 @@ class HapticEngine:
                 self.grips.push(a, x)
             elif self.pad_rate:
                 self.pads.push(a, self.pad_rs[a](x))
+
+    def _intensity_ramp(self):
+        """User intensity (0..1, linear amplitude; own choice, a perceptual curve can come later), ramped over one
+        block when it changes (no step)."""
+        cur = min(1.0, max(0.0, float(self.s.intensity)))
+        prev = cur if self._int_prev is None else self._int_prev
+        self._int_prev = cur
+        if prev == cur:
+            return cur
+        return prev + (cur - prev) * np.arange(1, BLOCK + 1) / BLOCK
 
     def limiter_peaks(self, reset: bool = False) -> dict:
         """Per actuator: peak limiter input since the last reset, in dB relative to the knee (0.8 output units,

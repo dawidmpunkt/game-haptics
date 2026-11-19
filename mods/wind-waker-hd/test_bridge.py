@@ -232,3 +232,14 @@ def test_steps_pick_the_ground_type_row():
     assert pre(step(21, 10, 0.0)) == ["step_sand"]
     assert pre(step(2, 20, 0.5)) == ["step_stone_hit"]
     assert pre(step(3, 30, 1.0)) == ["step_grass"]  # no row for short grass: the plain sound row
+
+
+def test_control_message_sets_and_saves_intensity(tmp_path):
+    from workstation import sc2026 as sc
+    from workstation.engine import HapticEngine, Settings
+    eng, settings, f = HapticEngine(sc.LogSink(), Settings()), {}, tmp_path / "s.json"
+    assert not bridge.control({"kind": 0, "id": 1}, eng, settings, f)
+    assert bridge.control({"cmd": "haptics", "intensity": 0.4}, eng, settings, f) and eng.s.intensity == 0.4
+    assert bridge.control({"cmd": "haptics", "step": -0.5}, eng, settings, f) and eng.s.intensity == 0.0
+    assert bridge.control({"cmd": "haptics", "step": 0.3}, eng, settings, f)
+    assert bridge.load_settings(f) == {"intensity": 0.3}

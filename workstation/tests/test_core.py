@@ -316,3 +316,24 @@ def test_layer_gain_change_is_ramped():
     e.layers[0].gain = 0.0  # GUI mute
     x = e.render(80, 0.5)[0]["grip_l"]
     assert np.max(np.abs(x[:10])) > 0.1 and np.max(np.abs(x[-5:])) < 0.1  # fades over the block, no hard cut
+
+
+def test_intensity_scales_ramps_and_mutes():
+    pre = {"layers": [{"gen": "tone", "p": {"freq": 100}, "pos": {"x": 0, "y": 0}, "dur": 2.0,
+                       "env": {"a": 0.001}}, {"voice": "click", "at": [0.3], "pos": {"x": 0, "y": 1}}]}
+    def run(intensity, change=None):
+        eng = HapticEngine(sc.LogSink(), Settings(eq=False, limiter_drive=0.0, intensity=intensity), record=True)
+        eng.play(pre, seed=1)
+        eng.render_offline(0.2)
+        if change is not None:
+            eng.s.intensity = change
+        eng.render_offline(0.4)
+        return np.concatenate(eng.rec["grip_l"]), len(eng.voice_log)
+    full, v_full = run(1.0)
+    half, _ = run(0.5)
+    assert abs(np.max(np.abs(half)) / np.max(np.abs(full)) - 0.5) < 0.02
+    mute, v_mute = run(0.0)
+    assert np.max(np.abs(mute)) == 0 and v_full >= 1 and v_mute == 0
+    step, _ = run(1.0, change=0.0)
+    i = int(0.2 * 8000)  # first block after the change: ramps down, no hard cut
+    assert np.max(np.abs(step[i:i + 40])) > 0.05 and np.max(np.abs(step[i + 80:])) == 0
