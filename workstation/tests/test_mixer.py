@@ -75,6 +75,20 @@ def test_hit_on_link_gates_everything_then_blackout():
     assert 9 <= back <= 12                       # blackout ~0.1 s, no extra whitespace on top
 
 
+def test_new_effect_reusing_a_freed_id_is_not_cut():
+    m = FocusScheduler(slots=1)
+    keep = Fx("P0", "static")
+    step = Fx("P2", "static", "high")
+    run(m, [keep, step], 1)                      # step cut
+    old = id(step)
+    del step
+    news = [Fx("P2", "static", "high") for _ in range(50)]  # one of these usually lands on the freed address
+    for s in news:
+        g = m.process([s], B)
+        assert g[id(s)] == (1.0, 1.0), "new effect inherited a cut state"  # (address reuse likely, not guaranteed)
+    assert old  # noqa: the freed id, kept for debugging
+
+
 def test_unscheduled_effects_bypass():
     m = FocusScheduler(slots=1)
 

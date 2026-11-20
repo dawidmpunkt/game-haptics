@@ -18,7 +18,7 @@ Ranking: prio, then rarer event frequency, then the newer effect.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 PRIO = {"G": 0, "P0": 1, "P1": 2, "P2": 3}
 FREQ = {"showcase": 0, "low": 1, "med": 2, "high": 3}  # rarer wins
@@ -39,7 +39,6 @@ class FocusScheduler:
     whitespace_s: float = 0.08
     fade_in_s: float = 0.15
     blackout_s: float = 0.10
-    st: dict = field(default_factory=dict)   # id(effect) -> MixState
     gate_end: float = -1.0                   # end of the last G effect (blackout runs from here)
     seq: int = 0
     t: float = 0.0                           # block clock
@@ -53,19 +52,21 @@ class FocusScheduler:
         effects missing from the result are not touched (bypass). Own block clock (render time can restart)."""
         now = self.t
         self.t += block_s
-        live = {id(e) for e in effects}
-        for k in [k for k in self.st if k not in live]:
-            del self.st[k]
-        sched = [e for e in effects if getattr(e, "mix", None)]
-        for e in sched:
-            if id(e) not in self.st:
-                self.seq += 1
-                self.st[id(e)] = MixState(born=now + self.seq * 1e-9)
-        gated = [e for e in sched if e.mix.get("prio") == "G" and self.st[id(e)].state != "cut"]
+        # state lives on the effect (e._mix_state): ids of freed effects get reused by new ones (cut footsteps!)
+        st = {}
+        for e in effects:
+            if getattr(e, "mix", None):
+                s = getattr(e, "_mix_state", None)
+                if s is None:
+                    self.seq += 1
+                    s = e._mix_state = MixState(born=now + self.seq * 1e-9)
+                st[id(e)] = s  # id only as a key within this call (all effects alive here)
+        sched = [e for e in effects if id(e) in st]
+        gated = [e for e in sched if e.mix.get("prio") == "G" and st[id(e)].state != "cut"]
         if gated:
             self.gate_end = now + block_s  # extended while a G effect plays
         blackout = not gated and now < self.gate_end + self.blackout_s
-        ranked = sorted((e for e in sched if self.st[id(e)].state != "cut"), key=lambda e: self._rank(e, self.st[id(e)]))
+        ranked = sorted((e for e in sched if st[id(e)].state != "cut"), key=lambda e: self._rank(e, st[id(e)]))
         top = set()
         if gated:
             top = {id(e) for e in gated[: self.slots]}
@@ -74,7 +75,7 @@ class FocusScheduler:
         after_blackout = self.gate_end >= 0 and now < self.gate_end + self.blackout_s + 2 * block_s
         out = {}
         for e in sched:
-            s = self.st[id(e)]
+            s = st[id(e)]
             g0 = s.gain
             if s.state == "cut":
                 g1 = 0.0
