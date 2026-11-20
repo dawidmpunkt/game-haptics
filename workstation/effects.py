@@ -339,8 +339,29 @@ class Sweep(Gen):
         return self._am(np.sin(ph), n, drive)
 
 
+class Haptic(Gen):
+    """Meta `.haptic` clip (Meta Haptics Studio). p: file | clip (parsed dict), acf ("grip" | "pad" | dict),
+    amp_scale, freq_shift. Rendering ported from facebook/meta-haptics-sdk (MIT): workstation/haptic_clip.py."""
+
+    def __init__(self, p, rng):
+        super().__init__(p, rng)
+        from . import haptic_clip as hc
+        acf = p.get("acf", "grip")
+        clip = hc.load(p["clip"] if "clip" in p else hc.resolve(p["file"]))
+        self.y = hc.render(clip, SR, hc.ACF[acf] if isinstance(acf, str) else acf,
+                           float(p.get("amp_scale", 1.0)), float(p.get("freq_shift", 0.0)))
+        self.length = clip["length"]
+
+    def render(self, t0, n, drive):
+        i = int(round(t0 * SR))
+        out = np.zeros(n)
+        seg = self.y[max(i, 0):max(i + n, 0)]
+        out[:len(seg)] = seg
+        return out
+
+
 GENS = {"tone": Tone, "noise": Noise, "grains": Grains, "swell": Swell,
-        "engine": Engine, "pulses": Pulses, "sweep": Sweep, "hits": Hits}
+        "engine": Engine, "pulses": Pulses, "sweep": Sweep, "hits": Hits, "haptic": Haptic}
 VOICES = ("click", "strong", "pulse", "tone", "sweep")
 
 
@@ -421,6 +442,8 @@ class LayerInst:
         self.path = Path(spec.get("pos", {"x": 0, "y": 0.5}), spec.get("loop", False))
         self.voice = spec.get("voice")
         self.gen = None if self.voice else GENS[spec["gen"]](spec.get("p", {}), rng)
+        if self.dur is None and getattr(self.gen, "length", None):  # clip-based generators end with the clip
+            self.dur = self.gen.length
         self.voice_times = list(spec.get("at", [])) if self.voice else []
         self.rng = rng
         self.duck = spec.get("duck")  # {"by": 1-based layer, ...}; resolved in EffectInst
