@@ -276,3 +276,10 @@ def test_environment_drives_rain_and_wind():
     assert e.drive == 0.5
     bridge.apply(r.route({"kind": 40, "step": 20, "rain": 250, "wind": 0.7, "rel": None}, 1.0), eng, presets, live)
     assert e.drive == 1.0  # live update
+
+
+def test_map_mix_columns_valid():
+    for key, row in bridge.load_map().items():
+        for c in bridge.MIX_COLS:
+            assert row[c] in bridge.MIX_VALUES[c], (key, c, row[c])
+        assert (row["type"] == "loop") <= (row["mode"] == "hold"), key  # a loop is always held

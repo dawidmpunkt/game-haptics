@@ -53,13 +53,21 @@ def load_tables(catalog=CATALOG):
     return sounds, procs
 
 
+# focus-scheduler columns of bridge_map.tsv (see its header); defaults for rows without them
+MIX_COLS = ("cat", "meta", "type", "freq", "prio")
+MIX_VALUES = {"cat": ("player", "enemy", "ambient", "world", "status"), "meta": ("direct", "indirect", "immersion", "music"),
+              "type": ("static", "loop", "dynamic"), "freq": ("showcase", "high", "med", "low"), "prio": ("G", "P0", "P1", "P2")}
+MIX_DEFAULTS = {"cat": "world", "meta": "immersion", "type": "static", "freq": "med", "prio": "P2"}
+
+
 def load_map(path=HERE / "bridge_map.tsv"):
     m = {}
     with Path(path).open() as f:
         for r in csv.DictReader((ln for ln in f if not ln.startswith("#")), delimiter="\t"):
             y = (r.get("y") or "").strip()
             m[r["key"]] = {"preset": r["preset"], "mode": r["mode"], "y": float(y) if y else None,
-                           "hold_s": float(r["hold_s"])}
+                           "hold_s": float(r["hold_s"]),
+                           **{c: (r.get(c) or MIX_DEFAULTS[c]).strip() for c in MIX_COLS}}
     return m
 
 
