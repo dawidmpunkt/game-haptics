@@ -182,3 +182,24 @@ Sources checked (user links): Jellybit/DualSense-Haptic-Designer (MIT) = useful;
 - Not taken: Jellybit's tanh-only output, its 28 Hz explosion floor (below the grips), prompt-to-touch audio generation.
 
 [8] Chakraborty, Chandan, Anchal, Mukhopadhyay, Kar, "A Structural Vibration-based Dataset for Human Gait Recognition", Sci Data 12:1617 (2025), CC BY-NC-ND 4.0, https://pmc.ncbi.nlm.nih.gov/articles/PMC12501299/
+
+## 10. Focus mixer, Meta guidelines, .haptic import (2026-11-20)
+Owner in game (Mr. Mumu save): effects nice alone, but "crowded": they compete, the focus on what happens gets lost → focus mixer (owner's design, README "Ideas by the project owner" 5-9).
+**Perception (why):**
+- Touch fuses overlapping signals into one global event; feature-based selection fails for simultaneous / fast-alternating vibrations [9].
+- No tactile subitising: counting simultaneous touches is slow and error-prone already from 2-3 (vision: up to 4) [10] → start with 2 effects at once.
+- Gap detection ≈ 35 ms (250 Hz markers), minimum duration ≈ 30 ms, vibration needs 5-10× longer than hearing to reach full magnitude [11][12]; forward masking 100-200 ms [3][4] → whitespace 40-100 ms, blackout ≈ 0.1 s (tune). Masking strongest at equal frequency [5]; information transfer drops under masking (2.28 → 1.64 bit/cue) [13].
+**Meta "Haptic Design Guidelines" (12/2023)** [14] (paraphrased, Oculus SDK License): less is more (best haptics are noticed when missing), limited information transfer, short haptic memory (A/B is hard → live switch), relate to action, play in sync (no added delay), prioritise in fast action games and avoid long overlaps, whitespace, softer sound = softer haptic, user control (mute / intensity), consistency. Templates: asset categories (direct / indirect interaction, cinematic immersion, music), event types (static / loop / dynamic), event frequency (showcase / high / med / low) separate from priority / hierarchy (rare damage beats a frequent looped gunshot).
+**Implemented:**
+- `bridge_map.tsv` columns `cat meta type freq prio` (proposal, owner reviews); `prio G` = hit on Link [owner].
+- `workstation/mixer.py` FocusScheduler (engine `Settings.mix`, default off; bridge `--mix on|off`, `--slots N`, live `haptics_ctl.py mix on|off` / `slots N`, saved): N slots (2), ranking prio → rarer freq → newer; static that loses its slot is cut, loop / dynamic suspended (virtual voice) and back after whitespace 80 ms + fade-in 150 ms; G gates all others, then 100 ms blackout (no extra whitespace). New effects start at full level (play in sync).
+- `.haptic` import (generator `haptic`, `workstation/haptic_clip.py`, ported from facebook/meta-haptics-sdk, MIT [15]): continuous sine (amp / freq breakpoint ramps, freq 0..1 → ACF range, ducked 0.5 during emphasis) + emphasis bursts (freq sets frequency + duration, sine→square crossfade), amp scale / freq shift; ACF grip = Meta Generic-Console-PCM (VCM f0 65 Hz) with 150 Hz cap, pad = own (120-260 Hz, triangle). Location stays in the preset layer (spec: decided at runtime). Design in Meta Haptics Studio (Windows / macOS, audition on Quest), play on the SC.
+**Next (owner):** phase 3 = background / foreground steps (count + distance → gain / low-pass, progressive foreground filtering), GUI scene player; phase 4 = dynamic loudness (calm vs action). Later: hard band-pass / gating by event frequency, review priorities, N = 3, spatial lanes, Phanto `.haptic` references for effect lengths.
+
+[9] Kuroki et al., "Touch Cannot Attentionally Select Signals Based on Feature Binding", IEEE ToH 2024
+[10] Gallace, Tan, Spence, "Numerosity Judgments for Tactile Stimuli Distributed over the Body Surface", Perception 2006; Gallace et al., "Can Tactile Stimuli Be Subitised?", Perception 2008
+[11] tactile gap detection ≈ 35 ms: https://core.ac.uk/download/78065129.pdf ; temporal integration (von Békésy 1959, cited there)
+[12] "Vibrotactile stimulus duration threshold for perception of pulse to vibration transition", https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11814341/
+[13] Chase et al., "Information Transfer on the Wrist: Vibrotactile Signal Characteristics from Single to Multiple Tactors", ACM THRI 2026
+[14] Glaser, Lazdins, Buettner, "Haptic Design Guidelines" (Meta, 12/14/2023), in https://github.com/oculus-samples/haptics-studio-examples
+[15] facebook/meta-haptics-sdk (MIT), commit 80d053a7, `resources/haptic-file-spec.md`, `core/renderer_c/src/*_oscillator.c`, `resources/acf/`

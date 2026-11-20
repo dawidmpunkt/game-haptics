@@ -17,7 +17,8 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import dsp, sc2026 as sc
-from .effects import SR, Ducker, EffectInst, decimate_pad
+from .effects import SR, Ducker, EffectInst, _ramp, decimate_pad
+from .mixer import FocusScheduler
 from .eq import Curves, EqChain, FracResampler
 from .sc2026 import ACTUATORS, GL, GR, PL, PR
 
@@ -32,6 +33,11 @@ LINK_RATES = {"usb": (8000, 4000), "puck": (4000, 2000), "bt": (1000, 0), "dry":
 class Settings:
     master_db: float = 0.0
     intensity: float = 1.0       # user haptics intensity 0..1 (VR menu slider): linear amplitude, 0 = silent
+    mix: bool = False            # focus scheduler (workstation/mixer.py) for effects with .mix (bridge); off = old sum
+    mix_slots: int = 2           # effects felt at once
+    mix_whitespace_s: float = 0.08  # silence before a suspended loop comes back
+    mix_fade_in_s: float = 0.15
+    mix_blackout_s: float = 0.10    # after a hit on Link (prio G): nothing else
     drive: float = 0.5           # live game-state slider
     queue_ms: float = 30.0       # render-ahead (host latency)
     voice_delay_ms: float = 0.0  # align voices with PCM (from latency tests)
@@ -98,6 +104,7 @@ class HapticEngine:
         self.lim_peak = {a: 0.0 for a in ACTUATORS}  # max limiter input (after small-signal gain), see limiter_peaks
         self._int_prev = None  # intensity of the last block (ramp)
         self.prio_duck = {}  # priority -> {act: Ducker} (effects with duck_others key lower priorities)
+        self.mixer = FocusScheduler()
         self.voice_log: list = []
         self.pending_voices: list = []  # (due_time, report)
         self.record = record
@@ -167,12 +174,31 @@ class HapticEngine:
         mix = {a: np.zeros(BLOCK) for a in ACTUATORS}
         with self.lock:
             effs = list(self.effects)
-        rendered = []
+        rendered, all_voices = [], []
         for e in effs:
             if s.pos_override is not None:
                 e.pos_override = s.pos_override
             out, voices = e.render(BLOCK, s.drive if e.drive is None else e.drive, s.spatial)
             rendered.append((e, out))
+            all_voices.append(voices)
+        muted = set()
+        if s.mix:  # focus scheduler: per-effect gain (block ramp); muted effects keep rendering (virtual voices)
+            m = self.mixer
+            m.slots, m.whitespace_s, m.fade_in_s, m.blackout_s = (s.mix_slots, s.mix_whitespace_s, s.mix_fade_in_s,
+                                                                  s.mix_blackout_s)
+            gains = m.process(effs, BLOCK / SR)
+            for e, out in rendered:
+                if id(e) in gains:
+                    g0, g1 = gains[id(e)]
+                    if g0 == 0.0 and g1 == 0.0:
+                        muted.add(id(e))
+                    if (g0, g1) != (1.0, 1.0):
+                        r = _ramp(g0, g1, BLOCK)
+                        for a in ACTUATORS:
+                            out[a] = out[a] * r
+        for (e, out), voices in zip(rendered, all_voices):
+            if id(e) in muted:
+                continue
             if s.voices and s.intensity > 0:  # firmware voices have no PCM path: skip at 0, scale otherwise
                 for off, kind, g, gdb, spec in voices:
                     due = now_render + off + s.voice_delay_ms / 1000

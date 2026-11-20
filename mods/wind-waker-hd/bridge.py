@@ -228,6 +228,7 @@ def apply(acts, eng, presets, live, verbose=False, pan_law="equal_power", env=No
             if tag in live:
                 live[tag].release()
             e = eng.play(presets[row["preset"]], gain=gain)
+            e.mix = {c: row[c] for c in MIX_COLS if c in row} or None  # focus scheduler (engine Settings.mix)
             pan, y = pos
             if pan is None and y is not None:  # body event: pinned centre at the map height (old feel)
                 e.pos_override = (0.0, y)
@@ -289,9 +290,18 @@ def save_settings(d, path=SETTINGS):
 
 def control(ev, eng, settings, path=SETTINGS):
     """Control message (VR menu / haptics_ctl.py) on the event port: {"cmd": "haptics", "intensity": 0..1} or
-    {"cmd": "haptics", "step": +-0.1}. Returns True if ev was a control message."""
+    {"cmd": "haptics", "step": +-0.1}; focus mixer: {"cmd": "haptics", "mix": true|false} / {"slots": 1..4}.
+    Returns True if ev was a control message."""
     if ev.get("cmd") != "haptics":
         return False
+    if "mix" in ev or "slots" in ev:
+        if "mix" in ev:
+            eng.s.mix = settings["mix"] = bool(ev["mix"])
+        if "slots" in ev:
+            eng.s.mix_slots = settings["mix_slots"] = min(4, max(1, int(ev["slots"])))
+        save_settings(settings, path)
+        print(f"bridge: focus mixer {'on' if eng.s.mix else 'off'}, {eng.s.mix_slots} slots")
+        return True
     v = ev["intensity"] if "intensity" in ev else eng.s.intensity + float(ev.get("step", 0.0))
     eng.s.intensity = settings["intensity"] = round(min(1.0, max(0.0, float(v))), 3)
     save_settings(settings, path)
@@ -315,6 +325,8 @@ def main(argv=None):
     ap.add_argument("--pad-eq-cap", type=float, nargs="?", const=140.0, default=0.0, metavar="HZ",
                     help="no pad EQ boost below HZ (default off; bare flag = 140 Hz): lower pad peaks, -1..-3 dB on pads")
     ap.add_argument("--intensity", type=float, help="haptics intensity 0..1 (saved; default: last value or 1)")
+    ap.add_argument("--mix", choices=("on", "off"), help="focus mixer (saved; default: last value or off)")
+    ap.add_argument("--slots", type=int, help="focus mixer: effects felt at once (saved; default: last value or 2)")
     ap.add_argument("-v", action="store_true", help="print every play/release")
     ap.add_argument("--log", help="append every received event (JSON lines, with the sound name) to this file")
     a = ap.parse_args(argv)
@@ -332,13 +344,19 @@ def main(argv=None):
         settings["intensity"] = min(1.0, max(0.0, a.intensity))
         save_settings(settings)
     eng.s.intensity = settings.get("intensity", 1.0)
+    if a.mix is not None or a.slots is not None:
+        control({"cmd": "haptics", **({"mix": a.mix == "on"} if a.mix else {}),
+                 **({"slots": a.slots} if a.slots else {})}, eng, settings)
+    eng.s.mix = bool(settings.get("mix", False))
+    eng.s.mix_slots = int(settings.get("mix_slots", 2))
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     s.bind(("127.0.0.1", a.port))
     s.settimeout(0.02)
     live, n_ev, n_play = {}, 0, 0
     logf = open(a.log, "a") if a.log else None
     print(f"bridge: UDP {a.port} -> {getattr(sink, 'path', 'dry')}, {len(mapping)} mappings, pan {a.pan_law}, "
-          f"dedupe {a.dedupe}, pad EQ cap {a.pad_eq_cap or 'off'}, intensity {eng.s.intensity:.2f}")
+          f"dedupe {a.dedupe}, pad EQ cap {a.pad_eq_cap or 'off'}, intensity {eng.s.intensity:.2f}, "
+          f"focus mixer {'on' if eng.s.mix else 'off'} ({eng.s.mix_slots} slots)")
     try:
         while True:
             now = time.perf_counter()

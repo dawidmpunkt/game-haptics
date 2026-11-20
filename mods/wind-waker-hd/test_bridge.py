@@ -283,3 +283,21 @@ def test_map_mix_columns_valid():
         for c in bridge.MIX_COLS:
             assert row[c] in bridge.MIX_VALUES[c], (key, c, row[c])
         assert (row["type"] == "loop") <= (row["mode"] == "hold"), key  # a loop is always held
+
+
+def test_focus_mixer_control_and_row_data_on_effects(tmp_path):
+    from workstation import sc2026 as sc
+    from workstation.effects import load_presets
+    from workstation.engine import HapticEngine, Settings
+    import haptics_ctl
+    eng, settings, f = HapticEngine(sc.LogSink(), Settings()), {}, tmp_path / "s.json"
+    assert bridge.control(haptics_ctl.message("mix", "on"), eng, settings, f) and eng.s.mix
+    assert bridge.control(haptics_ctl.message("slots", "3"), eng, settings, f) and eng.s.mix_slots == 3
+    assert bridge.load_settings(f) == {"mix": True, "mix_slots": 3}
+    assert bridge.control(haptics_ctl.message("0.5"), eng, settings, f) and eng.s.intensity == 0.5 and eng.s.mix
+    r, live = router(), {}
+    acts = r.route({"kind": 8, "step": 5, "damage": 1, "dead": 0, "by_link": 1, "on_link": 0,
+                    "rel": [0.0, 0.0, 300.0]}, 0.0)
+    bridge.apply(acts, eng, load_presets(), live)
+    e = next(iter(live.values()))
+    assert e.mix == {"cat": "player", "meta": "direct", "type": "static", "freq": "med", "prio": "P0"}
