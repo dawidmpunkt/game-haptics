@@ -139,7 +139,7 @@ haptic feedback" [3] lists the PS ports whose haptic audio a bridge could reuse.
 # Round 2 (2026-11-15, second pass)
 
 ## 7. Firmware facts (from our own decompilation)
-Source: `~/Documents/Projects/Steam Controller/analysis/HAPTICS_ENGINE.md` (own
+Source: `fw-RE notes (private, not published)/HAPTICS_ENGINE.md` (own
 disassembly, build 0x69B8A395) and `sc2-research/docs/HAPTICS.md` (cross-ref of
 iczero/steam-controller-stuff + sc26re).
 
@@ -233,7 +233,7 @@ vs audible playback); preserving the native pad click.
 # Round 3 (2026-11-17)
 
 ## 10. LDV measurements
-Details, EQ curves, THD: `measurements/ldv/LDV_EQ.md`. Raw data: `~/Documents/Projects/Haptictest/`.
+Details, EQ curves, THD: `measurements/ldv/LDV_EQ.md`. Raw data: `Haptictest (private)/`.
 - Grip LRA: peak 38 Hz (−18) → 71 Hz (0 dB). Main axis Y (up/down). Clean ~32–280 Hz up to 0 dBFS.
 - Trackpad: resonance 263 Hz, usable ~140–420 Hz, axis Y (up/down), < 1 % THD at resonance at 0 dB.
   Below ~140 Hz output is mostly harmonics → don't drive pads there.
@@ -242,11 +242,11 @@ Details, EQ curves, THD: `measurements/ldv/LDV_EQ.md`. Raw data: `~/Documents/Pr
 - Untested: fw gain > 0 dB (up to +24), right side, ring-down.
 
 ## 11. Haptictest findings (2026-10-01/02, Bazzite + laptop)
-Source: `~/Documents/Claude/Haptictest/` (`CLAUDE.md` §6/§10, `issue_tp_right_push.md`, `sc2_play.py`).
+Source: `Haptictest (private)/` (`CLAUDE.md` §6/§10, `issue_tp_right_push.md`, `sc2_play.py`).
 - **Push selector (`0x87`/`0x89`) ≠ `0x86` target.** Stock fw: 0 grip L, 1 ignored, 2 grips, 3 pad L, **4 grip R**, 5 both pads, 0x80 grips. No right-pad-only push.
   - Fw disassembly (build `0x69B8A395`, handler `0x22000`; same in `0x6A628345`) + `0x44` tests.
   - Selector 5 also feeds pad L if pad L was streamed since boot.
-  - **Dawid's controller runs patched fw** (`IBEX_FW_6A628345_tpright.fw`): push = `0x86` table. Steam may reflash stock. → workstation probes at start.
+  - **the dev controller runs patched fw** (`IBEX_FW_6A628345_tpright.fw`): push = `0x86` table. Steam may reflash stock. → workstation probes at start.
 - **Stopped streams stay configured**; later samples restart them. Only reboot clears: feature report `[0x01, 0x95]` (not `0x90` = updater).
 - `identify`: all 4 targets accepted. `0x83` side 1 = right pad only (felt).
 - 16-bit PCM: `0x86` param 0 = 8 kHz, 1 = 4 kHz. `0x88`: 15 s16 samples per grip (slots at byte 2 / 33). `0x89`: 30 s16 samples.

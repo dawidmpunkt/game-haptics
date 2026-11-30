@@ -1,6 +1,6 @@
 # LDV: response, EQ, distortion
 
-Data: Polytec LDV, 2026-10-02 / 10-07, laptop. Raw + per-run plots: `~/Documents/Projects/Haptictest/ldv_results/` (not in repo, 85 MB).
+Data: Polytec LDV, 2026-10-02 / 10-07, laptop. Raw + per-run plots: `Haptictest (private)/ldv_results/` (not in repo, 85 MB).
 Script: `analysis/ldv_eq.py` → this folder. Left actuators only.
 
 Axes: **Z** normal to surface (towards user), **Y** up/down, **X** left/right.

@@ -2,11 +2,11 @@
 
   toolbox run -c haptics python3 analysis/ldv_eq.py [DATA_DIR]
 
-DATA_DIR = .../Haptictest/ldv_results/analysis_ldv (default: ~/Documents/Projects/Haptictest/...).
+DATA_DIR = .../Haptictest/ldv_results/analysis_ldv (default: Haptictest (private)/...).
 Writes measurements/ldv/: eq_curves.json, *.csv, *.png/pdf.
 
 Inputs: merged H1 tables (comparison_*/..._amplitudes.xlsx) and per-tone segments.csv (THD).
-Axes (Dawid, 2026-11-17): Z = normal to surface (towards user), Y = up/down, X = left/right.
+Axes (owner, 2026-11-17): Z = normal to surface (towards user), Y = up/down, X = left/right.
 """
 from __future__ import annotations
 

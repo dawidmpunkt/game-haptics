@@ -32,7 +32,7 @@ License column: what we may do. `ideas` = no/unclear license, no code reuse.
 | [sc26re](https://github.com/mwdmwd/sc26re) | fw reimplementation | check |
 | [SDL commit bc0cbbd](https://discourse.libsdl.org/t/sdl-hidapi-expose-steam-controller-trigger-clicks-and-haptics/69799) | raw 0x81–0x85 passthrough | zlib |
 | [Fancy Haptics](https://store.steampowered.com/app/5086120/) | audio → haptics app, per-app, "feel" sliders | closed, ideas |
-| own fw RE | `~/Documents/Projects/Steam Controller/analysis/HAPTICS_ENGINE.md` | own |
+| own fw RE | `fw-RE notes (private, not published)/HAPTICS_ENGINE.md` | own |
 
 ## Other devices
 | What | Notes |

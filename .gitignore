@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 *.wav
 !workstation/presets/**/*.wav
+measure_log.jsonl

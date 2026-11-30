@@ -45,6 +45,6 @@
 35. sendement/dualsense-haptics: https://github.com/sendement/dualsense-haptics – MIT (+ MPL-2.0 saxense port)
 36. DualSenseX (old GitHub version): https://github.com/Paliverse/DualSenseX – no license file
 37. Fancy Haptics (Steam 5086120, closed source, **no code reuse**): https://store.steampowered.com/app/5086120/
-38. Own firmware RE: ~/Documents/Projects/Steam Controller/analysis/HAPTICS_ENGINE.md, sc2-research/docs/HAPTICS.md
+38. Own firmware RE: fw-RE notes (private, not published)/HAPTICS_ENGINE.md, sc2-research/docs/HAPTICS.md
 39. iczero/steam-controller-stuff: https://github.com/iczero/steam-controller-stuff
 40. Papers: see docs/HAPTIC_DESIGN.md (Yun 2023/2025, Sound2Hap 2026, Romano 2011, Remache-Vinueza 2024, Pietrzak 2025, HaptoFlow, Haptic Tracing, VibraForge)
